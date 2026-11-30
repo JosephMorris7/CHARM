@@ -1,5 +1,7 @@
 ﻿# CHARM
 
+**Live demo:** https://josephmorris7.github.io/CHARM/
+
 **Character Animation through Retargeted Motion** - Batch 13B, MVGR College of Engineering.
 
 CHARM captures real human motion from a video or webcam and retargets it onto rigged 3D (Mixamo) characters.
