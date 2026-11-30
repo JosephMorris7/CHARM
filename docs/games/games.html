@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHARM Games</title>
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0B0B'/%3E%3Cpath d='M32 8c2 14 10 22 24 24-14 2-22 10-24 24-2-14-10-22-24-24 14-2 22-10 24-24z' fill='%2375C5DE'/%3E%3C/svg%3E"/>
+<script>try{var __t=localStorage.getItem('charm-theme');if(__t)document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Bodoni+Moda:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0B0B0B;--text:#F4F1E8;--accent:#75C5DE;--line:#262A2E;--muted:#9A9590;--btn-bg:#F4F1E8;--btn-text:#111;--card:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+  html[data-theme="light"]{--bg:#E4E4E4;--text:#111;--accent:#1E8CA8;--line:#D3CFC4;--muted:#6B6560;--btn-bg:#111;--btn-text:#F4F1E8;--card:rgba(255,255,255,.74)}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+  html{scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth} html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0}
+  body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .35s,color .35s}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(50% 38% at 88% 4%,rgba(117,197,222,.16),transparent 70%),radial-gradient(45% 36% at 4% 96%,rgba(201,164,90,.10),transparent 70%)}
+  html[data-theme="light"] body::before{background:radial-gradient(55% 38% at 88% 6%,rgba(117,197,222,.34),transparent 70%),radial-gradient(45% 36% at 4% 92%,rgba(246,190,140,.30),transparent 70%)}
+  header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:28px 5vw}
+  .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);font-family:'Bodoni Moda',serif;font-weight:600;font-size:28px;letter-spacing:.01em}
+  .logo svg{width:30px;height:30px;fill:var(--text)}
+  .nav{display:flex;gap:10px;align-items:center}
+  .pill{height:46px;padding:0 20px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;font-size:14.5px;color:var(--text);border:1px solid var(--line);background:transparent;cursor:pointer;transition:all .3s}
+  .pill:hover{border-color:var(--accent)} .pill.solid{background:var(--btn-bg);color:var(--btn-text);border-color:transparent}
+  .tg{width:46px;padding:0;justify-content:center} .tg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  main{position:relative;z-index:1;padding:clamp(30px,6vh,80px) 5vw 70px;max-width:1240px;margin:0 auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:22px}
+  .eyebrow::before{content:'';width:28px;height:1px;background:var(--accent)}
+  h1{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(42px,7vw,92px);line-height:1.02;letter-spacing:-.025em;margin-bottom:22px}
+  .lead{color:var(--muted);max-width:620px;line-height:1.65;font-size:clamp(16px,1.4vw,19px);margin-bottom:clamp(40px,6vw,70px)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .spot{position:relative;border-radius:26px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .4s,box-shadow .4s}
+  html[data-theme="light"] .spot{border-color:rgba(255,255,255,.9);box-shadow:0 24px 60px -26px rgba(20,40,60,.3)}
+  .spot::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(117,197,222,.16),transparent 60%)}
+  .spot:hover{transform:translateY(-6px);border-color:rgba(117,197,222,.5)} .spot:hover::after{opacity:1}
+  .card{display:flex;flex-direction:column}
+  .card.feat{grid-column:span 3;flex-direction:row;min-height:340px}
+  .card.feat .art{flex:1.15;height:auto} .card.feat .body{flex:1;justify-content:center;padding:clamp(28px,4vw,56px)}
+  .card.feat h2{font-size:clamp(34px,4vw,52px)}
+  .art{height:230px;position:relative;overflow:hidden;display:grid;place-items:center}
+  .art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.5));pointer-events:none}
+  .art::before{content:'';position:absolute;inset:0;z-index:1;opacity:.5;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(circle at 50% 60%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 60%,#000,transparent 75%)}
+  .thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+  .ic{position:relative;z-index:1;width:84px;height:84px;border-radius:26px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+  .spot:hover .ic{transform:scale(1.1) rotate(-4deg)}
+  .ic svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .g-live .art{background:radial-gradient(circle at 25% 25%,#3d8fb0,transparent 55%),radial-gradient(circle at 85% 85%,#16324a,transparent 60%),#0f1a24}
+  .g-run .art{background:radial-gradient(circle at 70% 25%,#ffb36b,transparent 52%),radial-gradient(circle at 15% 90%,#4a3a8a,transparent 60%),#2a2150}
+  .g-tmp .art{background:radial-gradient(circle at 25% 25%,#4fbf8c,transparent 52%),radial-gradient(circle at 85% 85%,#1d4a2a,transparent 60%),#0e1a16}
+  .g-min .art{background:radial-gradient(circle at 70% 25%,#e6a64f,transparent 50%),radial-gradient(circle at 20% 85%,#5a2f12,transparent 60%),#1a120b}
+  .g-cty .art{background:radial-gradient(circle at 30% 25%,#5a6bd0,transparent 52%),radial-gradient(circle at 85% 85%,#9b3d54,transparent 55%),#10151f}
+  .g-fgt .art,.g-sht .art{background:radial-gradient(circle at 50% 30%,#2b2f36,transparent 65%),#16181c}
+  .body{padding:24px 26px 28px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .k{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:500}
+  .body h2{font-family:'Bodoni Moda',serif;font-weight:500;font-size:30px;letter-spacing:-.01em}
+  .body p{color:var(--muted);font-size:15px;line-height:1.6}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}.tag{font-size:11.5px;letter-spacing:.03em;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--muted)}
+  .play{margin-top:auto;padding-top:0;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;margin-top:16px;background:var(--btn-bg);color:var(--btn-text);text-decoration:none;font-weight:500;font-size:14.5px;border-radius:99px;padding:12px 14px 12px 22px;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+  .play i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--text);transition:transform .35s}
+  .play:hover{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(117,197,222,.6)} .play:hover i{transform:translate(2px,-2px)}
+  .soon{opacity:.55}.soon .play.off{background:transparent;color:var(--muted);border:1px solid var(--line);padding:11px 20px;pointer-events:none}
+  .note{margin-top:60px;color:var(--muted);font-size:14px;line-height:1.7;border-top:1px solid var(--line);padding-top:22px;max-width:760px}
+  .note b{color:var(--text)} .kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 7px;font:600 12px monospace;color:var(--text)}
+  @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.card.feat{grid-column:span 2}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}.card.feat{grid-column:auto;flex-direction:column}.card.feat .art{height:230px;flex:none}.pill.hide-m{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/CHARM/"><svg viewBox="0 0 64 64"><path d="M32 4c2 15 11 25 28 28-17 3-26 13-28 28-2-15-11-25-28-28 17-3 26-13 28-28z"/></svg>CHARM</a>
+  <div class="nav"><a class="pill hide-m" href="/CHARM/studio.html">Studio</a><a class="pill solid" href="/CHARM/games/games.html">Games</a>
+    <button class="pill tg" id="theme-toggle" aria-label="Toggle light/dark mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div>
+</header>
+<main>
+  <div class="eyebrow">Games</div>
+  <h1>Play as your<br>characters.</h1>
+  <p class="lead">Pick any CHARM character and play with your keyboard, or with your whole body on the webcam. No controller, no download.</p>
+  <div class="grid">
+    <article class="card spot g-live feat">
+      <div class="art"><img class="thumb" src="/CHARM/games/thumbs/live.jpg" alt="" onerror="this.remove()"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v6M12 10l-5 3M12 10l5 3M12 14l-4 6M12 14l4 6"/></svg></div></div>
+      <div class="body"><span class="k">Mirror</span><h2>Live</h2><p>Stand in front of your webcam and your character copies you in real time: body, fingers and face. Calibrates in seconds.</p><div class="tags"><span class="tag">Webcam</span><span class="tag">Hands + face</span><span class="tag">Any character</span></div><a class="play" href="/CHARM/games/live.html">Go live <i>↗</i></a></div>
+    </article>
+    <article class="card spot g-run">
+      <div class="art"><img class="thumb" src="/CHARM/games/thumbs/runner.jpg" alt="" onerror="this.remove()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 20l4-7 3 2 3-6M15 9l4 1M13 4.5a1.5 1.5 0 110 .01"/></svg></div></div>
+      <div class="body"><span class="k">Arcade</span><h2>Runner</h2><p>Endless 3-lane run at golden hour. Switch lanes, jump barriers, slide under bars and grab coins as it speeds up.</p><div class="tags"><span class="tag">Subway-Surfers style</span><span class="tag">Lean · jump · crouch</span></div><a class="play" href="/CHARM/games/runner.html">Play Runner <i>↗</i></a></div>
+    </article>
+    <article class="card spot g-tmp">
+      <div class="art"><img class="thumb" src="/CHARM/games/thumbs/temple.jpg" alt="" onerror="this.remove()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V11M19 21V11M3 11h18M4 8l8-5 8 5M9 21v-6h6v6"/></svg></div></div>
+      <div class="body"><span class="k">Adventure</span><h2>Temple Escape</h2><p>Race through a ruined jungle temple, take sharp turns, leap chasms and dodge traps while a monster hunts you down.</p><div class="tags"><span class="tag">Temple Run style</span><span class="tag">Monster chase</span></div><a class="play" href="/CHARM/games/adventure.html?mode=temple">Play Temple Escape <i>↗</i></a></div>
+    </article>
+    <article class="card spot g-min">
+      <div class="art"><img class="thumb" src="/CHARM/games/thumbs/mine.jpg" alt="" onerror="this.remove()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h16l-2 8H6zM8 20a1.5 1.5 0 110 .01M16 20a1.5 1.5 0 110 .01M12 4v5M9 6l3-2 3 2"/></svg></div></div>
+      <div class="body"><span class="k">Adventure</span><h2>Mine Rush</h2><p>Ride a runaway mine cart down glowing rails, switch tracks, duck beams and jump gaps with a monster right behind.</p><div class="tags"><span class="tag">Rail Rush style</span><span class="tag">Monster chase</span></div><a class="play" href="/CHARM/games/adventure.html?mode=mine">Play Mine Rush <i>↗</i></a></div>
+    </article>
+    <article class="card spot g-cty">
+      <div class="art"><img class="thumb" src="/CHARM/games/thumbs/city.jpg" alt="" onerror="this.remove()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V9l6-3v15M10 21V4l9 4v13M3 21h18M13 11h3M13 15h3"/></svg></div></div>
+      <div class="body"><span class="k">Open world</span><h2>City</h2><p>A free-roam city with traffic, guns, cops and a mafia boss to take down. Missions, wanted levels and carjacking.</p><div class="tags"><span class="tag">Missions</span><span class="tag">Wanted system</span><span class="tag">Drive any car</span></div><a class="play" href="/CHARM/games/city.html">Play City <i>↗</i></a></div>
+    </article>
+    <article class="card spot g-fgt soon">
+      <div class="art"><img class="thumb" src="/CHARM/games/thumbs/fight.jpg" alt="" onerror="this.remove()"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 013 0v4M10 10V5a1.5 1.5 0 013 0v5M13 10V6a1.5 1.5 0 013 0v6l2-1a1.5 1.5 0 012 2l-3 6a4 4 0 01-4 2h-3a4 4 0 01-4-4v-4a1.5 1.5 0 013 0"/></svg></div></div>
+      <div class="body"><span class="k">Soon</span><h2>Side Fighter</h2><p>Side-view arena fight: your punches and kicks control your character.</p><div class="tags"><span class="tag">Coming soon</span></div><span class="play off">Coming soon</span></div>
+    </article>
+    <article class="card spot g-sht soon">
+      <div class="art"><img class="thumb" src="/CHARM/games/thumbs/shoot.jpg" alt="" onerror="this.remove()"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div></div>
+      <div class="body"><span class="k">Soon</span><h2>Shooter</h2><p>Aim with your hand, fire with a gesture. Wave-based target shooter.</p><div class="tags"><span class="tag">Coming soon</span></div><span class="play off">Coming soon</span></div>
+    </article>
+  </div>
+  <div class="note"><b>Webcam tips.</b> Stand 2-3 m back so your whole body is in view, with good light. Stand still for a moment to calibrate (press <span class="kbd">C</span> to redo it). Keyboard works everywhere: arrows or WASD, <span class="kbd">Space</span> to jump.</div>
+</main>
+<script>
+document.querySelectorAll('.spot').forEach(function(el){el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+var tg=document.getElementById('theme-toggle');tg.addEventListener('click',function(){var r=document.documentElement,l=r.getAttribute('data-theme')==='light';r.setAttribute('data-theme',l?'dark':'light');try{localStorage.setItem('charm-theme',l?'dark':'light')}catch(e){}});
+</script>
+</body>
+</html>

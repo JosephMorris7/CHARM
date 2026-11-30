@@ -1,0 +1,86 @@
+[
+ {
+  "id": "Blade Mutant",
+  "name": "Blade Mutant",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Blade%20Mutant.glb"
+ },
+ {
+  "id": "Blue Bot",
+  "name": "Blue Bot",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Blue%20Bot.glb"
+ },
+ {
+  "id": "Cyber Warrior",
+  "name": "Cyber Warrior",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Cyber%20Warrior.glb"
+ },
+ {
+  "id": "Desert Trooper",
+  "name": "Desert Trooper",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Desert%20Trooper.glb"
+ },
+ {
+  "id": "Diamondhead",
+  "name": "Diamondhead",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Diamondhead.glb"
+ },
+ {
+  "id": "Horned Demon",
+  "name": "Horned Demon",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Horned%20Demon.glb"
+ },
+ {
+  "id": "Hulk",
+  "name": "Hulk",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Hulk.glb"
+ },
+ {
+  "id": "Iron Man",
+  "name": "Iron Man",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Iron%20Man.glb"
+ },
+ {
+  "id": "Kung Fu Master",
+  "name": "Kung Fu Master",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Kung%20Fu%20Master.glb"
+ },
+ {
+  "id": "Parasite",
+  "name": "Parasite",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Parasite.glb"
+ },
+ {
+  "id": "Plasma Guardian",
+  "name": "Plasma Guardian",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Plasma%20Guardian.glb"
+ },
+ {
+  "id": "Spider man",
+  "name": "Spider Man",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Spider%20man.glb"
+ },
+ {
+  "id": "Street Boy",
+  "name": "Street Boy",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Street%20Boy.glb"
+ },
+ {
+  "id": "White Clown",
+  "name": "White Clown",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_White%20Clown.glb"
+ }
+]
