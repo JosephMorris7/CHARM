@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="CHARM logo">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#232a31"/><stop offset=".5" stop-color="#12161b"/><stop offset="1" stop-color="#07090b"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="30%" cy="18%" r="75%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fTL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fdff"/><stop offset="1" stop-color="#8fd6ec"/></linearGradient>
+    <linearGradient id="fTR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd6ec"/><stop offset="1" stop-color="#4aa8c9"/></linearGradient>
+    <linearGradient id="fBL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6cbddb"/><stop offset="1" stop-color="#2f86ab"/></linearGradient>
+    <linearGradient id="fBR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a95b8"/><stop offset="1" stop-color="#1b5d7e"/></linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#75C5DE" stop-opacity=".30"/><stop offset="1" stop-color="#75C5DE" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="star">
+      <path d="M128 36 Q143 113 220 128 Q143 143 128 220 Q113 143 36 128 Q113 113 128 36Z"/>
+    </clipPath>
+  </defs>
+  <rect width="256" height="256" rx="60" fill="url(#tile)"/>
+  <rect width="256" height="256" rx="60" fill="url(#spot)"/>
+  <rect x="1" y="1" width="254" height="254" rx="59" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="2"/>
+  <circle cx="128" cy="124" r="104" fill="url(#halo)"/>
+  <ellipse cx="128" cy="226" rx="62" ry="9" fill="url(#shadow)"/>
+  <!-- 3D faceted star -->
+  <g clip-path="url(#star)">
+    <rect x="30" y="30" width="98" height="98" fill="url(#fTL)"/>
+    <rect x="128" y="30" width="98" height="98" fill="url(#fTR)"/>
+    <rect x="30" y="128" width="98" height="98" fill="url(#fBL)"/>
+    <rect x="128" y="128" width="98" height="98" fill="url(#fBR)"/>
+    <!-- fold lines -->
+    <path d="M128 36V220M36 128H220" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+    <path d="M128 128L88 88M128 128L168 88M128 128L88 168M128 128L168 168" stroke="#fff" stroke-opacity=".10" stroke-width="1.2"/>
+    <!-- top-left gloss -->
+    <path d="M128 40Q124 100 70 124Q108 108 128 40Z" fill="#fff" fill-opacity=".35"/>
+  </g>
+  <path d="M128 36 Q143 113 220 128 Q143 143 128 220 Q113 143 36 128 Q113 113 128 36Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>
