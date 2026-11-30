@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.env
+.DS_Store
+Thumbs.db
+node_modules/
+*.blend1
+*.log
+uploads/
+outputs/
+TEST-VIDEOS/
+RESEARCH PAPERS/

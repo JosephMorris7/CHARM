@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CHARM Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Bodoni+Moda:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0B0B'/%3E%3Cpath d='M32 8c2 14 10 22 24 24-14 2-22 10-24 24-2-14-10-22-24-24 14-2 22-10 24-24z' fill='%2375C5DE'/%3E%3C/svg%3E"/>
+<script>try{var __t=localStorage.getItem('charm-theme');if(__t)document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+* { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+:root{
+  --bg: #0B0B0B;
+  --text: #F4F1E8;
+  --btn-bg: #F4F1E8;
+  --btn-text: #111111;
+  --menu-muted: #9A9590;
+  --burger-bg: #F4F1E8;
+  --burger-bg-hover: #0B0B0B;
+  --burger-bar: #111111;
+  --burger-bar-hover: #F4F1E8;
+  --accent: #75C5DE;
+  --skeleton: #75C5DE;
+  --joint: #4FA8C9;
+  --surface: #17181B;
+  --line: #262A2E;
+}
+html[data-theme="light"]{
+  --bg: #E4E4E4;
+  --text: #111111;
+  --btn-bg: #111111;
+  --btn-text: #F4F1E8;
+  --menu-muted: #6B6560;
+  --burger-bg: #111111;
+  --burger-bg-hover: #F4F1E8;
+  --burger-bar: #F4F1E8;
+  --burger-bar-hover: #111111;
+  --accent: #1E8CA8;
+  --skeleton: #1E8CA8;
+  --joint: #146A82;
+  --surface: #FFFFFF;
+  --line: #D8D3C6;
+}
+
+html, body { margin:0; padding:0; background:var(--bg); color:var(--text); transition:background 0.3s ease, color 0.3s ease; }
+.wrap{ max-width:1180px; margin:0 auto; padding:0 24px; }
+@media (min-width:768px){ .wrap{ padding:0 40px; } }
+
+/* ===== NAV ===== */
+.nav{ display:flex; align-items:center; justify-content:space-between; padding:26px 24px; border-bottom:1px solid var(--line); }
+@media (min-width:768px){ .nav{ padding:32px 40px; } }
+.nav-left{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nav-left .dot{ width:9px; height:9px; border-radius:50%; background:var(--skeleton); box-shadow:0 0 8px var(--skeleton); }
+.nav-left span{ font-family:'Bodoni Moda', serif; font-weight:600; font-size:22px; color:var(--text); }
+.back-link{ font-size:13px; color:var(--menu-muted); text-decoration:none; margin-left:14px; }
+.back-link:hover{ color:var(--text); }
+.nav-right{ display:flex; align-items:center; gap:10px; }
+.theme-toggle-btn{
+  width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--surface);
+  cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text);
+}
+.theme-toggle-btn svg{ width:18px; height:18px; }
+
+/* ===== HEADER ===== */
+.studio-header{ padding:56px 0 40px; border-bottom:1px solid var(--line); }
+.eyebrow{
+  font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--skeleton); display:flex; align-items:center; gap:10px; margin-bottom:16px;
+}
+.eyebrow::before{ content:''; width:20px; height:1px; background:var(--skeleton); }
+.studio-header h1{ font-family:'Bodoni Moda', serif; font-weight:600; font-size:clamp(30px,4vw,44px); margin-bottom:14px; }
+.studio-header p{ color:var(--menu-muted); font-size:16px; max-width:60ch; line-height:1.6; }
+
+/* ===== DEMO PANELS ===== */
+section.panels{ padding:48px 0 80px; }
+.demo-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+@media (max-width:860px){ .demo-grid{ grid-template-columns:1fr; } }
+.demo-panel{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:28px; }
+.demo-panel h3{ font-size:17px; margin-bottom:16px; }
+.drop-zone{
+  border:1.5px dashed var(--line); border-radius:10px; padding:36px; text-align:center;
+  cursor:pointer; transition:border-color 0.2s ease, background 0.2s ease;
+}
+.drop-zone:hover{ border-color:var(--skeleton); }
+.drop-zone p{ color:var(--menu-muted); font-size:14px; }
+.demo-status{ font-size:12px; color:var(--menu-muted); margin-top:14px; min-height:18px; }
+.demo-status.ok{ color:var(--skeleton); }
+.demo-status.err{ color:#e05c5c; white-space:pre-wrap; }
+.carousel-viewer{
+  width:100%; height:320px; background:var(--bg); border:1px solid var(--line);
+  border-radius:10px; touch-action:pan-y;
+}
+.carousel-controls{ display:flex; align-items:center; justify-content:space-between; margin-top:14px; gap:12px; }
+.carousel-arrow{
+  width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:var(--bg);
+  color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+}
+.carousel-arrow:hover{ border-color:var(--skeleton); }
+.carousel-arrow:disabled{ opacity:0.3; cursor:not-allowed; }
+.carousel-name{ font-family:'Bodoni Moda', serif; font-weight:600; font-size:20px; text-align:center; flex:1; }
+.carousel-dots{ display:flex; gap:6px; justify-content:center; margin-top:10px; }
+.carousel-dot{ width:7px; height:7px; border-radius:50%; background:var(--line); cursor:pointer; border:none; padding:0; }
+.carousel-dot.active{ background:var(--skeleton); }
+.btn-outline{
+  font-family:'Inter', sans-serif; font-weight:600; font-size:14px; padding:13px 24px;
+  border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--text);
+  cursor:pointer; transition:border-color 0.2s ease;
+}
+.btn-outline:hover{ border-color:var(--skeleton); }
+.btn-outline:disabled{ opacity:0.4; cursor:not-allowed; }
+
+.result-block{ margin-top:24px; display:none; }
+.spinner{
+  width:16px; height:16px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--skeleton);
+  display:inline-block; animation:spin 0.8s linear infinite; vertical-align:middle; margin-left:10px;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* ===== QUAD VIEWER (Blender-style Top / Front / Side / 3D) ===== */
+.qv-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+.qv-btn{ font-family:'Inter',sans-serif; font-weight:600; font-size:13px; padding:8px 16px; border-radius:8px;
+  border:1px solid var(--line); background-color:var(--surface,#17181B); color:var(--text); cursor:pointer; }
+.qv-btn:hover{ border-color:var(--skeleton); }
+/* drop-down lists: solid themed background + readable text (browsers otherwise paint them white) */
+select{ color-scheme:dark; background-color:var(--surface,#17181B); color:var(--text); }
+html[data-theme="light"] select{ color-scheme:light; background-color:#FFFFFF; color:#111111; }
+select option, select optgroup{ background-color:#17181B; color:#F4F1E8; }
+html[data-theme="light"] select option, html[data-theme="light"] select optgroup{ background-color:#FFFFFF; color:#111111; }
+select option:checked{ background-color:#2563EB; color:#FFFFFF; }
+#qv-scrub{ flex:1; min-width:160px; accent-color:var(--skeleton); }
+.qv-check{ font-size:13px; color:var(--menu-muted); display:flex; align-items:center; gap:6px; cursor:pointer; }
+#quad-viewer{ position:relative; display:grid; grid-template-columns:1fr; grid-template-rows:1fr; gap:2px;
+  height:min(78vh,680px); border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--line); }
+.qv-legend{ position:absolute; z-index:5; right:12px; top:12px; display:flex; flex-direction:column; gap:4px; padding:8px;
+  background:color-mix(in srgb, var(--bg) 82%, transparent); border:1px solid var(--line); border-radius:10px; backdrop-filter:blur(6px); }
+.qv-legend-title{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.12em; color:var(--menu-muted); padding:0 4px 2px; }
+.qv-view{ font-family:'Inter',sans-serif; font-size:13px; font-weight:600; text-align:left; padding:6px 14px; border-radius:6px;
+  border:1px solid transparent; background:transparent; color:var(--menu-muted); cursor:pointer; min-width:84px; }
+.qv-view:hover{ color:inherit; border-color:var(--line); }
+.qv-view.active{ border-color:var(--skeleton); color:var(--skeleton); }
+#quad-canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.qv-cell{ position:relative; z-index:1; touch-action:none; cursor:grab; }
+.qv-cell:active{ cursor:grabbing; }
+.qv-label{ position:absolute; left:10px; top:8px; font-family:'JetBrains Mono',monospace; font-size:12px;
+  color:var(--skeleton); background:rgba(0,0,0,.40); padding:2px 8px; border-radius:4px; pointer-events:none; }
+#quad-viewer[data-max] .qv-cell{ display:none; }
+#quad-viewer[data-max="top"] .qv-cell[data-view="top"],
+#quad-viewer[data-max="front"] .qv-cell[data-view="front"],
+#quad-viewer[data-max="side"] .qv-cell[data-view="side"],
+#quad-viewer[data-max="persp"] .qv-cell[data-view="persp"]{ display:block; grid-column:1 / -1; grid-row:1 / -1; }
+
+/* =====================================================================
+   PREMIUM LAYER  (visual only - no behaviour changes)
+   ===================================================================== */
+:root{
+  --glass: rgba(20,23,30,.62); --glass-b: rgba(255,255,255,.09); --glass-hi: rgba(255,255,255,.05);
+  --shadow: 0 24px 70px rgba(0,0,0,.55); --glow: rgba(117,197,222,.35);
+  --grad: linear-gradient(135deg,#c4edf9 0%,#75C5DE 55%,#4FA8C9 100%); --on-grad:#06202a;
+  --chip: rgba(255,255,255,.05);
+}
+html[data-theme="light"]{
+  --glass: rgba(255,255,255,.72); --glass-b: rgba(17,17,17,.09); --glass-hi: rgba(255,255,255,.9);
+  --shadow: 0 24px 60px rgba(40,50,70,.18); --glow: rgba(30,140,168,.28);
+  --grad: linear-gradient(135deg,#27a3c4 0%,#1E8CA8 60%,#146A82 100%); --on-grad:#fff; --chip: rgba(17,17,17,.05);
+}
+body{ position:relative; min-height:100vh; overflow-x:hidden; }
+body::before{ content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 12% -6%, rgba(117,197,222,.16), transparent 60%),
+    radial-gradient(800px 520px at 92% 18%, rgba(124,110,255,.12), transparent 60%),
+    radial-gradient(900px 600px at 50% 112%, rgba(117,197,222,.10), transparent 60%); }
+html[data-theme="light"] body::before{ background:
+    radial-gradient(900px 520px at 12% -6%, rgba(30,140,168,.14), transparent 60%),
+    radial-gradient(800px 520px at 92% 18%, rgba(124,110,255,.10), transparent 60%); }
+body::after{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:72px 72px; -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 62%); mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 62%); }
+
+/* nav */
+.nav{ position:sticky; top:0; z-index:50; border-bottom:1px solid var(--glass-b);
+  background:color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%); padding:16px 24px; }
+@media (min-width:768px){ .nav{ padding:16px 40px; } }
+.nav-left span:last-child{ letter-spacing:.01em; }
+.nav-links{ display:none; gap:4px; margin-right:6px; }
+@media (min-width:760px){ .nav-links{ display:flex; } }
+.nav-links a{ font-size:13px; font-weight:500; color:var(--menu-muted); text-decoration:none; padding:8px 14px; border-radius:999px; transition:all .2s; }
+.nav-links a:hover{ color:var(--text); background:var(--chip); }
+.nav-links a.cta{ color:var(--on-grad); background:var(--grad); font-weight:600; box-shadow:0 6px 22px var(--glow); }
+.nav-links a.cta:hover{ filter:brightness(1.06); transform:translateY(-1px); }
+.theme-toggle-btn{ background:var(--glass); border:1px solid var(--glass-b); backdrop-filter:blur(10px); transition:all .2s; }
+.theme-toggle-btn:hover{ transform:rotate(18deg); border-color:var(--skeleton); }
+
+/* hero */
+.studio-header{ position:relative; padding:84px 0 52px; border-bottom:0; text-align:left; }
+.studio-header .eyebrow{ display:inline-flex; padding:7px 14px 7px 12px; border-radius:999px; background:var(--chip); border:1px solid var(--glass-b); margin-bottom:22px; }
+.studio-header .eyebrow::before{ width:7px; height:7px; border-radius:50%; background:var(--skeleton); box-shadow:0 0 12px var(--skeleton); }
+.studio-header h1{ font-size:clamp(40px,6.4vw,76px); line-height:1.02; letter-spacing:-.02em; margin-bottom:22px; max-width:14ch;
+  background:linear-gradient(180deg,var(--text) 30%, color-mix(in srgb,var(--text) 55%,var(--skeleton))); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.studio-header p{ font-size:17px; max-width:62ch; }
+.steps{ display:flex; flex-wrap:wrap; gap:10px; margin-top:30px; }
+.steps span{ display:flex; align-items:center; gap:10px; padding:9px 16px 9px 10px; border-radius:999px; background:var(--glass); border:1px solid var(--glass-b); font-size:13px; font-weight:500; backdrop-filter:blur(10px); }
+.steps b{ width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font:600 12px 'JetBrains Mono',monospace; background:var(--grad); color:var(--on-grad); }
+
+/* panels */
+section.panels{ padding:8px 0 110px; }
+.demo-grid{ gap:28px; }
+.demo-panel{ position:relative; background:var(--glass); border:1px solid var(--glass-b); border-radius:28px; padding:34px;
+  box-shadow:var(--shadow), inset 0 1px 0 var(--glass-hi); backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%); transition:transform .3s, border-color .3s; }
+.demo-panel:hover{ border-color:color-mix(in srgb,var(--skeleton) 35%,var(--glass-b)); }
+.demo-panel::before{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; padding:1px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--skeleton) 45%,transparent),transparent 38%,transparent 70%,color-mix(in srgb,var(--skeleton) 20%,transparent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:.7; }
+.demo-panel h3{ font-family:'Bodoni Moda',serif; font-weight:600; font-size:26px; letter-spacing:-.01em; margin-bottom:22px; }
+
+/* live CTA (replaces the plain outline link) */
+a.live-cta{ display:flex; align-items:center; gap:16px; text-decoration:none; color:var(--text); margin:0 0 24px; padding:16px 20px; border-radius:20px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--skeleton) 20%,transparent),color-mix(in srgb,#7c6eff 14%,transparent)); border:1px solid color-mix(in srgb,var(--skeleton) 35%,var(--glass-b));
+  transition:transform .25s, box-shadow .25s; position:relative; overflow:hidden; }
+a.live-cta:hover{ transform:translateY(-2px); box-shadow:0 14px 40px var(--glow); }
+a.live-cta .ic{ width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:var(--grad); color:var(--on-grad); flex:none; box-shadow:0 6px 20px var(--glow); }
+a.live-cta .ic svg{ width:22px; height:22px; }
+a.live-cta .tx b{ display:block; font-size:15px; font-weight:600; }
+a.live-cta .tx small{ display:block; font-size:12.5px; color:var(--menu-muted); margin-top:2px; }
+a.live-cta .go{ margin-left:auto; font-size:20px; transition:transform .25s; }
+a.live-cta:hover .go{ transform:translateX(4px); }
+a.live-cta .badge{ position:absolute; right:16px; top:10px; font:600 9.5px 'JetBrains Mono',monospace; letter-spacing:.14em; color:var(--skeleton); }
+.or-sep{ display:flex; align-items:center; gap:14px; margin:2px 0 20px; color:var(--menu-muted); font:500 11px 'JetBrains Mono',monospace; letter-spacing:.16em; text-transform:uppercase; }
+.or-sep::before,.or-sep::after{ content:""; height:1px; flex:1; background:var(--glass-b); }
+
+/* people select row */
+#people-count{ border-radius:12px; padding:9px 14px; border:1px solid var(--glass-b); background-color:var(--chip); font-weight:600; }
+label[for="people-count"]{ font-size:11px!important; letter-spacing:.14em; }
+
+/* drop zone */
+.drop-zone{ position:relative; padding:46px 24px 40px; border:1.5px dashed color-mix(in srgb,var(--skeleton) 38%,var(--line)); border-radius:22px;
+  background:radial-gradient(420px 160px at 50% 0%,color-mix(in srgb,var(--skeleton) 10%,transparent),transparent 70%),var(--chip); transition:all .25s; }
+.drop-zone::before{ content:""; display:block; width:58px; height:58px; margin:0 auto 16px; border-radius:18px;
+  background:var(--grad) center/26px no-repeat; box-shadow:0 10px 30px var(--glow);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306202a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E"), var(--grad); background-repeat:no-repeat; background-position:center; background-size:26px, cover; }
+.drop-zone:hover{ border-color:var(--skeleton); transform:translateY(-2px); box-shadow:0 18px 50px var(--glow); background-color:color-mix(in srgb,var(--skeleton) 6%,transparent); }
+.drop-zone p{ font-size:14px; line-height:1.7; }
+.drop-zone p b{ font-size:17px; font-weight:600; }
+.demo-status{ font-size:12px; margin-top:18px; padding:10px 14px; border-radius:12px; background:var(--chip); border:1px solid var(--glass-b); }
+.demo-status:empty{ display:none; }
+
+/* character stage */
+.carousel-viewer{ height:400px; border-radius:24px; border:1px solid var(--glass-b);
+  background:radial-gradient(60% 55% at 50% 42%,color-mix(in srgb,var(--skeleton) 20%,transparent) 0%,transparent 70%),
+             radial-gradient(70% 40% at 50% 100%,rgba(255,255,255,.06),transparent 70%),
+             linear-gradient(180deg,color-mix(in srgb,var(--bg) 88%,#1b2638) 0%,var(--bg) 100%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.35); position:relative; }
+html[data-theme="light"] .carousel-viewer{ background:radial-gradient(60% 55% at 50% 42%,rgba(30,140,168,.16),transparent 70%),linear-gradient(180deg,#f4f6f8,#e4e7ea); box-shadow:inset 0 0 60px rgba(0,0,0,.06); }
+.carousel-controls{ margin-top:18px; }
+.carousel-arrow{ width:48px; height:48px; border-radius:50%; background:var(--glass); border:1px solid var(--glass-b); backdrop-filter:blur(10px); transition:all .2s; }
+.carousel-arrow:hover:not(:disabled){ border-color:var(--skeleton); transform:scale(1.07); box-shadow:0 8px 24px var(--glow); }
+.carousel-name{ font-size:30px; letter-spacing:-.01em; }
+.carousel-dots{ gap:7px; margin-top:14px; }
+.carousel-dot{ width:7px; height:7px; transition:all .25s; }
+.carousel-dot.active{ width:24px; border-radius:6px; box-shadow:0 0 12px var(--glow); }
+
+/* buttons */
+.btn-outline{ border-radius:14px; padding:14px 26px; border:1px solid var(--glass-b); background:var(--chip); transition:all .22s; }
+.btn-outline:hover:not(:disabled){ border-color:var(--skeleton); transform:translateY(-1px); }
+#render-btn{ width:100%; margin-top:22px!important; padding:17px 26px; font-size:16px; font-weight:600; letter-spacing:.01em; border:0; color:var(--on-grad);
+  background:var(--grad); box-shadow:0 14px 40px var(--glow); }
+#render-btn:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 20px 50px var(--glow); filter:brightness(1.05); }
+#render-btn:disabled{ background:var(--chip); color:var(--menu-muted); border:1px solid var(--glass-b); box-shadow:none; opacity:1; }
+.qv-btn{ border-radius:12px; background-color:var(--chip); border:1px solid var(--glass-b); transition:all .2s; }
+.qv-btn:hover{ transform:translateY(-1px); }
+#quad-viewer{ border-radius:20px; border:1px solid var(--glass-b); box-shadow:var(--shadow); }
+.qv-legend{ border-radius:14px; }
+video{ border-radius:16px!important; }
+#assign-wrap{ padding:16px 18px; border-radius:18px; background:var(--chip); border:1px solid var(--glass-b); }
+
+/* footer-ish breathing room + scrollbar */
+html{ scrollbar-width:none; -ms-overflow-style:none; } html::-webkit-scrollbar,body::-webkit-scrollbar{ display:none; width:0; }
+::selection{ background:color-mix(in srgb,var(--skeleton) 40%,transparent); }
+@media (max-width:700px){ .demo-panel{ padding:24px; border-radius:22px; } .carousel-viewer{ height:320px; } .studio-header{ padding:56px 0 34px; } }
+
+/* ===== LIGHT MODE: dark feature panels (matches landing page) ===== */
+html[data-theme="light"] .demo-panel{
+  --bg:#0B0B0B; --text:#F4F1E8; --surface:#17181B; --line:#2a2e33; --menu-muted:#a39e97; --skeleton:#75C5DE; --accent:#75C5DE; --joint:#4FA8C9;
+  --btn-bg:#F4F1E8; --btn-text:#111; --glass:rgba(20,23,30,.62); --glass-b:rgba(255,255,255,.10); --chip:rgba(255,255,255,.06); --glow:rgba(117,197,222,.35);
+  --grad:linear-gradient(135deg,#c4edf9 0%,#75C5DE 55%,#4FA8C9 100%); --on-grad:#06202a;
+  color:var(--text); border-radius:34px; border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(70% 60% at 100% 0%,rgba(117,197,222,.18),transparent 62%),radial-gradient(60% 50% at 0% 100%,rgba(201,164,90,.12),transparent 65%),#0B0B0B;
+  box-shadow:0 44px 90px -40px rgba(10,30,45,.6); color-scheme:dark; }
+html[data-theme="light"] .demo-panel select{ color-scheme:dark; background-color:#17181B; color:#F4F1E8; }
+html[data-theme="light"] .demo-panel select option,html[data-theme="light"] .demo-panel select optgroup{ background-color:#17181B; color:#F4F1E8; }
+html[data-theme="light"] .demo-panel .carousel-viewer{ background:radial-gradient(60% 55% at 50% 42%,rgba(117,197,222,.16),transparent 70%),#0B0B0B; box-shadow:none; }
+html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel textarea{ color:#F4F1E8; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div style="display:flex; align-items:center;">
+    <a href="/" class="nav-left"><span class="dot"></span><span>CHARM</span></a>
+    <a href="/" class="back-link">← back to overview</a>
+  </div>
+  <div class="nav-right">
+    <nav class="nav-links"><a href="/">Overview</a><a href="/games">Games</a><a class="cta" href="/games/live.html">● Live demo</a></nav>
+    <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle light/dark mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="studio-header">
+  <div class="wrap">
+    <div class="eyebrow">Studio</div>
+    <h1>Run the actual pipeline</h1>
+    <p>This talks to the real Python + Blender pipeline running on your machine - not a mockup. Requires the local server (<span class="mono">python app.py</span>) to be running. A full render can take a few minutes.</p>
+    <div class="steps"><span><b>1</b>Upload or go live</span><span><b>2</b>Choose a character</span><span><b>3</b>Render &amp; export</span></div>
+  </div>
+</header>
+
+<section class="panels">
+  <div class="wrap">
+    <div class="demo-grid">
+      <div class="demo-panel">
+        <h3>1. Upload a video</h3>
+        <a href="/games/live.html" class="live-cta"><span class="badge">LIVE</span>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+          <span class="tx"><b>Go live with your webcam</b><small>Your character copies your body, hands and face in real time</small></span><span class="go">&rarr;</span></a>
+        <div class="or-sep">or upload a video</div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:13px;">
+          <label for="people-count" class="mono" style="color:var(--skeleton);">PEOPLE IN THE VIDEO</label>
+          <select id="people-count" class="qv-btn"><option value="1" selected>1</option><option value="0">Auto (up to 4)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+          <span style="color:var(--menu-muted); font-size:12px;">2+ : each person is tracked and gets their own character (face/emotion is for single-person clips).</span>
+        </div>
+        <div class="drop-zone" id="drop-zone">
+          <p><b style="color:var(--text)">Click to choose a video file</b><br>A few seconds, person fully in frame</p>
+        </div>
+        <input type="file" id="video-input" accept="video/*" style="display:none">
+        <video id="source-video" controls loop muted playsinline style="width:100%;max-height:420px;object-fit:contain;background:#000;border-radius:8px;margin-top:16px;display:none;"></video>
+        <div id="skeleton-preview-wrap" style="display:none; margin-top:16px;">
+          <p style="font-size:12px; color:var(--skeleton); margin-bottom:8px;" class="mono">EXTRACTED SKELETON</p>
+          <video id="skeleton-video" controls autoplay loop muted playsinline style="width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#000;"></video>
+          <div id="facemesh-wrap" style="display:none; margin-top:14px;">
+            <p style="font-size:12px; color:var(--skeleton); margin-bottom:8px;" class="mono">FACIAL MESH EXTRACTION</p>
+            <video id="facemesh-video" controls autoplay loop muted playsinline style="width:100%;max-height:360px;object-fit:contain;border-radius:8px;background:#000;"></video>
+            <a id="facemesh-download" href="#" download style="display:inline-block; margin-top:8px; color:var(--skeleton); font-size:13px;">&#11015; Download face mesh video</a>
+            <p style="font-size:11px; color:var(--menu-muted); margin-top:4px;">The same face mask (oval, eyes, brows, lips, 478-point mesh) is also drawn in the skeleton video above.</p>
+          </div>
+          <div id="emotion-wrap" style="display:none; margin-top:14px;">
+            <p style="font-size:12px; color:var(--skeleton); margin-bottom:6px;" class="mono">FACIAL EMOTION <span id="emotion-now" style="color:var(--text); margin-left:8px;"></span></p>
+            <div id="emotion-bar" style="display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--line);"></div>
+            <div id="emotion-legend" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; font-size:12px; color:var(--menu-muted);"></div>
+            <p id="emotion-note" style="font-size:11px; color:var(--menu-muted); margin-top:4px;">Estimated from MediaPipe face blendshapes with simple rules - a heuristic, not a trained emotion classifier.</p>
+          </div>
+          <a id="skeleton-download" href="#" download style="display:inline-block; margin-top:8px; color:var(--skeleton); font-size:13px;">⬇ Download skeleton video</a>
+          <p style="font-size:12px; color:var(--menu-muted); margin-top:6px;">This is the actual motion data that gets applied to your character. If the player is black, download it and open in VLC.</p>
+        </div>
+        <div class="demo-status mono" id="extract-status">Waiting for a video…</div>
+      </div>
+
+      <div class="demo-panel">
+        <h3>2. Choose a character</h3>
+        <div id="character-loading" class="demo-status mono">Loading characters from your characters/ folder…</div>
+        <div id="character-carousel" style="display:none;">
+          <model-viewer id="carousel-viewer" class="carousel-viewer" camera-controls auto-rotate rotation-per-second="20deg"
+            camera-orbit="0deg 75deg auto" field-of-view="auto"></model-viewer>
+          <div class="carousel-controls">
+            <button class="carousel-arrow" id="carousel-prev" aria-label="Previous character">‹</button>
+            <div class="carousel-name" id="carousel-name">—</div>
+            <button class="carousel-arrow" id="carousel-next" aria-label="Next character">›</button>
+          </div>
+          <div class="carousel-dots" id="carousel-dots"></div>
+        </div>
+        <button class="btn-outline" id="render-btn" style="margin-top:16px;" disabled>Render</button>
+        <div id="assign-wrap" style="display:none; margin-top:14px;">
+          <p style="font-size:12px; color:var(--skeleton); margin-bottom:8px;" class="mono">HOW SHOULD THE PEOPLE BE RETARGETED?</p>
+          <label style="display:block; font-size:14px; margin-bottom:4px;"><input type="radio" name="assign-mode" value="same" checked> One character for everybody <span style="color:var(--menu-muted); font-size:12px;">(the character shown in the dial above)</span></label>
+          <label style="display:block; font-size:14px; margin-bottom:10px;"><input type="radio" name="assign-mode" value="each"> A different character for each person</label>
+          <div id="assign-rows" style="display:none;"></div>
+        </div>
+        <div class="demo-status mono" id="render-status">Upload a video and pick a character first.</div>
+      </div>
+    </div>
+
+    <div class="result-block" id="result-wrap">
+      <div class="demo-panel">
+        <h3>3. Result</h3>
+        <div id="quad-wrap" style="display:none; margin-bottom:16px;">
+          <div class="qv-bar">
+            <button class="qv-btn" id="qv-play">&#10074;&#10074; Pause</button>
+            <input type="range" id="qv-scrub" min="0" max="1000" value="0" aria-label="Animation timeline">
+            <label class="qv-check"><input type="checkbox" id="qv-follow" checked> Follow character</label>
+            <button class="qv-btn" id="qv-reset">Reset views</button>
+          </div>
+          <div id="quad-viewer" data-max="persp">
+            <div class="qv-legend" role="tablist" aria-label="Camera view">
+              <span class="qv-legend-title">VIEW</span>
+              <button class="qv-view active" data-set="persp">3D</button>
+              <button class="qv-view" data-set="front">Front</button>
+              <button class="qv-view" data-set="side">Side</button>
+              <button class="qv-view" data-set="top">Top</button>
+            </div>
+            <canvas id="quad-canvas"></canvas>
+            <div class="qv-cell" data-view="top"><span class="qv-label">Top</span></div>
+            <div class="qv-cell" data-view="front"><span class="qv-label">Front</span></div>
+            <div class="qv-cell" data-view="side"><span class="qv-label">Side (Right)</span></div>
+            <div class="qv-cell" data-view="persp"><span class="qv-label">3D &middot; drag to rotate</span></div>
+          </div>
+          <p id="qv-hint" style="font-size:12px; color:var(--menu-muted); margin-top:6px;">3D view: drag to rotate in any direction, scroll to zoom, right-drag to pan. Use the VIEW box (top-right) to switch to Front, Side or Top.</p>
+        </div>
+        <div id="multi-wrap" style="display:none; margin-bottom:16px;">
+          <p style="font-size:12px; color:var(--skeleton); margin-bottom:8px;" class="mono">EACH PERSON ON THEIR CHARACTER</p>
+          <div id="multi-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;"></div>
+          <div class="qv-bar" style="margin-top:10px;">
+            <button class="qv-btn" id="mc-play">&#9654; Play all</button>
+            <input type="range" id="mc-scrub" min="0" max="1000" value="0" aria-label="Compare timeline" style="flex:1; min-width:160px; accent-color:var(--skeleton);">
+            <select id="mc-speed" class="qv-btn"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option></select>
+            <button class="qv-btn" id="mc-step-b">&#9664; frame</button>
+            <button class="qv-btn" id="mc-step-f">frame &#9654;</button>
+          </div>
+          <p style="font-size:12px; color:var(--menu-muted); margin-top:6px;">The source clip and every character play on one shared timeline, so you can step frame by frame and compare each person with their character.</p>
+        </div>
+        <div id="viewer-3d-wrap" style="display:none; margin-bottom:16px;">
+          <model-viewer id="viewer-3d" camera-controls auto-rotate rotation-per-second="18deg" autoplay
+            camera-orbit="0deg 75deg auto" field-of-view="auto"
+            style="width:100%; height:600px; background:var(--bg); border-radius:8px; border:1px solid var(--line);">
+          </model-viewer>
+          <p style="font-size:12px; color:var(--menu-muted); margin-top:6px;">Drag to rotate, scroll to zoom - this is the real animated 3D file, not a flat video.</p>
+        </div>
+        <div id="compare-wrap" style="display:none; margin-bottom:18px;">
+          <p style="font-size:12px; color:var(--skeleton); margin-bottom:8px;" class="mono">SOURCE vs CHARACTER (synced)</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <video id="cmp-src" muted playsinline style="width:100%; max-height:420px; object-fit:contain; background:#000; border-radius:8px;"></video>
+            <video id="cmp-res" muted playsinline style="width:100%; max-height:420px; object-fit:contain; background:#000; border-radius:8px;"></video>
+          </div>
+          <div class="qv-bar" style="margin-top:8px;">
+            <button class="qv-btn" id="cmp-play">&#9654; Play</button>
+            <input type="range" id="cmp-scrub" min="0" max="1000" value="0" aria-label="Compare timeline" style="flex:1; min-width:160px; accent-color:var(--skeleton);">
+            <select id="cmp-speed" class="qv-btn"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option></select>
+            <button class="qv-btn" id="cmp-step-b">&#9664; frame</button>
+            <button class="qv-btn" id="cmp-step-f">frame &#9654;</button>
+          </div>
+          <p id="accuracy-box" style="font-size:12px; color:var(--menu-muted); margin-top:8px; display:none;"></p>
+        </div>
+        <video id="result-video" controls style="width:100%; border-radius:8px;"></video>
+        <a id="result-download" href="#" download style="display:inline-block; margin-top:14px; color:var(--skeleton); font-size:14px;">⬇ Download the video file</a>
+        <p style="font-size:12px; color:var(--menu-muted); margin-top:6px;">If it doesn't play above, download it and open with VLC - some codecs render fine but Chrome's built-in player is picky.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.documentElement;
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    root.setAttribute('data-theme', root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  });
+
+  const API_BASE = '';
+  let selectedCharacter = null;
+  let keypointsPath = null;
+  let multiPeople = null;          // [{id,label,keypoints_path}] when the clip has several people
+
+  const dropZone = document.getElementById('drop-zone');
+  const videoInput = document.getElementById('video-input');
+  const sourceVideo = document.getElementById('source-video');
+  const extractStatus = document.getElementById('extract-status');
+  const renderStatus = document.getElementById('render-status');
+  const renderBtn = document.getElementById('render-btn');
+  const resultWrap = document.getElementById('result-wrap');
+  const resultVideo = document.getElementById('result-video');
+
+  function updateRenderButtonState() {
+    renderBtn.disabled = !((multiPeople ? (charList.length > 0) : selectedCharacter) && keypointsPath);
+  }
+
+  // ---------- 3D character carousel (Omnitrix-style dial) ----------
+  const characterLoading = document.getElementById('character-loading');
+  const characterCarousel = document.getElementById('character-carousel');
+  const carouselViewer = document.getElementById('carousel-viewer');
+  const carouselName = document.getElementById('carousel-name');
+  const carouselDots = document.getElementById('carousel-dots');
+  const carouselPrev = document.getElementById('carousel-prev');
+  const carouselNext = document.getElementById('carousel-next');
+
+  let charList = [];
+  let charIndex = 0;
+
+  function showCharacter(index) {
+    if (!charList.length) return;
+    charIndex = (index + charList.length) % charList.length;
+    const c = charList[charIndex];
+    carouselName.textContent = c.name;
+    carouselViewer.src = c.preview_glb || '';
+    selectedCharacter = c.file;
+    updateRenderButtonState();
+    document.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i === charIndex);
+    });
+  }
+
+  carouselPrev.addEventListener('click', () => showCharacter(charIndex - 1));
+  carouselNext.addEventListener('click', () => showCharacter(charIndex + 1));
+
+  // swipe support (touch) - matches "swipe between characters" request
+  let touchStartX = null;
+  carouselViewer.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  carouselViewer.addEventListener('touchend', (e) => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) showCharacter(dx < 0 ? charIndex + 1 : charIndex - 1);
+    touchStartX = null;
+  });
+
+  fetch(API_BASE + '/api/characters')
+    .then(r => r.json())
+    .then(chars => {
+      characterLoading.style.display = 'none';
+      if (!chars.length) {
+        characterLoading.style.display = 'block';
+        characterLoading.className = 'demo-status err';
+        characterLoading.textContent = 'No characters found. Add an .fbx file into a characters/<name>/ folder.';
+        return;
+      }
+      charList = chars;
+      characterCarousel.style.display = 'block';
+      carouselDots.innerHTML = '';
+      chars.forEach((c, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'carousel-dot';
+        dot.addEventListener('click', () => showCharacter(i));
+        carouselDots.appendChild(dot);
+      });
+      showCharacter(0);
+    })
+    .catch(() => {
+      characterLoading.style.display = 'block';
+      characterLoading.className = 'demo-status err';
+      characterLoading.textContent = 'Could not reach the backend. Is "python app.py" running?';
+    });
+
+  dropZone.addEventListener('click', () => videoInput.click());
+
+  videoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    sourceVideo.src = URL.createObjectURL(file);
+    sourceVideo.style.display = 'block';
+    sourceVideo.play();
+
+    extractStatus.textContent = 'Uploading and extracting pose data (this actually runs MediaPipe)…';
+    extractStatus.classList.remove('ok', 'err');
+
+    const formData = new FormData();
+    formData.append('video', file);
+    formData.append('people', document.getElementById('people-count').value);
+
+    fetch(API_BASE + '/api/extract_pose', { method: 'POST', body: formData })
+      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) {
+          extractStatus.textContent = 'Extraction failed: ' + (data.error || 'unknown error') + (data.details ? ('\n\n' + data.details) : '');
+          extractStatus.classList.add('err');
+          return;
+        }
+        keypointsPath = data.keypoints_path;
+        multiPeople = (data.people && data.people.length > 1) ? data.people : null;
+        const assignWrap = document.getElementById('assign-wrap'), rows = document.getElementById('assign-rows');
+        rows.innerHTML = '';
+        if (multiPeople) {
+          assignWrap.style.display = 'block';
+          multiPeople.forEach((p, i) => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; align-items:center; gap:12px; margin-bottom:10px; padding:8px; border:1px solid var(--line); border-radius:8px;';
+            const th = document.createElement('div'); th.style.cssText = 'width:64px; height:88px; flex:none; background:#000; border-radius:6px; overflow:hidden; display:flex; align-items:center; justify-content:center;';
+            if (p.thumb_url) { const im = document.createElement('img'); im.src = p.thumb_url; im.style.cssText = 'max-width:100%; max-height:100%;'; th.appendChild(im); }
+            const mid = document.createElement('div'); mid.style.cssText = 'flex:1; min-width:0;';
+            const lab = document.createElement('div'); lab.className = 'mono'; lab.style.cssText = 'font-size:13px; margin-bottom:6px;'; lab.textContent = p.label + ' \u2192';
+            const sel = document.createElement('select'); sel.className = 'qv-btn'; sel.dataset.person = i; sel.style.maxWidth = '100%';
+            charList.forEach((c) => { const o = document.createElement('option'); o.value = c.file; o.textContent = c.name; sel.appendChild(o); });
+            if (charList.length) sel.selectedIndex = i % charList.length;       // a different character per person by default
+            const mv = document.createElement('model-viewer'); mv.setAttribute('camera-orbit', '0deg 80deg auto'); mv.setAttribute('interaction-prompt', 'none');
+            mv.setAttribute('disable-zoom', ''); mv.style.cssText = 'width:88px; height:110px; flex:none; background:var(--bg); border-radius:6px;';
+            const upd = () => { const c = charList.find(c => c.file === sel.value); mv.src = (c && c.preview_glb) || ''; };
+            sel.addEventListener('change', upd); upd();
+            mid.appendChild(lab); mid.appendChild(sel);
+            row.appendChild(th); row.appendChild(mid); row.appendChild(mv); rows.appendChild(row);
+          });
+          document.querySelectorAll('input[name="assign-mode"]').forEach(r => r.onchange = () => {
+            rows.style.display = (document.querySelector('input[name="assign-mode"]:checked').value === 'each') ? 'block' : 'none';
+          });
+          rows.style.display = (document.querySelector('input[name="assign-mode"]:checked').value === 'each') ? 'block' : 'none';
+        } else { assignWrap.style.display = 'none'; }
+        extractStatus.textContent = multiPeople ? ('Pose extracted. Found ' + multiPeople.length + ' people - choose how to retarget them below (one character for all, or one per person).') : 'Pose extracted successfully. Keypoints ready.';
+        if (data.skeleton_video_url) {
+          const skelVideo = document.getElementById('skeleton-video');
+          skelVideo.src = data.skeleton_video_url;
+          document.getElementById('skeleton-download').href = data.skeleton_video_url;
+          document.getElementById('skeleton-preview-wrap').style.display = 'block';
+        }
+        const fmWrap = document.getElementById('facemesh-wrap');
+        if (data.face_mesh_video_url) {
+          document.getElementById('facemesh-video').src = data.face_mesh_video_url;
+          document.getElementById('facemesh-download').href = data.face_mesh_video_url;
+          fmWrap.style.display = 'block';
+        } else { fmWrap.style.display = 'none'; }
+        showEmotions(data);
+        extractStatus.classList.add('ok');
+        updateRenderButtonState();
+      })
+      .catch(() => {
+        extractStatus.textContent = 'Could not reach the backend. Is "python app.py" running?';
+        extractStatus.classList.add('err');
+      });
+  });
+
+  const EMO_COLORS = { neutral:'#6b7280', happy:'#f5c542', sad:'#5b8def', angry:'#e5484d', surprised:'#b36bff' };
+  let emoTimeline = [];
+  function showEmotions(data) {
+    const wrap = document.getElementById('emotion-wrap');
+    emoTimeline = data.emotion_timeline || [];
+    if (!emoTimeline.some(Boolean)) {
+      wrap.style.display = 'none';
+      if (data.face_enabled === false) extractStatus.textContent += '  (Facial emotion is off: add face_landmarker.task next to pose_landmarker.task.)';
+      else if (data.face_enabled) extractStatus.textContent += '  (No face found - the face must be reasonably large and visible.)';
+      return;
+    }
+    const bar = document.getElementById('emotion-bar');
+    bar.innerHTML = '';
+    emoTimeline.forEach(l => {
+      const s = document.createElement('div');
+      s.style.flex = '1';
+      s.style.background = l ? EMO_COLORS[l] : 'transparent';
+      s.title = l || 'no face';
+      bar.appendChild(s);
+    });
+    const leg = document.getElementById('emotion-legend');
+    leg.innerHTML = '';
+    Object.entries(data.emotion_summary || {}).forEach(([e, pct]) => {
+      const i = document.createElement('span');
+      i.innerHTML = '<span style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:' + EMO_COLORS[e] + '"></span>' + e + ' ' + pct + '%';
+      leg.appendChild(i);
+    });
+    wrap.style.display = 'block';
+  }
+  document.getElementById('skeleton-video').addEventListener('timeupdate', (ev) => {
+    const v = ev.target;
+    if (!emoTimeline.length || !v.duration) return;
+    const l = emoTimeline[Math.min(emoTimeline.length - 1, Math.floor((v.currentTime / v.duration) * emoTimeline.length))];
+    const el = document.getElementById('emotion-now');
+    el.textContent = l ? l : '';
+    el.style.color = l ? EMO_COLORS[l] : '';
+  });
+
+
+  // ---- side-by-side: source video next to the retargeted character, one shared timeline ----
+  (function () {
+    const a = document.getElementById('cmp-src'), b = document.getElementById('cmp-res');
+    const play = document.getElementById('cmp-play'), scrub = document.getElementById('cmp-scrub');
+    const speed = document.getElementById('cmp-speed');
+    let seeking = false;
+    const dur = () => Math.min(a.duration || 0, b.duration || 0) || (b.duration || a.duration || 0);
+    window.charmCompare = {
+      load(srcUrl, resUrl, accuracy) {
+        a.src = srcUrl || ''; b.src = resUrl;
+        document.getElementById('compare-wrap').style.display = srcUrl ? 'block' : 'none';
+        const box = document.getElementById('accuracy-box');
+        if (accuracy) {
+          box.style.display = 'block';
+          box.textContent = 'Agreement with the detected pose: ' + accuracy.within15 + '% of limb-frames within 15\u00b0, ' +
+            accuracy.within30 + '% within 30\u00b0 (median error ' + accuracy.median_deg + '\u00b0). ' +
+            'This compares the character to MediaPipe\u2019s detection, not to ground truth.';
+        } else box.style.display = 'none';
+        play.innerHTML = '&#9654; Play'; scrub.value = 0;
+      }
+    };
+    function setT(t) { a.currentTime = t; b.currentTime = t; }
+    play.onclick = () => {
+      if (b.paused) { if (b.ended) setT(0); a.play(); b.play(); play.innerHTML = '&#10074;&#10074; Pause'; }
+      else { a.pause(); b.pause(); play.innerHTML = '&#9654; Play'; }
+    };
+    speed.onchange = () => { a.playbackRate = b.playbackRate = parseFloat(speed.value); };
+    scrub.oninput = () => { seeking = true; a.pause(); b.pause(); play.innerHTML = '&#9654; Play'; setT(dur() * scrub.value / 1000); };
+    scrub.onchange = () => { seeking = false; };
+    b.addEventListener('timeupdate', () => {
+      if (!seeking && dur()) scrub.value = 1000 * b.currentTime / dur();
+      if (!b.paused && Math.abs(a.currentTime - b.currentTime) > 0.12) a.currentTime = b.currentTime;   // keep in step
+    });
+    b.addEventListener('ended', () => { a.pause(); play.innerHTML = '&#9654; Play'; });
+    const step = d => { a.pause(); b.pause(); play.innerHTML = '&#9654; Play'; setT(Math.max(0, b.currentTime + d / 30)); };
+    document.getElementById('cmp-step-f').onclick = () => step(1);
+    document.getElementById('cmp-step-b').onclick = () => step(-1);
+  })();
+
+  // ---- multi-person: source + every character on one shared timeline ----
+  (function () {
+    const play = document.getElementById('mc-play'), scrub = document.getElementById('mc-scrub'), speed = document.getElementById('mc-speed');
+    let vids = [], seeking = false;
+    const master = () => vids[vids.length > 1 ? 1 : 0];
+    const dur = () => Math.min(...vids.map(v => v.duration || Infinity));
+    const setT = t => vids.forEach(v => { v.currentTime = t; });
+    const pauseAll = () => { vids.forEach(v => v.pause()); play.innerHTML = '&#9654; Play all'; };
+    window.charmMultiCompare = {
+      attach() {
+        vids = [...document.querySelectorAll('#multi-grid .mc-vid')];
+        play.innerHTML = '&#9654; Play all'; scrub.value = 0;
+        vids.forEach(v => { v.loop = false; v.playbackRate = parseFloat(speed.value); });
+        const m = master(); if (!m) return;
+        m.addEventListener('timeupdate', () => {
+          const d = dur();
+          if (!seeking && isFinite(d)) scrub.value = 1000 * m.currentTime / d;
+          if (!m.paused) vids.forEach(v => { if (v !== m && Math.abs(v.currentTime - m.currentTime) > 0.12) v.currentTime = m.currentTime; });
+        });
+        m.addEventListener('ended', pauseAll);
+      }
+    };
+    play.onclick = () => {
+      const m = master(); if (!m) return;
+      if (m.paused) { if (m.ended) setT(0); vids.forEach(v => v.play()); play.innerHTML = '&#10074;&#10074; Pause'; }
+      else pauseAll();
+    };
+    speed.onchange = () => vids.forEach(v => { v.playbackRate = parseFloat(speed.value); });
+    scrub.oninput = () => { seeking = true; pauseAll(); const d = dur(); if (isFinite(d)) setT(d * scrub.value / 1000); };
+    scrub.onchange = () => { seeking = false; };
+    const step = d => { pauseAll(); const m = master(); if (m) setT(Math.max(0, m.currentTime + d / 30)); };
+    document.getElementById('mc-step-f').onclick = () => step(1);
+    document.getElementById('mc-step-b').onclick = () => step(-1);
+  })();
+
+  function renderMulti() {
+    const mode = document.querySelector('input[name="assign-mode"]:checked').value;
+    const jobs = mode === 'same'
+      ? multiPeople.map(p => ({ label: p.label, keypoints_path: p.keypoints_path, character_file: selectedCharacter }))
+      : [...document.querySelectorAll('#assign-rows select')].map(sel => ({
+          label: multiPeople[+sel.dataset.person].label,
+          keypoints_path: multiPeople[+sel.dataset.person].keypoints_path,
+          character_file: sel.value }));
+    renderStatus.innerHTML = 'Rendering ' + jobs.length + ' people in Blender, in parallel… <span class="spinner"></span>';
+    renderStatus.classList.remove('ok', 'err');
+    renderBtn.disabled = true;
+    fetch(API_BASE + '/api/render_multi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jobs }) })
+      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+      .then(({ ok, data }) => {
+        updateRenderButtonState();
+        if (!ok) {
+          renderStatus.textContent = 'Render failed: ' + (data.error || 'unknown error') + (data.details ? ('\n\n' + data.details) : '');
+          renderStatus.classList.add('err'); return;
+        }
+        renderStatus.textContent = 'Done - ' + data.people.length + ' people rendered.';
+        renderStatus.classList.add('ok');
+        const grid = document.getElementById('multi-grid'); grid.innerHTML = '';
+        const srcUrl = (sourceVideo.src && sourceVideo.style.display !== 'none') ? sourceVideo.src : '';
+        if (srcUrl) {
+          const sb = document.createElement('div');
+          sb.innerHTML = '<p class="mono" style="font-size:12px; margin-bottom:4px;">SOURCE</p>' +
+            '<video class="mc-vid" muted playsinline style="width:100%; border-radius:8px; background:#000;" src="' + srcUrl + '"></video>';
+          grid.appendChild(sb);
+        }
+        data.people.forEach(p => {
+          const box = document.createElement('div');
+          const acc = p.accuracy ? (p.accuracy.within15 + '% of limbs within 15\u00b0 of the detected pose') : '';
+          box.innerHTML = '<p class="mono" style="font-size:12px; margin-bottom:4px;">' + p.label + '</p>' +
+            '<video class="mc-vid" muted playsinline style="width:100%; border-radius:8px; background:#000;" src="' + p.video_url + '"></video>' +
+            '<a href="' + p.video_url + '" download style="color:var(--skeleton); font-size:13px;">\u2b07 Download</a>' +
+            (acc ? '<p style="font-size:11px; color:var(--menu-muted); margin-top:2px;">' + acc + '</p>' : '');
+          grid.appendChild(box);
+        });
+        if (window.charmMultiCompare) window.charmMultiCompare.attach();
+        document.getElementById('multi-wrap').style.display = 'block';
+        document.getElementById('compare-wrap').style.display = 'none';
+        resultVideo.style.display = 'none'; document.getElementById('result-download').style.display = 'none';
+        const quadWrap = document.getElementById('quad-wrap'); quadWrap.style.display = 'none';
+        document.getElementById('viewer-3d-wrap').style.display = 'none';
+        if (data.scene_glb_url && window.charmQuad) { quadWrap.style.display = 'block'; window.charmQuad.load(data.scene_glb_url); }
+        resultWrap.style.display = 'block';
+        resultWrap.scrollIntoView({ behavior: 'smooth' });
+      })
+      .catch(() => {
+        renderStatus.textContent = 'Could not reach the backend. Is "python app.py" running?';
+        renderStatus.classList.add('err'); updateRenderButtonState();
+      });
+  }
+
+  renderBtn.addEventListener('click', () => {
+    if (multiPeople) { renderMulti(); return; }
+    document.getElementById('multi-wrap').style.display = 'none';
+    resultVideo.style.display = ''; document.getElementById('result-download').style.display = '';
+    renderStatus.innerHTML = 'Rendering in Blender - this can take a few minutes for a full video… <span class="spinner"></span>';
+    renderStatus.classList.remove('ok', 'err');
+    renderBtn.disabled = true;
+
+    fetch(API_BASE + '/api/render', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keypoints_path: keypointsPath, character_file: selectedCharacter }),
+    })
+      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+      .then(({ ok, data }) => {
+        updateRenderButtonState();
+        if (!ok) {
+          renderStatus.textContent = 'Render failed: ' + (data.error || 'unknown error') + (data.details ? ('\n\n' + data.details) : '');
+          renderStatus.classList.add('err');
+          return;
+        }
+        renderStatus.textContent = 'Done.' + ((data.notes && data.notes.length) ? ('\n\n' + data.notes.join('\n')) : '');
+        renderStatus.classList.add('ok');
+        resultVideo.src = data.video_url;
+        if (window.charmCompare) window.charmCompare.load(sourceVideo.src && sourceVideo.style.display !== 'none' ? sourceVideo.src : '', data.video_url, data.accuracy);
+        const viewerWrap = document.getElementById('viewer-3d-wrap');
+        const viewer3d = document.getElementById('viewer-3d');
+        const quadWrap = document.getElementById('quad-wrap');
+        quadWrap.style.display = 'none';
+        viewerWrap.style.display = 'none';
+        if (data.glb_url) {
+          if (window.charmQuad) {
+            quadWrap.style.display = 'block';
+            window.charmQuad.load(data.glb_url);
+          } else {
+            // fallback if three.js could not be loaded (e.g. offline): old single viewer
+            viewer3d.src = data.glb_url;
+            viewerWrap.style.display = 'block';
+          }
+        }
+        document.getElementById('result-download').href = data.video_url;
+        resultWrap.style.display = 'block';
+        resultWrap.scrollIntoView({ behavior: 'smooth' });
+      })
+      .catch(() => {
+        renderStatus.textContent = 'Could not reach the backend. Is "python app.py" running?';
+        renderStatus.classList.add('err');
+        updateRenderButtonState();
+      });
+  });
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* Blender-style viewer: Top / Front / Side (orthographic) + a free 3D view.
+   Cameras FOLLOW the character's hips, so the scripted forward walk in
+   retarget_headless.py never carries the model out of frame. */
+(function () {
+  const host = document.getElementById('quad-viewer');
+  const canvas = document.getElementById('quad-canvas');
+  const hint = document.getElementById('qv-hint');
+  const playBtn = document.getElementById('qv-play');
+  const scrub = document.getElementById('qv-scrub');
+  const followBox = document.getElementById('qv-follow');
+  const resetBtn = document.getElementById('qv-reset');
+  const cells = {};
+  host.querySelectorAll('.qv-cell').forEach(c => { cells[c.dataset.view] = c; });
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  } catch (e) {
+    console.warn('CHARM quad viewer: WebGL unavailable, using fallback viewer.', e);
+    return;                       // window.charmQuad stays undefined -> old viewer is used
+  }
+  renderer.setScissorTest(true);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(3, 6, 4);
+  scene.add(sun);
+
+  // ---- state ----
+  let model = null, mixer = null, hips = null, grid = null;
+  let H = 1.8, cellSize = 1, duration = 0, playing = true;
+  const prevHip = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
+  const box = new THREE.Box3();
+  const clock = new THREE.Clock();
+
+  // ---- cameras (glTF is Y-up; character walks toward +Z, like Blender -Y) ----
+  const views = {
+    top:   { ortho: true,  dir: [0, 1, 0], up: [0, 0, -1] },
+    front: { ortho: true,  dir: [0, 0, 1], up: [0, 1, 0] },
+    side:  { ortho: true,  dir: [1, 0, 0], up: [0, 1, 0] },
+    persp: { ortho: false },
+  };
+  for (const [name, v] of Object.entries(views)) {
+    v.cam = v.ortho ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 1000)
+                    : new THREE.PerspectiveCamera(40, 1, 0.1, 1000);
+    if (v.ortho) v.cam.up.set(...v.up);
+    v.controls = new OrbitControls(v.cam, cells[name]);
+    if (v.ortho) {
+      v.controls.enableRotate = false;
+      v.controls.screenSpacePanning = true;
+    } else {
+      v.controls.enableDamping = true;
+      v.controls.dampingFactor = 0.08;
+    }
+  }
+
+  function placeCameras() {
+    const target = new THREE.Vector3();
+    hipWorld(target); target.y = H * 0.5;
+    for (const v of Object.values(views)) {
+      const cam = v.cam;
+      if (v.ortho) {
+        cam.zoom = 1;
+        cam.near = H * 0.01; cam.far = H * 200;
+        cam.position.copy(target).addScaledVector(new THREE.Vector3(...v.dir), H * 20);
+      } else {
+        cam.near = H * 0.02; cam.far = H * 500;
+        cam.position.set(target.x + H * 1.1, target.y + H * 0.55, target.z + H * 1.7);
+        v.controls.minDistance = H * 0.3;
+        v.controls.maxDistance = H * 40;
+      }
+      cam.lookAt(target);
+      cam.updateProjectionMatrix();
+      v.controls.target.copy(target);
+      v.controls.update();
+    }
+    hipWorld(prevHip);
+  }
+
+  function hipWorld(out) {
+    if (hips) return hips.getWorldPosition(out);
+    if (model) { box.setFromObject(model); return box.getCenter(out); }
+    return out.set(0, 0, 0);
+  }
+
+  function themeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const bg = cs.getPropertyValue('--bg').trim() || '#0B0B0B';
+    const line = cs.getPropertyValue('--line').trim() || '#262A2E';
+    // the 3D viewers always sit inside dark panels, so keep them dark in both themes
+    return { bg: new THREE.Color('#0B0B0B'), line: new THREE.Color('#262A2E'), light: false };
+  }
+
+  function buildGrid() {
+    if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+    const t = themeColors();
+    grid = new THREE.GridHelper(cellSize * 80, 80,
+      t.light ? 0x8a8f95 : 0x5a6068, t.light ? 0xc2c6cb : 0x2b3036);
+    scene.add(grid);
+  }
+  new MutationObserver(buildGrid).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function disposeModel() {
+    if (!model) return;
+    scene.remove(model);
+    model.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose());
+    });
+    model = null; mixer = null; hips = null;
+  }
+
+  function load(url) {
+    hint.textContent = 'Loading 3D result…';
+    new GLTFLoader().load(url, (gltf) => {
+      disposeModel();
+      model = gltf.scene;
+      scene.add(model);
+
+      // find the hips (a Bone first, then any node with "hips" in its name)
+      let bone = null, any = null;
+      model.traverse(o => {
+        if (/hips/i.test(o.name)) { if (o.isBone && !bone) bone = o; if (!any) any = o; }
+      });
+      hips = bone || any;
+
+      mixer = new THREE.AnimationMixer(model);
+      duration = 0;
+      gltf.animations.forEach(clip => { mixer.clipAction(clip).play(); duration = Math.max(duration, clip.duration); });
+      mixer.setTime(0);
+      model.updateMatrixWorld(true);
+
+      box.setFromObject(model, true);
+      const size = box.getSize(new THREE.Vector3());
+      H = (isFinite(size.y) && size.y > 1e-3) ? size.y : 1.8;
+      cellSize = Math.pow(10, Math.floor(Math.log10(H / 1.8)));   // ~ one metre in model units
+      buildGrid();
+      placeCameras();
+      playing = true; playBtn.innerHTML = '&#10074;&#10074; Pause';
+      clock.getDelta();
+      hint.textContent = '3D view: drag to rotate in any direction, scroll to zoom, right-drag to pan. Use the VIEW box for Front / Side / Top.';
+      sizeRenderer();
+    }, undefined, (err) => {
+      console.error('CHARM quad viewer: could not load GLB', err);
+      hint.textContent = 'Could not load the 3D file. Check the browser console for details.';
+    });
+  }
+
+  // ---- UI ----
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+  });
+  scrub.addEventListener('input', () => {
+    if (!mixer || !duration) return;
+    mixer.setTime((scrub.value / 1000) * duration);
+  });
+  resetBtn.addEventListener('click', () => { if (model) placeCameras(); });
+  const viewBtns = host.querySelectorAll('.qv-view');
+  function setView(name) {
+    host.dataset.max = name;                       // only the chosen view is shown (default: 3D)
+    viewBtns.forEach(b => b.classList.toggle('active', b.dataset.set === name));
+  }
+  viewBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.set)));
+  setView('persp');
+
+  // ---- sizing + render loop ----
+  function sizeRenderer() {
+    const r = host.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(r.width, r.height, false);
+  }
+  new ResizeObserver(sizeRenderer).observe(host);
+
+  function frame() {
+    requestAnimationFrame(frame);
+    if (document.hidden || !model) return;
+    const hr = host.getBoundingClientRect();
+    if (hr.width < 2) return;
+
+    const dt = clock.getDelta();
+    if (playing && mixer) mixer.update(dt);
+    if (mixer && duration && playing) {
+      const t = mixer.time % duration;
+      scrub.value = Math.round((t / duration) * 1000);
+    }
+
+    // follow the hips on the ground plane
+    hipWorld(tmp);
+    if (followBox.checked) {
+      const dx = tmp.x - prevHip.x, dz = tmp.z - prevHip.z;
+      for (const v of Object.values(views)) {
+        v.cam.position.x += dx; v.cam.position.z += dz;
+        v.controls.target.x += dx; v.controls.target.z += dz;
+      }
+    }
+    prevHip.copy(tmp);
+    if (grid) grid.position.set(Math.round(tmp.x / cellSize) * cellSize, 0, Math.round(tmp.z / cellSize) * cellSize);
+
+    const t = themeColors();
+    renderer.setScissorTest(false);
+    renderer.setClearColor(t.line, 1);
+    renderer.clear();
+    renderer.setScissorTest(true);
+
+    for (const [name, v] of Object.entries(views)) {
+      const cr = cells[name].getBoundingClientRect();
+      const w = cr.width, h = cr.height;
+      if (w < 2 || h < 2) continue;
+      const x = cr.left - hr.left, y = hr.bottom - cr.bottom;
+      const aspect = w / h;
+      if (v.ortho) {
+        const halfH = H * 0.95;
+        v.cam.left = -halfH * aspect; v.cam.right = halfH * aspect;
+        v.cam.top = halfH; v.cam.bottom = -halfH;
+      } else {
+        v.cam.aspect = aspect;
+      }
+      v.cam.updateProjectionMatrix();
+      v.controls.update();
+      renderer.setViewport(x, y, w, h);
+      renderer.setScissor(x, y, w, h);
+      renderer.setClearColor(t.bg, 1);
+      renderer.clear();
+      renderer.render(scene, v.cam);
+    }
+  }
+  requestAnimationFrame(frame);
+
+  window.charmQuad = { load, reset: placeCameras };
+})();
+
+</script>
+<script>(function(){var b=document.getElementById('theme-toggle');if(b)b.addEventListener('click',function(){setTimeout(function(){try{localStorage.setItem('charm-theme',document.documentElement.getAttribute('data-theme'))}catch(e){}},0)})})();</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHARM Live</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+:root{--glass:rgba(18,22,30,.58);--glass-b:rgba(255,255,255,.10);--hi:rgba(255,255,255,.06);--ink:#F4F1E8;--mut:#98a2b3;--acc:#75C5DE;--ok:#5ee0a0;--warn:#f5b84b;--rec:#ff5d6c}
+body{background:radial-gradient(1200px 700px at 50% 38%,#1b2638 0%,#0c111a 62%,#06080c 100%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.back{display:none}
+.glass{background:var(--glass);border:1px solid var(--glass-b);box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 var(--hi);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.bar{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px;border-radius:999px;max-width:calc(100vw - 24px)}
+.bar a.home{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.bar .dotx{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+.bar .brand{font:400 22px/1 "DM Serif Display",Georgia,serif;letter-spacing:.01em}
+.live-badge{display:flex;align-items:center;gap:6px;font:600 10.5px Inter,sans-serif;letter-spacing:.14em;color:var(--mut);padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05)}
+.live-badge i{width:7px;height:7px;border-radius:50%;background:#556;display:block}
+.live-badge.on{color:#ffd6da}.live-badge.on i{background:var(--rec);box-shadow:0 0 10px var(--rec);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.sep{width:1px;height:22px;background:var(--glass-b)}
+.seg{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+.seg button{font:500 12.5px Inter,sans-serif;color:var(--mut);background:none;border:0;padding:7px 13px;border-radius:999px;cursor:pointer;transition:all .2s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--ink);color:#10141b;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.ibtn{white-space:nowrap;display:flex;align-items:center;gap:7px;font:600 12.5px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;cursor:pointer;transition:all .2s}
+.ibtn:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.ibtn svg{width:14px;height:14px}
+.ibtn.rec .rd{width:9px;height:9px;border-radius:50%;background:var(--rec)}
+.ibtn.rec.on{background:rgba(255,93,108,.18);border-color:rgba(255,93,108,.5);color:#ffd6da}
+.ibtn.rec.on .rd{border-radius:2px;animation:pulse 1s infinite}
+.card{position:fixed;left:20px;top:84px;z-index:6;width:268px;border-radius:20px;padding:16px 16px 14px}
+.card h4{margin:0 0 12px;font:600 10.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.expr{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04)}
+.expr .em{font-size:38px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));transition:transform .15s}
+.expr .lab{font:400 21px/1.1 "DM Serif Display",Georgia,serif;text-transform:capitalize}
+.expr .sub{font:500 11.5px Inter,sans-serif;color:var(--mut);margin-top:3px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);font:500 12px Inter,sans-serif;color:var(--mut);transition:all .25s}
+.chip i{width:8px;height:8px;border-radius:50%;background:#4a5163;flex:none;transition:all .25s}
+.chip.on{color:var(--ink)}.chip.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.chip.wait i{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.kv{display:flex;justify-content:space-between;margin-top:12px;font:500 11.5px Inter,sans-serif;color:var(--mut)}
+.kv b{color:var(--ink);font-weight:600}
+.cal{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden;opacity:0;transition:opacity .3s}
+.cal.on{opacity:1}.cal div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),#a5e6ff);transition:width .2s}
+.hintpill{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;display:flex;gap:12px;align-items:center;padding:10px 18px;border-radius:999px;font:500 12.5px Inter,sans-serif;color:#cfd6e3;transition:opacity .6s,transform .6s;max-width:calc(100vw - 460px)}
+.hintpill.off{opacity:0;transform:translate(-50%,10px);pointer-events:none}
+.hintpill b{color:var(--ink)}
+#camwrap{right:20px!important;bottom:20px!important;border-radius:22px!important;border:1px solid var(--glass-b)!important;box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.03)!important;transition:box-shadow .3s}
+#camwrap.tracked{box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 0 2px rgba(94,224,160,.55),0 0 34px rgba(94,224,160,.25)!important}
+#camstat{left:12px!important;top:12px!important;font:600 10.5px Inter,sans-serif!important;letter-spacing:.06em;background:rgba(10,14,20,.6)!important;backdrop-filter:blur(8px);padding:5px 10px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.1)}
+.toast{top:82px!important;background:rgba(18,22,30,.8)!important;backdrop-filter:blur(14px);border:1px solid var(--glass-b)!important;font:600 13px Inter,sans-serif!important}
+/* character picker */
+.overlay{background:linear-gradient(90deg,rgba(5,7,11,.88) 0%,rgba(5,7,11,.55) 38%,rgba(5,7,11,0) 68%)!important;align-items:flex-start!important;text-align:left!important}
+.overlay h1{font-size:64px!important;letter-spacing:-.01em;background:linear-gradient(#fff,#b9c6d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.overlay p{font-size:15px;color:#9fb0c5!important}
+.charname{font-size:30px!important;padding:10px 26px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(14px)}
+.arrow{background:var(--glass)!important;border:1px solid var(--glass-b)!important;backdrop-filter:blur(10px);transition:all .2s}.arrow:hover{background:rgba(255,255,255,.16)!important;transform:scale(1.06)}
+#cp-play{padding:14px 44px!important;font-size:16px!important;background:linear-gradient(135deg,#bfeaf7,#75C5DE)!important;color:#08202a!important;box-shadow:0 10px 34px rgba(117,197,222,.35);transition:all .2s}#cp-play:hover{transform:translateY(-2px);filter:none!important}
+@media (max-width:1100px){.bar{flex-wrap:wrap;border-radius:24px;justify-content:center}.card{display:none}.hintpill{display:none}}
+</style>
+</head>
+<body>
+<header class="bar glass" id="bar" style="display:none">
+  <a class="home" href="/studio" title="Back to Studio"><span class="dotx"></span><span class="brand">CHARM</span></a>
+  <span class="live-badge" id="liveBadge"><i></i>LIVE</span>
+  <span class="sep"></span>
+  <div class="seg" id="frameSeg" title="Camera framing">
+    <button data-f="upper" class="on">Upper</button><button data-f="face">Face</button><button data-f="full">Full</button></div>
+  <div class="seg" id="viewSeg" title="Character orientation">
+    <button data-m="1" class="on">Mirror</button><button data-m="0">Behind</button></div>
+  <span class="sep"></span>
+  <button class="ibtn rec" id="recBtn"><span class="rd"></span><span id="recTxt">Record</span></button>
+  <button class="ibtn" id="calBtn" title="Stand in the middle, neutral face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Re-centre</button>
+  <button class="ibtn" id="changeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Character</button>
+</header>
+<aside class="card glass" id="card" style="display:none">
+  <h4>Live tracking</h4>
+  <div class="expr"><div class="em" id="expr">😐</div><div><div class="lab" id="exprLab">neutral</div><div class="sub" id="exprSub">hold a neutral face…</div></div></div>
+  <div class="chips">
+    <div class="chip" id="chBody"><i></i>Body</div><div class="chip" id="chHands"><i></i>Hands</div>
+    <div class="chip" id="chFace"><i></i>Face</div><div class="chip" id="chRig"><i></i>Face rig</div></div>
+  <div class="cal" id="calBar"><div id="calFill"></div></div>
+  <div class="kv"><span>Body turn</span><b id="kvTurn">0°</b></div>
+  <div class="kv" style="margin-top:6px"><span>Character</span><b id="kvChar">–</b></div>
+  <div class="kv" style="margin-top:8px"><span>Expression boost</span><b id="exprGv">1.4×</b></div><input type="range" id="exprGain" min="1" max="2.2" step="0.1" value="1.4" style="width:100%;accent-color:#75C5DE;margin-top:2px">
+</aside>
+<div class="hintpill glass off" id="hint"><span><b>Stand back</b> so your head and hands are in the camera.</span><span style="opacity:.5">·</span><span>Move, turn, jump, wave, smile.</span></div>
+<span id="trackstat" style="display:none"></span>
+
+<script type="module">
+import { THREE, injectStyles, toast, CharacterPicker, Input, Avatar, clamp, FINGER_NAMES } from '/games/charm_games.js';
+injectStyles();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.domElement.className = 'game';
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+function bg() {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#0b0f16'); gr.addColorStop(1, '#2a3446');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+scene.background = bg();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x75C5DE, 1.4); rim.position.set(-3, 3, -3); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshLambertMaterial({ color: 0x3b4252 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; scene.add(floor);
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const $ = (id) => document.getElementById(id);
+const input = new Input();
+const G = { state: 'pick', avatar: null, mirror: true, yaw: 0, frame: 'upper', B0: null, B0buf: [], pos: new THREE.Vector3() };
+const FRAMES = ['upper', 'face', 'full'];
+
+function camPick() { camera.position.set(-0.15, 1.5, 4.6); camera.lookAt(-1.25, 1.0, 0); }   // character sits right of centre, clear of the title text
+const camT = { p: new THREE.Vector3(0, 1.3, 2.4), l: new THREE.Vector3(0, 1.3, 0) };
+const _hv = new THREE.Vector3();
+function camLive(dt) {
+  const av = G.avatar, px = av ? av.root.position.x : 0, pz = av ? av.root.position.z : 0;
+  let tp, tl;
+  if (G.frame === 'face' && av && av.bones.head) {
+    av.bones.head.getWorldPosition(_hv); tp = new THREE.Vector3(_hv.x, _hv.y + 0.07, pz + 1.15); tl = new THREE.Vector3(_hv.x, _hv.y + 0.07, pz);
+  } else if (G.frame === 'upper') { tp = new THREE.Vector3(px, 1.55, pz + 3.5); tl = new THREE.Vector3(px, 1.4, pz); }
+  else { tp = new THREE.Vector3(px * 0.6, 1.25, pz + 4.8); tl = new THREE.Vector3(px * 0.6, 0.95, pz); }
+  const k = 1 - Math.exp(-dt * 5);
+  camT.p.lerp(tp, k); camT.l.lerp(tl, k);
+  camera.position.copy(camT.p); camera.lookAt(camT.l);
+}
+
+const picker = new CharacterPicker({
+  scene, camera, title: 'CHARM Live', subtitle: 'Pick a character, switch on your camera and move. Your character copies you in real time.',
+  pedestalPos: new THREE.Vector3(0, 0, 0),
+  onStart: async (av, info) => {
+    G.avatar = av; G.info = info; G.state = 'live'; scene.add(av.root);
+    $('bar').style.display = ''; $('card').style.display = ''; $('kvChar').textContent = (info && info.name) || '–'; $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 14000);
+    applyView();
+    const ok = await input.enableWebcam();
+    if (!ok) toast('Camera unavailable - allow camera access and press Change character, then Play');
+  },
+});
+picker.init().then(() => picker.show());
+
+/* mirror = the character faces you like a mirror (your right hand = its hand on the same side of the screen).
+   follow = the character faces away, like in the games (your left = its left). */
+function applyView() {
+  if (!G.avatar) return;
+  G.avatar.root.rotation.set(0, G.mirror ? Math.PI : 0, 0);
+  G.avatar.root.position.set(0, 0, 0);
+  document.querySelectorAll('#viewSeg button').forEach((b) => b.classList.toggle('on', (b.dataset.m === '1') === G.mirror));
+}
+document.querySelectorAll('#viewSeg button').forEach((b) => { b.onclick = () => { G.mirror = b.dataset.m === '1'; applyView(); }; });
+$('calBtn').onclick = () => { input.recalibrate(); T.base = null; T.cal = []; T.headQ0 = null; G.B0 = null; G.B0buf = []; toast('Re-centring: stand in the middle, face neutral'); };
+function setFrame(f) { G.frame = f; document.querySelectorAll('#frameSeg button').forEach((b) => b.classList.toggle('on', b.dataset.f === f)); }
+document.querySelectorAll('#frameSeg button').forEach((b) => { b.onclick = () => setFrame(b.dataset.f); });
+$('changeBtn').onclick = () => {
+  input.disableWebcam(); G.state = 'pick'; $('bar').style.display = 'none'; $('card').style.display = 'none';
+  if (G.avatar) G.avatar.root.rotation.set(0, 0, 0);
+  picker.show();
+};
+
+/* ---- recording: captures the 3D view as a .webm you can download ---- */
+let rec = null, chunks = [];
+$('recBtn').onclick = () => {
+  if (rec) { rec.stop(); return; }
+  if (!window.MediaRecorder) { toast('Recording is not supported in this browser'); return; }
+  const stream = renderer.domElement.captureStream(30);
+  const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+  rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : undefined); chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' }); const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'charm-live-' + Date.now() + '.webm'; a.click();
+    rec = null; $('recTxt').textContent = 'Record'; $('recBtn').classList.remove('on'); $('liveBadge').classList.remove('on'); toast('Saved your take');
+  };
+  rec.start(); $('recTxt').textContent = 'Stop & save'; $('recBtn').classList.add('on'); $('liveBadge').classList.add('on');
+};
+
+/* ---- landmarks -> character limb directions ---- */
+const vis = (wl, ...ids) => ids.every((i) => (wl[i].visibility ?? 1) > 0.4);
+const SIDES = () => (G.mirror ? { userLeft: 'r', userRight: 'l' } : { userLeft: 'l', userRight: 'r' });
+const cflip = (d) => (G.mirror ? [-d[0], d[1], d[2]] : d);           // sideways part reverses in mirror view
+// camera-frame vector -> the user's own body frame (the avatar root carries the body turn, so limbs must not turn twice)
+const toBody = (dx, up, f) => { const c = Math.cos(G.yaw), s = Math.sin(G.yaw); return [dx * c - f * s, up, dx * s + f * c]; };
+const vec = (a, b, zk = 0.8) => toBody(b.x - a.x, -(b.y - a.y), -(b.z - a.z) * zk);
+
+function bodyDirs(wl) {
+  const S = SIDES(), out = {};
+  const arm = (s, a, b, c) => { if (vis(wl, a, b, c)) { out[s + 'Arm'] = cflip(vec(wl[a], wl[b])); out[s + 'Fore'] = cflip(vec(wl[b], wl[c])); } };
+  arm(S.userLeft, 11, 13, 15); arm(S.userRight, 12, 14, 16);
+  const leg = (s, a, b, c) => { out[s + 'Up'] = cflip(vec(wl[a], wl[b])); out[s + 'Leg'] = cflip(vec(wl[b], wl[c])); };
+  if (vis(wl, 23, 25, 27, 24, 26, 28)) { leg(S.userLeft, 23, 25, 27); leg(S.userRight, 24, 26, 28); }
+  return out;
+}
+/* 21 hand world landmarks -> wrist + palm roll + 5 fingers x 3 segments. Every finger direction is measured in the hand's OWN frame
+   (along the hand / across the knuckles / palm normal) so it can never be confused by where the hand is, then fanned out a little so
+   five separate fingers read clearly on the character. */
+const _hw = (w, i) => new THREE.Vector3(w[i].x, -w[i].y, -w[i].z);
+function handDirs(side, w) {
+  const out = {}, tb = (v) => cflip(toBody(v.x, v.y, v.z));
+  const along = _hw(w, 9).sub(_hw(w, 0)).normalize(), across0 = _hw(w, 5).sub(_hw(w, 17)).normalize();
+  const nrm = new THREE.Vector3().crossVectors(along, across0).normalize(), across = new THREE.Vector3().crossVectors(nrm, along).normalize();
+  out[side + 'Hand'] = tb(along); out[side + 'HandRoll'] = tb(across0);
+  FINGER_NAMES.forEach((f, fi) => {
+    const base = 1 + fi * 4;                                    // thumb 1, index 5, middle 9, ring 13, pinky 17
+    for (let j = 1; j <= 3; j++) {
+      const d = _hw(w, base + j).sub(_hw(w, base + j - 1)).normalize();
+      const a = d.dot(along), x = d.dot(across), n = d.dot(nrm), gx = fi === 0 ? 1.15 : HAND_SPREAD;
+      const v = new THREE.Vector3().addScaledVector(along, a).addScaledVector(across, x * gx).addScaledVector(nrm, n * (fi === 0 ? 1.1 : 1)).normalize();
+      out[`${side}_${f}${j}`] = tb(v);
+    }
+  });
+  return out;
+}
+const HAND_SPREAD = 1.7;
+/* face: head tilt/turn from the 4x4 face matrix, expression from blendshape scores */
+/* head pose straight from the face landmarks (layout-independent) and relative to the user's own neutral pose */
+const _A = new THREE.Vector3(), _U = new THREE.Vector3(), _Fv = new THREE.Vector3(), _P = (lm, i, W, H) => new THREE.Vector3(lm[i].x * W, -lm[i].y * H, -lm[i].z * W);
+function headQuat(lm) {
+  const v = input.video, W = v.videoWidth || 640, H = v.videoHeight || 480;
+  _A.copy(_P(lm, 263, W, H)).sub(_P(lm, 33, W, H)); if (_A.x < 0) _A.negate();       // across the eyes, towards the user's left (camera +x)
+  _U.copy(_P(lm, 10, W, H)).sub(_P(lm, 152, W, H));                                   // chin -> forehead
+  _Fv.crossVectors(_A, _U).normalize();                                               // face-forward (towards the camera)
+  const a = _A.clone().crossVectors(_U, _Fv).normalize(), u = _Fv.clone().cross(a).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, u, _Fv));
+}
+function headFromLandmarks(lm) {
+  const q = headQuat(lm); T.headQ = q;
+  if (!T.headQ0) return null;
+  const rel = q.clone().multiply(T.headQ0.clone().invert());                        // current relative to neutral
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(rel), fw = new THREE.Vector3(0, 0, 1).applyQuaternion(rel);
+  const upB = toBody(up.x, up.y, up.z), fwB = toBody(fw.x, fw.y, fw.z);
+  upB[2] = Math.max(upB[2], -0.42);                                                   // never let the head fall back into the shoulders
+  const fl = G.mirror ? -fwB[0] : fwB[0], u = cflip(upB), n = Math.hypot(...u) || 1, un = [u[0] / n, u[1] / n, u[2] / n];
+  // express it as a change from THIS character's own resting head direction (rest heads are not exactly vertical)
+  const av = G.avatar, ax = av && av.axes, rh = av && av.restDir && av.restDir.head, rn = av && av.restDir && av.restDir.neck;
+  const comp = (r, dflt) => (r && ax ? [r.dot(ax.L), r.dot(ax.U), r.dot(ax.F)] : dflt);
+  const rH = comp(rh, [0, 1, 0]), rN = comp(rn, [0, 1, 0]), dv = [un[0], un[1] - 1, un[2]];
+  const nz = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  return { head: nz([rH[0] + dv[0], rH[1] + dv[1], rH[2] + dv[2]]), neck: nz([rN[0] + dv[0] * 0.4, rN[1] + dv[1] * 0.4, rN[2] + dv[2] * 0.4]), headYaw: clamp(Math.atan2(fl, fwB[2]), -1.0, 1.0) * 0.9 };
+}
+function expression(b) {
+  const g = (n) => b[n] || 0, smile = (g('mouthSmileLeft') + g('mouthSmileRight')) / 2, jaw = g('jawOpen');
+  const blinkL = g('eyeBlinkLeft'), blinkR = g('eyeBlinkRight');
+  if (smile > 0.4 && jaw > 0.15) return '😆 laughing';
+  if (smile > 0.3) return '😊 smiling';
+  if (jaw > 0.45 && g('browInnerUp') > 0.3) return '😮 surprised';
+  if (jaw > 0.4) return '😮 mouth open';
+  if (Math.abs(blinkL - blinkR) > 0.5) return '😉 wink';
+  if (g('browDownLeft') + g('browDownRight') > 1.1) return '😠 frown';
+  return '😐 neutral';
+}
+
+/* ---- extra trackers: hands + face (loaded after the body model, never block the live view) ---- */
+G.exprGain = 1.4; $('exprGain').oninput = (e) => { G.exprGain = +e.target.value; $('exprGv').textContent = G.exprGain.toFixed(1) + '×'; };
+const T = { hand: null, face: null, handDirs: {}, handSeen: { l: 0, r: 0 }, headDirs: null, blend: null, faceSeen: 0, n: 0, base: null, cal: [], faceLm: null, faceLmT: 0, hands: [], handsT: 0,  msg: 'loading hand & face models…' };
+async function loadExtras() {
+  const mp = input.mp, fs = input.fileset; if (!mp) return;
+  const base = 'https://storage.googleapis.com/mediapipe-models/';
+  try {
+    T.hand = await mp.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: window.CHARM_HAND_MODEL || base + 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'CPU' },
+      runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4 });
+  } catch (e) { console.error('hand model', e); T.msg = 'hand model failed to load (' + (e.message || e) + ')'; }
+  try {
+    T.face = await mp.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: window.CHARM_FACE_MODEL || base + 'face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'CPU' },
+      runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
+  } catch (e) { console.error('face model', e); T.msg = 'face model failed to load (' + (e.message || e) + ')'; }
+  T.msg = (T.hand ? 'fingers ✓' : 'fingers ✗') + '  ' + (T.face ? 'face ✓' : 'face ✗');
+}
+function runExtras(now) {
+  const v = input.video; if (!v || v.readyState < 2 || v.currentTime === T._lastT) return;
+  T.n++;
+  const t = performance.now();
+  if (T.n % 3 !== 0 && T.hand) {                                  // hands on even detections, face on odd ones
+    const r = T.hand.detectForVideo(v, t), lm = input.cam.lm;
+    const S = SIDES();
+    T.hands = r.landmarks || []; T.handsT = now;
+    (r.landmarks || []).forEach((img, i) => {
+      const w = r.worldLandmarks[i]; let user;
+      if (lm && lm[15] && lm[16]) {                               // assign to the nearest pose wrist (image coords, un-mirrored)
+        const dL = Math.hypot(img[0].x - lm[15].x, img[0].y - lm[15].y), dR = Math.hypot(img[0].x - lm[16].x, img[0].y - lm[16].y);
+        user = dL < dR ? 'userLeft' : 'userRight';
+      } else user = (r.handedness[i][0].categoryName === 'Left') ? 'userRight' : 'userLeft';   // label is for a mirrored image
+      const side = S[user];
+      Object.assign(T.handDirs, handDirs(side, w)); T.handSeen[side] = now;
+    });
+  } else if (T.face) {
+    const r = T.face.detectForVideo(v, t);
+    T.faceLm = (r.faceLandmarks && r.faceLandmarks[0]) || null; T.faceLmT = now;
+    if (T.faceLm && !T.base) { try { T.headQ = headQuat(T.faceLm); } catch (e) {} }
+    if (r.faceBlendshapes && r.faceBlendshapes.length) {
+      const raw = {}; r.faceBlendshapes[0].categories.forEach((c) => { raw[c.categoryName] = c.score; });
+      T.faceSeen = now;
+      // neutral-face calibration: remove each person's resting expression so only real changes drive the character
+      if (!T.base) {
+        T.cal.push(raw); T.msg = 'hold a neutral face… ' + Math.round(T.cal.length * 100 / 18) + '%';
+        if (T.cal.length >= 18) { T.base = {}; for (const k of Object.keys(raw)) T.base[k] = T.cal.reduce((a, c) => a + (c[k] || 0), 0) / T.cal.length; T.msg = 'fingers ✓  face ✓'; T.headQ0 = T.headQ ? T.headQ.clone() : null; toast('Face calibrated - now make expressions!'); }
+        T.blend = null; return;
+      }
+      const b = {}; for (const k of Object.keys(raw)) b[k] = clamp((raw[k] - T.base[k] * 0.9) / (1 - T.base[k] * 0.9 + 0.12), 0, 1);
+      T.blend = b;
+      if (T.faceLm) { try { T.headDirs = headFromLandmarks(T.faceLm); } catch (e) { T.headDirs = null; } }
+    }
+  }
+}
+window.__T = T;
+let ov = null;
+function drawOverlay(now) {
+  const v = input.video; if (!v || !v.videoWidth) return;
+  if (!ov || !ov.isConnected) {
+    const wrap = document.getElementById('camwrap'); if (!wrap) return;
+    wrap.style.width = '360px'; wrap.style.height = Math.round(360 * (v.videoHeight / v.videoWidth)) + 'px';
+    ov = document.createElement('canvas'); wrap.appendChild(ov);
+  }
+  if (ov.width !== v.videoWidth) { ov.width = v.videoWidth; ov.height = v.videoHeight; }
+  const g = ov.getContext('2d'), W = ov.width, H = ov.height; g.clearRect(0, 0, W, H);
+  const mp = input.mp; if (!mp) return;
+  if (T.faceLm && now - T.faceLmT < 400) {
+    g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.6; g.beginPath();
+    for (const c of mp.FaceLandmarker.FACE_LANDMARKS_TESSELATION) { const a = T.faceLm[c.start], b = T.faceLm[c.end]; g.moveTo(a.x * W, a.y * H); g.lineTo(b.x * W, b.y * H); }
+    g.stroke(); g.strokeStyle = '#75C5DE'; g.lineWidth = 1.4; g.beginPath();
+    for (const c of mp.FaceLandmarker.FACE_LANDMARKS_CONTOURS) { const a = T.faceLm[c.start], b = T.faceLm[c.end]; g.moveTo(a.x * W, a.y * H); g.lineTo(b.x * W, b.y * H); }
+    g.stroke();
+  }
+  if (T.hands.length && now - T.handsT < 400) {
+    g.strokeStyle = '#ffd34d'; g.fillStyle = '#fff'; g.lineWidth = 2;
+    for (const h of T.hands) {
+      g.beginPath(); for (const c of mp.HandLandmarker.HAND_CONNECTIONS) { g.moveTo(h[c.start].x * W, h[c.start].y * H); g.lineTo(h[c.end].x * W, h[c.end].y * H); } g.stroke();
+      for (const p of h) { g.beginPath(); g.arc(p.x * W, p.y * H, 2.5, 0, 7); g.fill(); }
+    }
+  }
+}
+
+/* body turn / travel from the pose tracker: shoulder line -> yaw, shoulder-mid image position -> side/jump, shoulder width -> depth */
+const BM = { yaw: 0, x: 0, z: 0, y: 0 };
+function bodyMotion(dt) {
+  const cam = input.cam, lm = cam.lm, wl = cam.wl, v = input.video;
+  if (!(cam.on && cam.visible && lm && wl && v && v.videoWidth)) return false;
+  if ((lm[11].visibility ?? 1) < 0.5 || (lm[12].visibility ?? 1) < 0.5) return false;
+  // yaw from the 3D shoulder line (and hips when they are visible)
+  let dx = wl[11].x - wl[12].x, dz = wl[11].z - wl[12].z;
+  if ((lm[23].visibility ?? 0) > 0.6 && (lm[24].visibility ?? 0) > 0.6) { dx += wl[23].x - wl[24].x; dz += wl[23].z - wl[24].z; }
+  let psi = Math.atan2(dz, dx); psi = clamp(psi, -1.35, 1.35);
+  if (Math.abs(psi) < 0.07) psi = 0;                                  // dead-zone: ignore tiny wobble
+  BM.yaw += (psi - BM.yaw) * (1 - Math.exp(-dt * 9)); G.yaw = BM.yaw;
+  const W = v.videoWidth, H = v.videoHeight;
+  const sw = Math.hypot((lm[11].x - lm[12].x) * W, (lm[11].y - lm[12].y) * H) / W;      // shoulder width as fraction of frame width
+  if (!(sw > 0.03) || !isFinite(sw)) return false;                                         // shoulders not measurable: keep the last pose
+  const swEff = sw / Math.max(0.45, Math.cos(psi));                                      // undo foreshortening from turning
+  const cx = (lm[11].x + lm[12].x) / 2, sy = (lm[11].y + lm[12].y) / 2 * H / W;
+  if (!G.B0) {
+    G.B0buf.push({ cx, sy, sw: swEff }); if (G.B0buf.length > 40) G.B0buf.shift();
+    if (G.B0buf.length >= 12) { const m = (k) => G.B0buf.map((b) => b[k]).sort((a, b) => a - b)[G.B0buf.length >> 1]; G.B0 = { cx: m('cx'), sy: m('sy'), sw: m('sw') }; toast('Centred - now move, turn and jump!'); }
+    return true;
+  }
+  const B = G.B0, M = 0.40;                                                                  // real shoulder width ~0.40 m
+  const tx = clamp(-(cx - B.cx) / B.sw * M * 1.6, -1.6, 1.6);                                // walk sideways
+  const ratio = swEff / B.sw, tz = clamp((1 - 1 / ratio) * 2.0, -1.4, 1.4);                  // toward / away from the camera
+  const ty = clamp((B.sy - sy) / B.sw * M - 0.06, 0, 1.2);                                   // jump (only up)
+  if (![tx, tz, ty].every(isFinite)) return false;
+  BM.x += (tx - BM.x) * (1 - Math.exp(-dt * 8)); BM.z += (tz - BM.z) * (1 - Math.exp(-dt * 6)); BM.y += (ty - BM.y) * (1 - Math.exp(-dt * 14));
+  return true;
+}
+function applyBodyMotion(av) {
+  const mir = G.mirror;
+  if (![BM.x, BM.y, BM.z, BM.yaw].every(isFinite)) { BM.x = BM.y = BM.z = BM.yaw = 0; G.yaw = 0; }
+  av.root.rotation.set(0, (mir ? Math.PI - BM.yaw : BM.yaw), 0);
+  av.root.position.set(BM.x, BM.y, mir ? BM.z : -BM.z);
+}
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  input.updateCam(dt);
+  if (G.state === 'pick') { picker.update(dt); camPick(); renderer.render(scene, camera); input.endFrame(); return; }
+  if (!window.__freeCam) camLive(dt);
+  const av = G.avatar;
+  if (av) {
+    const cam = input.cam, now = performance.now();
+    if (cam.on && !T.started && input.mp) { T.started = true; loadExtras(); }
+    if (cam.on) { try { runExtras(now); drawOverlay(now); } catch (e) { if (!T.err) { T.err = 1; console.error(e); } } }
+    const moving = bodyMotion(dt); applyBodyMotion(av);
+    const dirs = (cam.on && cam.visible && cam.wl) ? bodyDirs(cam.wl) : {};
+    // fingers & wrist: only while that hand was seen in the last 0.4 s, otherwise the hand relaxes
+    for (const side of ['l', 'r']) if (now - T.handSeen[side] < 400) for (const k of Object.keys(T.handDirs)) if (k.startsWith(side)) dirs[k] = T.handDirs[k];
+    let face = '';
+    if (now - T.faceSeen < 500 && T.blend) {
+      if (T.headDirs) Object.assign(dirs, T.headDirs);
+      av.exprGain = G.exprGain; av.exprMax = 2.2;
+      av.applyFace(T.blend, G.mirror, 0.55);
+      face = expression(T.blend);
+      const em = face.split(' ')[0]; if ($('expr').textContent !== em) $('expr').textContent = em;
+      $('exprLab').textContent = face.slice(face.indexOf(' ') + 1);
+    }
+    av.animate(dt, 'idle', { dirsOverride: dirs, smooth: 14 });
+    const hs = now - T.handSeen.l < 400 || now - T.handSeen.r < 400, bodyOn = cam.on && cam.visible, calibrating = T.hand && T.face && !T.base;
+    const setChip = (id, on, wait) => { const e = $(id); e.classList.toggle('on', !!on); e.classList.toggle('wait', !on && !!wait); };
+    setChip('chBody', bodyOn, cam.on); setChip('chHands', hs, T.hand); setChip('chFace', now - T.faceSeen < 500, T.face);
+    const rigTxt = av.morphMeshes.length ? (av.procFace ? 'Auto face rig' : 'Face rig') : 'No face rig';
+    if ($('chRig').lastChild.textContent !== rigTxt) $('chRig').lastChild.textContent = rigTxt;
+    setChip('chRig', av.morphMeshes.length, false);
+    const wc = document.getElementById('camwrap'); if (wc) wc.classList.toggle('tracked', bodyOn || hs);
+    $('calBar').classList.toggle('on', !!calibrating || (!G.B0 && cam.on));
+    $('calFill').style.width = (calibrating ? Math.min(100, T.cal.length * 100 / 18) : (G.B0 ? 100 : Math.min(100, G.B0buf.length * 100 / 12))) + '%';
+    $('exprSub').textContent = !T.hand && !T.face ? (T.msg || 'starting…') : calibrating ? 'hold a neutral face…' : (now - T.faceSeen < 500 ? 'your expression, live' : 'face not visible');
+    if (!(now - T.faceSeen < 500)) { $('expr').textContent = '😐'; $('exprLab').textContent = 'no face'; }
+    $('kvTurn').textContent = Math.round(BM.yaw * 57.3) + '°';
+  }
+  renderer.render(scene, camera); input.endFrame();
+}
+requestAnimationFrame(frame);
+window.__live = { G, input, bodyDirs, handDirs, headFromLandmarks, headQuat, T, camera, scene };
+</script>
+</body>
+</html>
