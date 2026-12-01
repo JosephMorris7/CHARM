@@ -95,6 +95,7 @@ flowchart LR
 
 ```text
 CHARM/
+├── setup_and_run.bat         One-click setup and launcher (Windows)
 ├── app.py                    Flask server: pages, character API, render pipeline
 ├── charm-website-v2.html     Landing page
 ├── studio.html               Studio: upload, choose a character, render and export
@@ -127,41 +128,55 @@ CHARM/
 
 ## Getting started
 
-### Requirements
+### Fastest way: no install
 
-- Windows 10/11 (the paths below are for Windows; Linux and macOS also work with small changes)
-- Python 3.10 or newer
-- [Blender](https://www.blender.org/download/) (the project was developed with Blender 5.1)
-- A modern browser (Chrome or Edge) and a webcam for Live and the games
-- [Git LFS](https://git-lfs.com/), so the characters and model files download properly
+Open the **[online demo](https://josephmorris7.github.io/CHARM/)** in Chrome or Edge on a laptop. The landing page, Live mirror and all games work there. Click **Allow** when the browser asks for the camera.
 
-### Install
+### Run the full project on your computer (Windows)
+
+Studio's video rendering only works locally, because it needs Python and Blender.
+
+**You need three things installed first:**
+
+1. [Python 3.12](https://www.python.org/downloads/). In the installer, tick **Add python.exe to PATH**. Python 3.10 to 3.12 work.
+2. [Git](https://git-scm.com/download/win) and [Git LFS](https://git-lfs.com/). The characters and model files are stored with Git LFS.
+3. [Blender](https://www.blender.org/download/). Optional: only needed for Studio rendering. Live and the games work without it.
+
+**Then open PowerShell and run these four lines:**
 
 ```powershell
 git lfs install
 git clone https://github.com/JosephMorris7/CHARM.git
 cd CHARM
+.\setup_and_run.bat
+```
 
+The script does everything else: it checks Python, downloads the large files if needed, creates a virtual environment, installs the packages (first time only, a few minutes), finds Blender, and starts the server. Your browser opens at **http://127.0.0.1:5000**.
+
+Next time, just double-click `setup_and_run.bat` in the CHARM folder.
+
+> Do not use GitHub's green **Download ZIP** button. It does not include the large LFS files, so the characters will not load. Use `git clone` as above.
+
+### Manual setup (if you prefer)
+
+```powershell
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-### Tell CHARM where Blender is
-
-If Blender is not at `C:\Program Files\Blender Foundation\Blender 5.1\blender.exe`, set the path once and reopen the terminal:
-
-```powershell
-setx CHARM_BLENDER "C:\Path\To\blender.exe"
-```
-
-### Run
-
-```powershell
+setx CHARM_BLENDER "C:\Path\To\blender.exe"   # only if Blender is not in the default folder, then reopen PowerShell
 python app.py
 ```
 
-Then open **http://127.0.0.1:5000**.
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "Python was not found" | Install Python 3.12 and tick **Add python.exe to PATH**, then run the script again. |
+| Package install fails | Your Python is probably 3.13 or newer. Install Python 3.12, delete the `venv` folder, run the script again. |
+| Characters do not appear or models fail to load | The LFS files are missing. Run `git lfs install` and `git lfs pull` inside the CHARM folder. |
+| Studio says Blender was not found | Install Blender, or set `CHARM_BLENDER` to the full path of `blender.exe`, then run again. |
+| Camera does not start | Click **Allow** in the browser prompt and close other apps that use the camera. |
+| Port 5000 is already in use | Close the other program using it, or restart the computer. |
 
 | Address | Page |
 |---|---|
