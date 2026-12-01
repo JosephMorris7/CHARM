@@ -1,4 +1,4 @@
-"""
+﻿"""
 app.py
 ------
 The local server that makes CHARM actually run end-to-end.
@@ -474,4 +474,4 @@ if __name__ == "__main__":
         print("until you edit BLENDER_EXE near the top of app.py")
     print("Open http://localhost:5000 once this says 'Running on'")
     print("=" * 60)
-    app.run(debug=True, port=5000, use_reloader=False)
+    app.run(debug=True, port=int(os.environ.get("CHARM_PORT", "5000")), use_reloader=False)

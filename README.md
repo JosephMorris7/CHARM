@@ -96,6 +96,7 @@ flowchart LR
 ```text
 CHARM/
 ├── setup_and_run.bat         One-click setup and launcher (Windows)
+├── setup_and_run.sh          One-click setup and launcher (macOS / Linux)
 ├── app.py                    Flask server: pages, character API, render pipeline
 ├── charm-website-v2.html     Landing page
 ├── studio.html               Studio: upload, choose a character, render and export
@@ -132,51 +133,106 @@ CHARM/
 
 Open the **[online demo](https://josephmorris7.github.io/CHARM/)** in Chrome or Edge on a laptop. The landing page, Live mirror and all games work there. Click **Allow** when the browser asks for the camera.
 
-### Run the full project on your computer (Windows)
+### Run the full project on your computer
 
-Studio's video rendering only works locally, because it needs Python and Blender.
+Studio's video rendering only works locally, because it needs Python and Blender. Live and the games work locally even without Blender.
 
-**You need three things installed first:**
+> Do not use GitHub's green **Download ZIP** button. It does not include the large LFS files, so the characters will not load. Use `git clone` as below.
 
-1. [Python 3.12](https://www.python.org/downloads/). In the installer, tick **Add python.exe to PATH**. Python 3.10 to 3.12 work.
-2. [Git](https://git-scm.com/download/win) and [Git LFS](https://git-lfs.com/). The characters and model files are stored with Git LFS.
-3. [Blender](https://www.blender.org/download/). Optional: only needed for Studio rendering. Live and the games work without it.
-
-**Then open PowerShell and run these four lines:**
+#### Windows 10/11 (PowerShell)
 
 ```powershell
+# STEP 1. Install the tools (skip any you already have; you can also download them from their websites).
+#   Python 3.12 - tick "Add python.exe to PATH" if you use the website installer.
+winget install --id Python.Python.3.12 -e
+#   Git, and Git LFS (the characters and model files are stored with LFS).
+winget install --id Git.Git -e
+winget install --id GitHub.GitLFS -e
+#   Blender is OPTIONAL: only needed for rendering videos in Studio.
+winget install --id BlenderFoundation.Blender -e
+
+# STEP 2. Close PowerShell and open a new one so the new tools are found.
+
+# STEP 3. Turn on Git LFS once for your user account.
 git lfs install
+
+# STEP 4. Download the project into a new folder called CHARM.
 git clone https://github.com/JosephMorris7/CHARM.git
+
+# STEP 5. Go into that folder.
 cd CHARM
+
+# STEP 6. Run the launcher. First time it creates a virtual environment, installs the
+#   packages (a few minutes), finds Blender if it is installed, and starts the server.
+#   Your browser opens at http://127.0.0.1:5000
 .\setup_and_run.bat
 ```
 
-The script does everything else: it checks Python, downloads the large files if needed, creates a virtual environment, installs the packages (first time only, a few minutes), finds Blender, and starts the server. Your browser opens at **http://127.0.0.1:5000**.
+Next time, double-click `setup_and_run.bat` inside the CHARM folder.
 
-Next time, just double-click `setup_and_run.bat` in the CHARM folder.
+#### macOS (Terminal)
 
-> Do not use GitHub's green **Download ZIP** button. It does not include the large LFS files, so the characters will not load. Use `git clone` as above.
+```bash
+# STEP 1. Install Homebrew, the macOS package manager (skip if you already have it).
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-### Manual setup (if you prefer)
+# STEP 2. Install Python 3.12, Git and Git LFS (the characters and model files use LFS).
+brew install python@3.12 git git-lfs
 
-```powershell
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-setx CHARM_BLENDER "C:\Path\To\blender.exe"   # only if Blender is not in the default folder, then reopen PowerShell
-python app.py
+# STEP 3. Blender is OPTIONAL: only needed for rendering videos in Studio.
+brew install --cask blender
+
+# STEP 4. Turn on Git LFS once for your user account.
+git lfs install
+
+# STEP 5. Download the project into a new folder called CHARM.
+git clone https://github.com/JosephMorris7/CHARM.git
+
+# STEP 6. Go into that folder.
+cd CHARM
+
+# STEP 7. Run the launcher. First time it creates a virtual environment, installs the
+#   packages (a few minutes), finds Blender if it is installed, and starts the server.
+#   It picks a free port automatically (macOS uses port 5000 for AirPlay) and opens your browser.
+bash setup_and_run.sh
+```
+
+Next time: open Terminal, `cd CHARM`, then `bash setup_and_run.sh`.
+
+#### Linux (Ubuntu / Debian)
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip git git-lfs   # tools
+git lfs install                                                   # enable LFS once
+git clone https://github.com/JosephMorris7/CHARM.git               # download
+cd CHARM
+bash setup_and_run.sh                                             # setup + run
+```
+
+For Studio rendering on Linux, also install Blender (`sudo snap install blender --classic`) and run `export CHARM_BLENDER=$(which blender)` before the launcher.
+
+#### Manual setup (if you prefer not to use the launcher)
+
+```bash
+python -m venv venv                         # create a private Python environment
+source venv/bin/activate                    # Windows: venv\Scripts\activate
+pip install -r requirements.txt             # install the packages
+export CHARM_BLENDER="/path/to/blender"     # optional. Windows: setx CHARM_BLENDER "C:\Path\To\blender.exe"
+python app.py                               # start the server, then open http://127.0.0.1:5000
 ```
 
 ### Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| "Python was not found" | Install Python 3.12 and tick **Add python.exe to PATH**, then run the script again. |
-| Package install fails | Your Python is probably 3.13 or newer. Install Python 3.12, delete the `venv` folder, run the script again. |
-| Characters do not appear or models fail to load | The LFS files are missing. Run `git lfs install` and `git lfs pull` inside the CHARM folder. |
-| Studio says Blender was not found | Install Blender, or set `CHARM_BLENDER` to the full path of `blender.exe`, then run again. |
+| "Python was not found" | Install Python 3.12 (Windows: tick **Add python.exe to PATH**), open a new terminal, run the launcher again. |
+| Package install fails | Your Python is probably 3.13 or newer. Install Python 3.12, delete the `venv` folder, run the launcher again. |
+| Characters do not appear or models fail to load | The LFS files are missing. Run `git lfs install` and then `git lfs pull` inside the CHARM folder. |
+| Studio says Blender was not found | Install Blender, or set `CHARM_BLENDER` to the full path of the Blender program, then run again. |
 | Camera does not start | Click **Allow** in the browser prompt and close other apps that use the camera. |
-| Port 5000 is already in use | Close the other program using it, or restart the computer. |
+| Port already in use | The launcher on macOS and Linux picks a free port automatically. On Windows, close the other program using port 5000. |
+| macOS says the script cannot be opened | Run it with `bash setup_and_run.sh` instead of double-clicking it. |
 
 | Address | Page |
 |---|---|
