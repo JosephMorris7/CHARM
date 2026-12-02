@@ -10,6 +10,34 @@
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
+<style>
+@media (max-width:760px){
+  .hud.tr>div{flex-direction:column;align-items:flex-end}
+  .hud.tr .btn{padding:6px 12px!important;font-size:12px!important}
+  .hud.tr{top:10px;right:10px}
+}
+@media (pointer:coarse){
+  #mini{display:none}
+  .hud.bc{display:none}
+  .hud.tl{display:none!important}
+  #cgStats{left:10px!important;top:52px!important;width:172px!important;padding:9px 11px!important}
+  #cgWp{right:10px!important;top:132px!important;bottom:auto!important;min-width:0!important;padding:7px 11px!important}
+  #cgWp .n{font-size:16px!important}#cgWp .a{font-size:19px!important}#cgWp .s{display:none}
+  #cgMis{top:auto!important;bottom:138px!important;width:min(420px,92vw)!important;padding:8px 12px!important}
+  #cgMis .t{font-size:17px!important}#cgMis .o{font-size:12px!important}
+  #cgRadio{bottom:214px!important}
+  .cgModal .g>span{display:none}
+  .cgModal .g::after{content:'Left stick: move (push to the edge to run). Drag anywhere else to look around. Right buttons: punch / fire, jump, enter a car, switch weapon, reload.';grid-column:1/-1;line-height:1.5}
+  .cgModal .box{padding:20px 18px!important}
+  .cgModal h2{font-size:30px!important}
+}
+@media (pointer:coarse) and (max-height:520px){
+  #cgMis{bottom:auto!important;top:8px!important;width:min(400px,44vw)!important}
+  #cgRadio{bottom:auto!important;top:92px!important;width:min(420px,44vw)!important}
+  .cgModal .box{max-height:94vh}
+}
+</style>
+<script>window.CHARM_TOUCH='stick'</script>
 </head>
 <body>
 <a class="back" href="/CHARM/games/games.html">← Games</a>

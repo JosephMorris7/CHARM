@@ -53,6 +53,45 @@ export function injectStyles() {
   .toast.on{opacity:1}
   .back{position:fixed;left:16px;top:14px;z-index:7;color:var(--text);text-decoration:none;font-size:13px;border:1px solid #333;
     border-radius:999px;padding:6px 14px;background:#000a}
+
+  @media (max-width:700px){
+    .overlay h1{font-size:34px}
+    .overlay p{font-size:14px}
+    .overlay .row.cprow{flex-wrap:nowrap;width:100%;max-width:420px}
+    .charname{font-size:26px;min-width:0;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .arrow{width:46px;height:46px;flex:none}
+    .btn{padding:13px 26px}
+    #camwrap{width:116px;height:87px;right:10px;bottom:10px;border-radius:10px}
+    #camstat{font-size:9px}
+    .back{left:10px;top:10px;padding:7px 14px}
+    .hud.tl{left:12px}.hud.tr{right:12px}
+    .toast{top:56px;max-width:90vw;text-align:center}
+    .overlay:has(.cprow){justify-content:flex-start;gap:10px;padding:64px 18px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(#000c 0%,#0000 34%,#0000 58%,#000c 100%)!important}
+    .overlay:has(.cprow) .cprow{margin-top:auto!important}
+    .overlay:has(.cprow) h1{margin-top:6px}
+  }
+  @media (max-width:700px),(max-height:520px),(pointer:coarse){
+    body.ov-open .cg:not(.cgModal),body.ov-open .hud,body.ov-open .rh.tl{display:none!important}
+  }
+  @media (max-height:520px){
+    .overlay h1{font-size:30px}
+    .overlay:has(.cprow){gap:6px}
+  }
+  @media (pointer:coarse){
+    html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    canvas{touch-action:none}
+    .kbd{display:none}
+  }
+  .tp-stick{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);z-index:9;touch-action:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .tp-stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(244,241,232,.82);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .tp-btns{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:9;display:grid;grid-template-columns:repeat(4,48px);gap:6px;touch-action:none}
+  .tp-btns button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,22,28,.62);color:#f4f1e8;font:700 9.5px Inter,sans-serif;letter-spacing:.02em;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none;-webkit-tap-highlight-color:transparent;padding:0}
+  .tp-btns button.on{background:rgba(117,197,222,.55)}
+  .tp-btns button.hit{grid-column:1/5;width:100%;height:46px;border-radius:23px;background:rgba(240,199,94,.28);font-size:12px}
+  .tp-hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;pointer-events:none;
+    background:rgba(10,12,16,.62);border:1px solid rgba(255,255,255,.16);color:#f4f1e8;border-radius:999px;padding:9px 16px;font:600 12.5px Inter,sans-serif;white-space:nowrap;transition:opacity .8s}
   `;
   document.head.appendChild(s);
 }
@@ -542,7 +581,7 @@ export class CharacterPicker {
     this.ui.style.textAlign = 'left';
     this.ui.innerHTML = `
       <h1>${opts.title}</h1><p>${opts.subtitle || ''}</p>
-      <div class="row" style="justify-content:flex-start;margin-top:10px">
+      <div class="row cprow" style="justify-content:flex-start;margin-top:10px">
         <button class="arrow" id="cp-prev">‹</button><div class="charname" id="cp-name">Loading…</div><button class="arrow" id="cp-next">›</button>
       </div>
       <div class="row" style="justify-content:flex-start"><button class="btn" id="cp-play" disabled>Play</button></div>
@@ -623,6 +662,54 @@ export class Input {
     // webcam derived
     this.cam = { on: false, ready: false, calibrated: false, moveX: 0, jump: false, duck: false, attack: 0, speed: 0, lm: null, wl: null, visible: false };
     this._edge = { tiltArmed: true, jumpCool: 0, atkCool: 0 };
+    setInterval(() => document.body.classList.toggle('ov-open', [...document.querySelectorAll('.overlay,.cgModal')].some((e) => getComputedStyle(e).display !== 'none' && e.id !== 'count')), 250);
+    const tm = window.CHARM_TOUCH;
+    if (tm && window.matchMedia && matchMedia('(pointer:coarse)').matches) { if (tm === 'stick') this._touchStick(); else this._touchSwipe(); }
+  }
+  _tap(code, ms = 90) { this.pressed.add(code); this.keys.add(code); setTimeout(() => this.keys.delete(code), ms); }
+  _touchSwipe() {
+    const hint = document.createElement('div'); hint.className = 'tp-hint';
+    hint.textContent = 'Swipe ← → to move · ↑ jump · ↓ slide'; document.body.appendChild(hint);
+    setTimeout(() => { hint.style.opacity = 0; }, 6000); setTimeout(() => hint.remove(), 7000);
+    let t0 = null;
+    const okTarget = (el) => el && el.tagName === 'CANVAS';
+    addEventListener('touchstart', (e) => { if (!okTarget(e.target) || e.touches.length !== 1) { t0 = null; return; } const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY, done: false, at: performance.now() }; }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (!t0 || t0.done) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      if (Math.abs(dx) < 26 && Math.abs(dy) < 26) return; t0.done = true;
+      if (Math.abs(dx) > Math.abs(dy)) this._tap(dx < 0 ? 'ArrowLeft' : 'ArrowRight'); else this._tap(dy < 0 ? 'ArrowUp' : 'ArrowDown');
+    }, { passive: true });
+    addEventListener('touchend', () => { if (t0 && !t0.done && performance.now() - t0.at < 280) this._tap('ArrowUp'); t0 = null; }, { passive: true });
+  }
+  _touchStick() {
+    const st = document.createElement('div'); st.className = 'tp-stick'; st.innerHTML = '<i></i>'; document.body.appendChild(st);
+    const knob = st.firstChild, dirs = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' };
+    const set = (c, on) => { if (on) { if (!this.keys.has(c)) this.pressed.add(c); this.keys.add(c); } else this.keys.delete(c); };
+    let id = null;
+    const upd = (e) => {
+      const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy), max = r.width / 2 - 8;
+      if (m > max) { dx *= max / m; dy *= max / m; }
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+      const n = Math.hypot(dx, dy) / max;
+      set(dirs.left, dx < -max * 0.3); set(dirs.right, dx > max * 0.3); set(dirs.up, dy < -max * 0.3); set(dirs.down, dy > max * 0.3);
+      set('ShiftLeft', n > 0.92);
+    };
+    const end = () => { id = null; knob.style.transform = ''; Object.values(dirs).forEach((c) => set(c, false)); set('ShiftLeft', false); };
+    st.addEventListener('pointerdown', (e) => { id = e.pointerId; st.setPointerCapture(id); upd(e); e.preventDefault(); e.stopPropagation(); });
+    st.addEventListener('pointermove', (e) => { if (e.pointerId === id) upd(e); });
+    st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+    const b = document.createElement('div'); b.className = 'tp-btns';
+    b.innerHTML = '<button class="hit" data-k="KeyF" data-hold="1">PUNCH / FIRE</button><button data-k="Space">JUMP</button><button data-k="KeyE">CAR</button><button data-k="KeyQ">SWAP</button><button data-k="KeyR">RELOAD</button>';
+    document.body.appendChild(b);
+    const vis = () => { const blocked = [...document.querySelectorAll('.overlay,.cgModal')].some((e) => getComputedStyle(e).display !== 'none' && e.id !== 'count'); st.style.display = b.style.display = blocked ? 'none' : ''; };
+    setInterval(vis, 250); vis();
+    b.querySelectorAll('button').forEach((el) => {
+      const k = el.dataset.k, hold = !!el.dataset.hold;
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('on'); if (hold) set(k, true); else this._tap(k, 120); });
+      const up = () => { el.classList.remove('on'); if (hold) set(k, false); };
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+    });
   }
   down(...codes) { return codes.some((c) => this.keys.has(c)); }
   hit(...codes) { return codes.some((c) => this.pressed.has(c)); }

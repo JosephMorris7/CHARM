@@ -42,10 +42,20 @@ for need in ("charm-website-v2.html", "studio.html", "games"):
         die(f"'{need}' not found next to build_pages.py - run it from the CHARM folder.")
 
 # ---------- fresh docs folder
+def _force(func, path, exc):
+    # Windows/OneDrive sometimes locks a folder: clear read-only flags, otherwise carry on
+    import stat
+    try:
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    except Exception:
+        pass
+
+
 if os.path.isdir(DOCS):
-    shutil.rmtree(DOCS)
-os.makedirs(os.path.join(DOCS, "outputs"))
-os.makedirs(os.path.join(DOCS, "api"))
+    shutil.rmtree(DOCS, onerror=_force)       # a locked, empty folder may survive - that is fine
+os.makedirs(os.path.join(DOCS, "outputs"), exist_ok=True)
+os.makedirs(os.path.join(DOCS, "api"), exist_ok=True)
 open(os.path.join(DOCS, ".nojekyll"), "w").close()
 
 # ---------- copy pages
@@ -55,6 +65,7 @@ SKIP_EXT = (".bak", ".bak2", ".bak3", ".bak4")
 shutil.copytree(
     os.path.join(ROOT, "games"), os.path.join(DOCS, "games"),
     ignore=shutil.ignore_patterns("test", "__pycache__", "*.bak*", "*_old.js", "*.pyc", "thumbs_unused"),
+    dirs_exist_ok=True,
 )
 
 # ---------- characters list + previews
