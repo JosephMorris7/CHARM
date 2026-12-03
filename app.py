@@ -25,6 +25,7 @@ import json
 import shutil
 import subprocess
 import cv2
+import numpy as np
 from flask import Flask, request, jsonify, send_from_directory, send_file
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -220,6 +221,18 @@ def extract_pose():
     if not os.path.exists(keypoints_path):
         return jsonify({"error": "Extraction ran but no keypoints file was produced", "details": result.stdout[-2000:]}), 500
 
+    # Film-style clips: cut detection + hold the last good pose where no body can be read (see shots.py).
+    # Single-person runs only; set CHARM_GATING=0 to turn it off.
+    quality = None
+    if os.environ.get("CHARM_GATING", "1") != "0" and n_people == 1:
+        try:
+            import shots
+            quality = shots.apply_gating(keypoints_path, video_path)
+            print(f"Quality check: {quality['shots']} shot(s), {quality['usable_fraction']*100:.0f}% readable, "
+                  f"{quality['held_frames']} frame(s) held on the last good pose")
+        except Exception as ex:
+            print("Quality check skipped:", ex)
+
     # facial emotion summary (only present if face tracking ran)
     emo = {"face_enabled": os.path.exists(os.path.join(BASE_DIR, "face_landmarker.task")),
            "emotion_summary": {}, "emotion_timeline": []}
@@ -246,6 +259,7 @@ def extract_pose():
         **emo,
         "people": people,
         "job_id": job_id,
+        "quality": ({k: v for k, v in quality.items() if k != "shot_report"} if quality else None),
         "keypoints_path": keypoints_path,
         "skeleton_video_url": f"/outputs/{os.path.basename(skeleton_video)}" if os.path.exists(skeleton_video) else None,
         "face_mesh_video_url": f"/outputs/{os.path.basename(face_mesh_video)}" if os.path.exists(face_mesh_video) else None,
@@ -295,6 +309,89 @@ def stitch_frames_to_video(frames_dir, output_path, fps=30):
               "in Chrome's <video> tag, but it will still be a valid file. Use the "
               "download link and open it in VLC to confirm the render actually worked.")
 
+
+
+
+def _open_video_writer(path, fps, size):
+    """H.264 first (plays in browsers), then fall back - same order as stitch_frames_to_video."""
+    for codec in ("avc1", "H264", "mp4v"):
+        w = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*codec), fps, size)
+        if w.isOpened():
+            return w, codec
+        w.release()
+    raise RuntimeError("No usable video codec was found on this machine (tried avc1, H264, mp4v)")
+
+
+def _letterbox(frame, w, h):
+    """Fit a frame inside a w x h black panel without stretching it."""
+    fh, fw = frame.shape[:2]
+    sc = min(w / fw, h / fh)
+    nw, nh = max(1, int(fw * sc)), max(1, int(fh * sc))
+    panel = np.zeros((h, w, 3), dtype=np.uint8)
+    panel[(h - nh) // 2:(h - nh) // 2 + nh, (w - nw) // 2:(w - nw) // 2 + nw] = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_AREA)
+    return panel
+
+
+def _label(img, text):
+    cv2.putText(img, text, (16, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 4, cv2.LINE_AA)
+    cv2.putText(img, text, (16, 34), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+
+
+def stack_videos(top_path, bottom_path, out_path, panel_w=720, panel_h=405):
+    """Top = the CHARM animation, bottom = the original video, as one mp4 (the same layout as the demo clip).
+    The animation drives the timing; the original is sampled by time so different frame rates still line up."""
+    cap_t, cap_b = cv2.VideoCapture(top_path), cv2.VideoCapture(bottom_path)
+    if not cap_t.isOpened() or not cap_b.isOpened():
+        raise RuntimeError("Could not open one of the two videos")
+    fps_t = cap_t.get(cv2.CAP_PROP_FPS) or 30.0
+    fps_b = cap_b.get(cv2.CAP_PROP_FPS) or 30.0
+    n_t = int(cap_t.get(cv2.CAP_PROP_FRAME_COUNT)) or 10 ** 9
+    writer, codec = _open_video_writer(out_path, fps_t, (panel_w, panel_h * 2))
+    last_b, idx_b, i = None, -1, 0
+    while i < n_t:
+        ok, ft = cap_t.read()
+        if not ok:
+            break
+        target_b = int(round(i / fps_t * fps_b))
+        while idx_b < target_b:
+            ok_b, fb = cap_b.read()
+            if not ok_b:
+                break                      # original is shorter: hold its last frame
+            last_b, idx_b = fb, idx_b + 1
+        top = _letterbox(ft, panel_w, panel_h)
+        bot = _letterbox(last_b, panel_w, panel_h) if last_b is not None else np.zeros((panel_h, panel_w, 3), np.uint8)
+        _label(top, "CHARM animation")
+        _label(bot, "Original")
+        writer.write(np.vstack([top, bot]))
+        i += 1
+    writer.release(); cap_t.release(); cap_b.release()
+    print(f"Stacked comparison: {i} frames, codec {codec}")
+    return i
+
+
+def _source_video_for(keypoints_path):
+    """The uploaded clip that a keypoints file came from (<job>_source.mp4 in outputs/)."""
+    job = os.path.basename(keypoints_path or "").split("_")[0]
+    cand = os.path.join(OUTPUTS_DIR, f"{job}_source.mp4")
+    return cand if job and os.path.exists(cand) else None
+
+
+@app.route("/api/compare", methods=["POST"])
+def compare():
+    d = request.get_json(force=True, silent=True) or {}
+    render_name = os.path.basename(d.get("video_url", ""))
+    render_path = os.path.join(OUTPUTS_DIR, render_name)
+    if not render_name or not os.path.exists(render_path):
+        return jsonify({"error": "The rendered video was not found - render a character first"}), 400
+    src = _source_video_for(d.get("keypoints_path"))
+    if not src:
+        return jsonify({"error": "The original uploaded video was not found next to the render"}), 400
+    out_path = os.path.join(OUTPUTS_DIR, f"compare_{uuid.uuid4().hex[:8]}.mp4")
+    try:
+        frames = stack_videos(render_path, src, out_path)
+    except Exception as e:
+        return jsonify({"error": f"Could not build the comparison video: {e}"}), 500
+    return jsonify({"compare_url": f"/outputs/{os.path.basename(out_path)}", "frames": frames})
 
 
 _J = lambda d: d
@@ -474,4 +571,4 @@ if __name__ == "__main__":
         print("until you edit BLENDER_EXE near the top of app.py")
     print("Open http://localhost:5000 once this says 'Running on'")
     print("=" * 60)
-    app.run(debug=True, port=int(os.environ.get("CHARM_PORT", "5000")), use_reloader=False)
+    app.run(debug=True, port=5000, use_reloader=False)

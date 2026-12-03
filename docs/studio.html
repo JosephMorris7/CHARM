@@ -361,6 +361,7 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
             <div id="emotion-legend" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; font-size:12px; color:var(--menu-muted);"></div>
             <p id="emotion-note" style="font-size:11px; color:var(--menu-muted); margin-top:4px;">Estimated from MediaPipe face blendshapes with simple rules - a heuristic, not a trained emotion classifier.</p>
           </div>
+          <p id="quality-note" style="display:none; font-size:12.5px; color:var(--menu-muted); margin:8px 0 0;"></p>
           <a id="skeleton-download" href="#" download style="display:inline-block; margin-top:8px; color:var(--skeleton); font-size:13px;">⬇ Download skeleton video</a>
           <p style="font-size:12px; color:var(--menu-muted); margin-top:6px;">This is the actual motion data that gets applied to your character. If the player is black, download it and open in VLC.</p>
         </div>
@@ -453,6 +454,16 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
         </div>
         <video id="result-video" controls style="width:100%; border-radius:8px;"></video>
         <a id="result-download" href="#" download style="display:inline-block; margin-top:14px; color:var(--skeleton); font-size:14px;">⬇ Download the video file</a>
+        <div id="cmp-export" style="margin-top:16px; padding:14px 16px; border:1px solid var(--border, rgba(255,255,255,.14)); border-radius:12px;">
+          <div style="font-size:14px; font-weight:600;">Side-by-side export</div>
+          <p style="font-size:12px; color:var(--menu-muted); margin:4px 0 10px;">One video with your character's animation on top and the original clip below, ready to share.</p>
+          <button id="cmp-export-btn" type="button" style="cursor:pointer; padding:9px 16px; border-radius:999px; border:1px solid var(--skeleton); background:transparent; color:var(--skeleton); font:600 13px inherit;">Create comparison video</button>
+          <span id="cmp-export-status" style="font-size:12px; color:var(--menu-muted); margin-left:10px;"></span>
+          <div id="cmp-export-out" style="display:none; margin-top:12px;">
+            <video id="cmp-export-video" controls playsinline style="width:100%; max-width:420px; border-radius:8px; background:#000;"></video><br>
+            <a id="cmp-export-link" href="#" download style="display:inline-block; margin-top:8px; color:var(--skeleton); font-size:14px;">⬇ Download comparison video</a>
+          </div>
+        </div>
         <p style="font-size:12px; color:var(--menu-muted); margin-top:6px;">If it doesn't play above, download it and open with VLC - some codecs render fine but Chrome's built-in player is picky.</p>
       </div>
     </div>
@@ -574,6 +585,15 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
           return;
         }
         keypointsPath = data.keypoints_path;
+        (function () {
+          const qn = document.getElementById('quality-note'); if (!qn) return;
+          const q = data.quality;
+          if (q && q.held_frames > 0) {
+            qn.textContent = 'Clip check: ' + q.shots + (q.shots === 1 ? ' shot' : ' shots') + ', ' + Math.round(q.usable_fraction * 100) +
+              '% of the frames had a readable body. Where no body can be read, the character holds its last good pose instead of jerking around.';
+            qn.style.display = 'block';
+          } else { qn.style.display = 'none'; }
+        })();
         multiPeople = (data.people && data.people.length > 1) ? data.people : null;
         const assignWrap = document.getElementById('assign-wrap'), rows = document.getElementById('assign-rows');
         rows.innerHTML = '';
@@ -815,6 +835,7 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
         renderStatus.textContent = 'Done.' + ((data.notes && data.notes.length) ? ('\n\n' + data.notes.join('\n')) : '');
         renderStatus.classList.add('ok');
         resultVideo.src = data.video_url;
+        window.charmLastRender = data.video_url; if (window.charmResetCmpExport) window.charmResetCmpExport();
         if (window.charmCompare) window.charmCompare.load(sourceVideo.src && sourceVideo.style.display !== 'none' ? sourceVideo.src : '', data.video_url, data.accuracy);
         const viewerWrap = document.getElementById('viewer-3d-wrap');
         const viewer3d = document.getElementById('viewer-3d');
@@ -841,6 +862,28 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
         updateRenderButtonState();
       });
   });
+</script>
+<script>
+  // Side-by-side export: asks the server to stack the animation (top) over the original clip (bottom)
+  (function () {
+    const btn = document.getElementById('cmp-export-btn'), st = document.getElementById('cmp-export-status');
+    const out = document.getElementById('cmp-export-out'), vid = document.getElementById('cmp-export-video'), link = document.getElementById('cmp-export-link');
+    window.charmResetCmpExport = function () { out.style.display = 'none'; st.textContent = ''; btn.disabled = false; };
+    btn.addEventListener('click', function () {
+      if (!window.charmLastRender) { st.textContent = 'Render a character first.'; return; }
+      btn.disabled = true; st.textContent = 'Building…';
+      fetch(API_BASE + '/api/compare', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ video_url: window.charmLastRender, keypoints_path: keypointsPath }) })
+        .then(r => r.json().then(d => ({ ok: r.ok, d })))
+        .then(({ ok, d }) => {
+          btn.disabled = false;
+          if (!ok) { st.textContent = d.error || 'Could not build the comparison.'; return; }
+          st.textContent = 'Done.';
+          const url = API_BASE + d.compare_url; vid.src = url; link.href = url; out.style.display = 'block';
+        })
+        .catch(() => { btn.disabled = false; st.textContent = 'Could not reach the backend. Is "python app.py" running?'; });
+    });
+  })();
 </script>
 <script type="module">
 import * as THREE from 'three';
