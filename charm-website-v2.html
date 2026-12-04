@@ -9,6 +9,14 @@
 <meta property="og:title" content="CHARM — Character Animation through Retargeted Motion"/>
 <meta property="og:description" content="Capture real human motion and retarget it onto any rigged 3D character."/>
 <meta property="og:type" content="website"/>
+<meta property="og:url" content="https://josephmorris7.github.io/CHARM/"/>
+<meta property="og:image" content="https://josephmorris7.github.io/CHARM/og-image.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="CHARM - Character Animation through Retargeted Motion"/>
+<meta name="twitter:description" content="Capture real human motion and retarget it onto any rigged 3D character."/>
+<meta name="twitter:image" content="https://josephmorris7.github.io/CHARM/og-image.png"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0B0B'/%3E%3Cpath d='M32 8c2 14 10 22 24 24-14 2-22 10-24 24-2-14-10-22-24-24 14-2 22-10 24-24z' fill='%2375C5DE'/%3E%3C/svg%3E"/>
 <script>try{var __t=localStorage.getItem('charm-theme');if(__t)document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
 
@@ -785,6 +793,39 @@ html[data-theme="light"] .built{ border-color:rgba(0,0,0,.1); }
 .to-top.show{ opacity:1; transform:none; pointer-events:auto; }
 .to-top:hover{ box-shadow:0 14px 30px -10px rgba(117,197,222,.6); }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip}
+
+/* ===== POLISH: cast cards, skeletons, transitions ===== */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root){ animation-duration:.28s; }
+:focus-visible{ outline:2px solid var(--skeleton); outline-offset:3px; border-radius:8px; }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+@keyframes shim{ to{ transform:translateX(100%); } }
+@keyframes castIn{ from{ opacity:0; transform:translateY(22px) scale(.97); } to{ opacity:1; transform:none; } }
+.cast-strip{ scroll-padding:0 max(24px,calc((100vw - 1100px)/2)); }
+.cast-card{ --mx:50%; --my:40%; animation:castIn .7s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--i,0) * 55ms); will-change:transform; }
+.cast-card::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .35s;
+  background:radial-gradient(260px circle at var(--mx) var(--my), rgba(117,197,222,.20), transparent 62%); }
+.cast-card:hover{ box-shadow:0 30px 60px -28px rgba(117,197,222,.55), 0 0 0 1px rgba(117,197,222,.25); }
+.cast-card:hover::after{ opacity:1; }
+.cast-card:hover .cast-art .ini{ opacity:.16; transform:scale(1.06); }
+.cast-art .ini{ transition:opacity .4s, transform .6s cubic-bezier(.16,1,.3,1); }
+.cast-art model-viewer{ opacity:0; transition:opacity .6s; }
+.cast-art model-viewer.ready{ opacity:1; }
+.cast-art.ld::after{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent); animation:shim 1.4s ease-in-out infinite; }
+.cast-name small{ position:relative; padding-left:14px; }
+.cast-name small::before{ content:""; position:absolute; left:0; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:#4fd1a5; box-shadow:0 0 0 0 rgba(79,209,165,.5); animation:okDot 2.4s ease-out infinite; }
+@keyframes okDot{ 0%{ box-shadow:0 0 0 0 rgba(79,209,165,.5); } 70%,100%{ box-shadow:0 0 0 7px rgba(79,209,165,0); } }
+.cast-card.sk{ animation:none; pointer-events:none; }
+.cast-card.sk .cast-art{ background:var(--chip,rgba(255,255,255,.04)); }
+.cast-card.sk .cast-art::after{ content:""; position:absolute; inset:0; transform:translateX(-100%); background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent); animation:shim 1.4s ease-in-out infinite; }
+.cast-card.sk .cast-name{ gap:14px; }
+.cast-card.sk .cast-name span{ display:block; height:18px; width:55%; border-radius:8px; background:rgba(255,255,255,.07); }
+.cast-card.sk .cast-name small{ display:block; height:10px; width:22%; padding:0; border-radius:6px; background:rgba(255,255,255,.05); }
+.cast-card.sk .cast-name small::before{ display:none; }
+html[data-theme="light"] .cast-card.sk .cast-name span, html[data-theme="light"] .cast-card.sk .cast-name small{ background:rgba(0,0,0,.07); }
+html[data-theme="light"] .cast-card:hover{ box-shadow:0 30px 60px -28px rgba(30,140,168,.5), 0 0 0 1px rgba(30,140,168,.25); }
+.cast-empty b{ display:block; color:var(--text); font-weight:600; margin-bottom:4px; }
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 </head>
@@ -920,7 +961,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:cl
   </div>
   <div class="cast-wrap reveal-el">
     <button class="cast-nav prev" aria-label="Previous" id="cast-prev">←</button>
-    <div class="cast-strip" id="cast-strip" aria-live="polite"><div class="cast-empty">Characters appear here when the CHARM server is running.</div></div>
+    <div class="cast-strip" id="cast-strip" aria-live="polite" aria-busy="true"><div class="cast-card sk"><div class="cast-art"></div><div class="cast-name"><span></span><small></small></div></div><div class="cast-card sk"><div class="cast-art"></div><div class="cast-name"><span></span><small></small></div></div><div class="cast-card sk"><div class="cast-art"></div><div class="cast-name"><span></span><small></small></div></div><div class="cast-card sk"><div class="cast-art"></div><div class="cast-name"><span></span><small></small></div></div><div class="cast-card sk"><div class="cast-art"></div><div class="cast-name"><span></span><small></small></div></div><div class="cast-card sk"><div class="cast-art"></div><div class="cast-name"><span></span><small></small></div></div></div>
     <button class="cast-nav next" aria-label="Next" id="cast-next">→</button>
   </div>
 </section>
@@ -1200,20 +1241,32 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:cl
   var strip=document.getElementById('cast-strip'); if(!strip) return;
   function build(list){
     strip.innerHTML='';
-    list.slice(0,16).forEach(function(c){
-      var d=document.createElement('div'); d.className='cast-card';
+    strip.removeAttribute('aria-busy');
+    list.slice(0,16).forEach(function(c,ci){
+      var d=document.createElement('div'); d.className='cast-card'; d.style.setProperty('--i',ci);
       var nm=(c.name||c.id||'?').toString();
       d.innerHTML='<div class="cast-art"><span class="ini"></span></div><div class="cast-name"><span></span><small>Rigged</small></div>';
       d.querySelector('.ini').textContent=nm.trim().charAt(0).toUpperCase();
       d.querySelector('.cast-name span').textContent=nm;
-      var art=d.querySelector('.cast-art'); strip.appendChild(d);
+      var art=d.querySelector('.cast-art'); art.classList.add('ld'); strip.appendChild(d);
+      if(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches){
+        d.addEventListener('pointermove',function(e){ var r=d.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+          d.style.setProperty('--mx',(x*100)+'%'); d.style.setProperty('--my',(y*100)+'%');
+          d.style.transform='perspective(900px) translateY(-6px) rotateX('+((0.5-y)*7)+'deg) rotateY('+((x-0.5)*9)+'deg)'; });
+        d.addEventListener('pointerleave',function(){ d.style.transform=''; });
+      }
       var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect();
         var mv=document.createElement('model-viewer'); mv.setAttribute('src',c.preview_glb); mv.setAttribute('auto-rotate',''); mv.setAttribute('rotation-per-second','24deg');
-        mv.setAttribute('camera-orbit','0deg 82deg auto'); mv.setAttribute('field-of-view','28deg'); mv.setAttribute('interaction-prompt','none'); mv.setAttribute('shadow-intensity','0.6'); mv.setAttribute('exposure','1.05'); art.appendChild(mv); } },{rootMargin:'200px'});
+        mv.setAttribute('camera-orbit','0deg 82deg auto'); mv.setAttribute('field-of-view','28deg'); mv.setAttribute('interaction-prompt','none'); mv.setAttribute('shadow-intensity','0.6'); mv.setAttribute('exposure','1.05');
+        mv.addEventListener('load',function(){ mv.classList.add('ready'); art.classList.remove('ld'); });
+        mv.addEventListener('error',function(){ art.classList.remove('ld'); });
+        setTimeout(function(){ art.classList.remove('ld'); mv.classList.add('ready'); },15000);
+        art.appendChild(mv); } },{rootMargin:'200px'});
       io.observe(d);
     });
   }
-  fetch('/api/characters').then(function(r){return r.json()}).then(function(l){ l=(l||[]).filter(function(c){return c.preview_glb}); if(l.length) build(l); }).catch(function(){});
+  fetch('/api/characters').then(function(r){return r.json()}).then(function(l){ l=(l||[]).filter(function(c){return c.preview_glb}); if(l.length) build(l); else empty(); }).catch(empty);
+  function empty(){ strip.removeAttribute('aria-busy'); strip.innerHTML='<div class="cast-empty"><b>The character library is not loaded here.</b>Start the CHARM app (python app.py) and open http://127.0.0.1:5000 to browse every character.</div>'; }
   var down=false,sx=0,sl=0,moved=0;
   strip.addEventListener('pointerdown',function(e){down=true;moved=0;sx=e.clientX;sl=strip.scrollLeft;strip.classList.add('drag');});
   window.addEventListener('pointermove',function(e){ if(!down) return; moved=Math.abs(e.clientX-sx); strip.scrollLeft=sl-(e.clientX-sx); });

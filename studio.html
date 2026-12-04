@@ -294,6 +294,106 @@ html[data-theme="light"] .demo-panel select{ color-scheme:dark; background-color
 html[data-theme="light"] .demo-panel select option,html[data-theme="light"] .demo-panel select optgroup{ background-color:#17181B; color:#F4F1E8; }
 html[data-theme="light"] .demo-panel .carousel-viewer{ background:radial-gradient(60% 55% at 50% 42%,rgba(117,197,222,.16),transparent 70%),#0B0B0B; box-shadow:none; }
 html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel textarea{ color:#F4F1E8; }
+
+/* =====================================================================
+   POLISH LAYER 2: live stepper, progress dock, skeletons, before/after
+   ===================================================================== */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root){ animation-duration:.28s; }
+:focus-visible{ outline:2px solid var(--skeleton); outline-offset:3px; border-radius:8px; }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+
+/* live stepper */
+.steps span{ opacity:.55; transition:opacity .3s, border-color .3s, box-shadow .3s; }
+.steps span b{ transition:transform .3s, background .3s; }
+.steps span.active, .steps span.done{ opacity:1; }
+.steps span.active{ border-color:color-mix(in srgb,var(--skeleton) 70%,transparent); box-shadow:0 0 0 4px color-mix(in srgb,var(--skeleton) 16%,transparent), 0 10px 30px var(--glow); }
+.steps span.active b{ animation:stepPulse 1.8s ease-in-out infinite; }
+.steps span.done b{ transform:scale(1.04); }
+@keyframes stepPulse{ 0%,100%{ box-shadow:0 0 0 0 var(--glow); } 50%{ box-shadow:0 0 0 7px transparent; } }
+
+/* skeletons */
+.skel{ position:relative; overflow:hidden; background:var(--chip); border:1px solid var(--glass-b); }
+.skel::after{ content:""; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--text) 9%,transparent),transparent); animation:shim 1.35s ease-in-out infinite; }
+@keyframes shim{ to{ transform:translateX(100%); } }
+.demo-status.sk{ background:none; border:0; padding:0; margin:0; }
+.sk-stage{ height:400px; border-radius:24px; }
+.sk-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; }
+.sk-arrow{ width:48px; height:48px; border-radius:50%; flex:none; }
+.sk-name{ height:28px; width:44%; border-radius:10px; }
+@media (max-width:700px){ .sk-stage{ height:320px; } }
+.stage{ position:relative; border-radius:24px; }
+.stage::before{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:1; opacity:0; transition:opacity .35s;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,40%), color-mix(in srgb,var(--skeleton) 20%,transparent), transparent 60%); }
+.stage:hover::before{ opacity:1; }
+.stage::after{ content:""; position:absolute; left:18%; right:18%; bottom:14px; height:26px; pointer-events:none; z-index:0;
+  background:radial-gradient(50% 50% at 50% 50%, color-mix(in srgb,var(--skeleton) 30%,transparent), transparent 72%); filter:blur(5px); }
+.stage-skel{ position:absolute; inset:0; z-index:2; border-radius:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  background:color-mix(in srgb,var(--bg) 70%,transparent); backdrop-filter:blur(6px); opacity:0; pointer-events:none; transition:opacity .3s; font:500 12px 'JetBrains Mono',monospace; color:var(--menu-muted); letter-spacing:.06em; }
+.stage-skel.on{ opacity:1; }
+.stage-skel .ring{ width:34px; height:34px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--skeleton); animation:spin .8s linear infinite; }
+.stage-skel .ln{ width:120px; height:3px; border-radius:3px; background:var(--line); overflow:hidden; }
+.stage-skel .ln i{ display:block; height:100%; width:0; background:var(--grad); transition:width .2s; }
+.carousel-name.swap{ animation:nameIn .38s cubic-bezier(.16,1,.3,1); }
+@keyframes nameIn{ from{ opacity:0; transform:translateY(8px); filter:blur(3px); } to{ opacity:1; transform:none; filter:none; } }
+
+/* inline progress block (lives inside the panel where the work happens) */
+.job-dock{ display:none; margin-top:16px; }
+.job-dock.show{ display:block; animation:jobIn .5s cubic-bezier(.16,1,.3,1); }
+@keyframes jobIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+.job-card{ position:relative; overflow:hidden; border-radius:18px; padding:16px 16px 14px; color:var(--text); background:var(--chip); border:1px solid var(--glass-b); }
+.job-top{ position:relative; display:flex; align-items:flex-start; gap:14px; }
+.job-kick{ font:500 10.5px 'JetBrains Mono',monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--skeleton); }
+.job-title{ font-family:'Bodoni Moda',serif; font-weight:600; font-size:19px; line-height:1.2; margin-top:3px; }
+.job-pct{ margin-left:auto; font:600 24px 'JetBrains Mono',monospace; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.job-pct small{ font-size:13px; opacity:.6; }
+.job-bar{ position:relative; height:9px; margin-top:13px; border-radius:99px; background:color-mix(in srgb,var(--text) 8%,transparent); overflow:hidden; }
+.job-bar i{ position:relative; display:block; height:100%; width:0; border-radius:inherit; background:var(--grad); box-shadow:0 0 20px var(--glow); transition:width .45s linear; }
+.job-bar i::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); transform:translateX(-100%); animation:shim 1.5s ease-in-out infinite; }
+.job-card.is-done .job-bar i::after, .job-card.is-fail .job-bar i::after{ display:none; }
+.job-card.is-done .job-bar i{ background:linear-gradient(90deg,#4fd1a5,#75C5DE); }
+.job-card.is-fail .job-bar i{ background:#e05c5c; box-shadow:0 0 18px rgba(224,92,92,.5); }
+.job-meta{ position:relative; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:9px; font:400 12px 'JetBrains Mono',monospace; color:var(--menu-muted); }
+.job-stages{ position:relative; display:flex; gap:6px; flex-wrap:wrap; list-style:none; margin-top:12px; padding:0; }
+.job-stages li{ font:500 11.5px 'Inter',sans-serif; padding:5px 11px; border-radius:99px; border:1px solid var(--glass-b); color:var(--menu-muted); background:transparent; transition:all .3s; }
+.job-stages li.on{ color:var(--on-grad); background:var(--grad); border-color:transparent; box-shadow:0 6px 18px var(--glow); font-weight:600; }
+.job-stages li.ok{ color:var(--skeleton); border-color:color-mix(in srgb,var(--skeleton) 40%,transparent); }
+.job-stages li.ok::before{ content:"\2713  "; }
+.job-act{ position:relative; display:none; margin-top:12px; gap:10px; flex-wrap:wrap; }
+.job-card.is-done .job-act, .job-card.is-fail .job-act{ display:flex; }
+.job-btn{ cursor:pointer; font:600 13px 'Inter',sans-serif; padding:10px 18px; border-radius:99px; border:1px solid var(--glass-b); background:transparent; color:var(--text); transition:all .2s; }
+.job-btn.pri{ border:0; color:var(--on-grad); background:var(--grad); box-shadow:0 8px 24px var(--glow); }
+.job-btn:hover{ transform:translateY(-1px); }
+.job-wait{ position:relative; display:grid; grid-template-rows:1fr; transition:grid-template-rows .45s cubic-bezier(.16,1,.3,1), opacity .3s; }
+.job-wait > div{ min-height:0; overflow:hidden; }
+.job-card.is-done .job-wait, .job-card.is-fail .job-wait{ grid-template-rows:0fr; opacity:0; }
+.wait-in{ margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-b); }
+.wait-cta{ display:flex; align-items:center; gap:12px; width:100%; text-decoration:none; color:var(--on-grad); padding:13px 16px; border-radius:16px;
+  background:var(--grad); box-shadow:0 10px 30px var(--glow); transition:transform .25s, box-shadow .25s; }
+.wait-cta:hover{ transform:translateY(-2px); box-shadow:0 16px 38px var(--glow); }
+.wait-cta i{ flex:none; width:36px; height:36px; border-radius:12px; display:grid; place-items:center; font-style:normal; font-size:17px; background:rgba(255,255,255,.35); }
+.wait-cta b{ display:block; font-size:14.5px; font-weight:700; line-height:1.2; }
+.wait-cta small{ display:block; font-size:12px; opacity:.75; margin-top:2px; }
+.wait-cta::after{ content:"\2197"; margin-left:auto; font-size:20px; font-weight:700; }
+.wait-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:14px; }
+.wait-h b{ font-size:12.5px; font-weight:600; color:var(--menu-muted); letter-spacing:.04em; text-transform:uppercase; }
+#wait-demo{ display:block; width:100%; height:84px; margin-top:10px; border-radius:14px; background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,#1b2638),var(--bg)); border:1px solid var(--glass-b); }
+.wait-games{ display:flex; gap:8px; margin-top:10px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+.wait-games::-webkit-scrollbar{ display:none; }
+.wg{ flex:1 0 auto; min-width:128px; display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); padding:9px 12px; border-radius:14px; background:transparent; border:1px solid var(--glass-b); transition:all .25s; }
+.wg:hover{ transform:translateY(-2px); border-color:var(--skeleton); box-shadow:0 10px 26px var(--glow); }
+.wg i{ width:30px; height:30px; flex:none; border-radius:10px; display:grid; place-items:center; font-style:normal; font-size:14px; background:var(--g,var(--grad)); color:#06202a; }
+.wg b{ display:block; font-size:13px; font-weight:600; line-height:1.2; }
+.wg small{ display:block; font-size:11px; color:var(--menu-muted); }
+.wg::after{ content:"\2197"; margin-left:auto; opacity:.6; font-size:14px; }
+.wait-tip{ margin-top:10px; font-size:12.5px; color:var(--menu-muted); min-height:18px; transition:opacity .35s; }
+@media (max-width:700px){ .job-title{ font-size:17px; } .job-pct{ font-size:21px; } }
+
+/* friendly backend / empty state */
+.demo-status.err .fix{ display:block; margin-top:8px; font-size:12px; color:var(--menu-muted); white-space:normal; }
+.demo-status.err code{ padding:2px 7px; border-radius:6px; background:var(--chip); border:1px solid var(--glass-b); color:var(--text); }
+
 </style>
 <script type="importmap">
 { "imports": {
@@ -323,7 +423,7 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
     <div class="eyebrow">Studio</div>
     <h1>Run the actual pipeline</h1>
     <p>This talks to the real Python + Blender pipeline running on your machine - not a mockup. Requires the local server (<span class="mono">python app.py</span>) to be running. A full render can take a few minutes.</p>
-    <div class="steps"><span><b>1</b>Upload or go live</span><span><b>2</b>Choose a character</span><span><b>3</b>Render &amp; export</span></div>
+    <div class="steps" aria-label="Progress"><span class="active"><b>1</b>Upload or go live</span><span><b>2</b>Choose a character</span><span><b>3</b>Render &amp; export</span></div>
   </div>
 </header>
 
@@ -366,14 +466,18 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
           <p style="font-size:12px; color:var(--menu-muted); margin-top:6px;">This is the actual motion data that gets applied to your character. If the player is black, download it and open in VLC.</p>
         </div>
         <div class="demo-status mono" id="extract-status">Waiting for a video…</div>
+        <div id="job-mount-extract"></div>
       </div>
 
       <div class="demo-panel">
         <h3>2. Choose a character</h3>
-        <div id="character-loading" class="demo-status mono">Loading characters from your characters/ folder…</div>
+        <div id="character-loading" class="demo-status sk" aria-label="Loading characters"><div class="skel sk-stage"></div><div class="sk-row"><span class="skel sk-arrow"></span><span class="skel sk-name"></span><span class="skel sk-arrow"></span></div></div>
         <div id="character-carousel" style="display:none;">
-          <model-viewer id="carousel-viewer" class="carousel-viewer" camera-controls auto-rotate rotation-per-second="20deg"
-            camera-orbit="0deg 75deg auto" field-of-view="auto"></model-viewer>
+          <div class="stage" id="stage">
+            <model-viewer id="carousel-viewer" class="carousel-viewer" camera-controls auto-rotate rotation-per-second="20deg"
+              camera-orbit="0deg 75deg auto" field-of-view="auto"></model-viewer>
+            <div class="stage-skel on" id="stage-skel"><div class="ring"></div><div class="ln"><i id="stage-prog"></i></div><span id="stage-msg">Loading model</span></div>
+          </div>
           <div class="carousel-controls">
             <button class="carousel-arrow" id="carousel-prev" aria-label="Previous character">‹</button>
             <div class="carousel-name" id="carousel-name">—</div>
@@ -389,6 +493,7 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
           <div id="assign-rows" style="display:none;"></div>
         </div>
         <div class="demo-status mono" id="render-status">Upload a video and pick a character first.</div>
+        <div id="job-mount-render"></div>
       </div>
     </div>
 
@@ -470,6 +575,233 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
   </div>
 </section>
 
+<div class="job-dock" id="job-dock" role="status" aria-live="polite">
+  <div class="job-card" id="job-card">
+    <div class="job-top">
+      <div><div class="job-kick" id="job-kick">Step 1 of 2</div><div class="job-title" id="job-title">Uploading your video</div></div>
+      <div class="job-pct" id="job-pct">0<small>%</small></div>
+    </div>
+    <div class="job-bar"><i id="job-fill"></i></div>
+    <div class="job-meta"><span id="job-note">Starting&hellip;</span><span id="job-time"></span></div>
+    <ul class="job-stages" id="job-stages"></ul>
+    <div class="job-act"><button class="job-btn pri" id="job-go" type="button">Continue</button><button class="job-btn" id="job-close" type="button">Dismiss</button></div>
+    <div class="job-wait"><div><div class="wait-in">
+      <a class="wait-cta" id="wait-cta" href="/games/games.html" target="_blank" rel="noopener"><i>&#127918;</i><span><b>While you wait, play our CHARM games</b><small>Opens in a new tab. Your render keeps running here.</small></span></a>
+      <div class="wait-h"><b>Or pick one</b></div>
+      <div class="wait-games" id="wait-games"></div>
+      <canvas id="wait-demo" width="720" height="168" aria-hidden="true"></canvas>
+      <div class="wait-tip" id="wait-tip"></div>
+    </div></div></div>
+  </div>
+</div>
+
+<script>
+/* ---------- CHARM Studio polish: friendly errors, upload helper, live stepper, progress dock ---------- */
+function backendDownText() {
+  if (/github\.io$/i.test(location.hostname)) return 'This is the online preview. Studio runs on your own computer: start the CHARM app (python app.py) and open http://127.0.0.1:5000/studio.';
+  return 'Studio can’t reach the CHARM app. Open a terminal in the CHARM folder, run: python app.py  and then refresh this page.';
+}
+function charmXhr(url, body, opt) {
+  opt = opt || {};
+  return new Promise(function (resolve, reject) {
+    var x = new XMLHttpRequest();
+    x.open('POST', url, true);
+    if (opt.json) x.setRequestHeader('Content-Type', 'application/json');
+    if (x.upload && opt.upload) {
+      x.upload.onprogress = function (e) { if (e.lengthComputable && e.total) opt.upload(e.loaded / e.total); };
+      x.upload.onload = function () { opt.upload(1); };
+    }
+    x.onload = function () {
+      var d; try { d = JSON.parse(x.responseText); } catch (e) { d = { error: 'The CHARM app sent an unexpected reply (HTTP ' + x.status + '). Check the terminal running python app.py.' }; }
+      resolve({ ok: x.status >= 200 && x.status < 300, data: d });
+    };
+    x.onerror = function () { reject(new Error('network')); };
+    x.send(body);
+  });
+}
+function charmStep(n) {
+  document.querySelectorAll('.steps span').forEach(function (s, i) {
+    s.classList.toggle('done', i < n - 1);
+    s.classList.toggle('active', i === n - 1);
+    var b = s.querySelector('b'); if (b) b.textContent = (i < n - 1) ? '✓' : String(i + 1);
+  });
+}
+charmStep(1);
+
+var CharmJob = (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var dock = $('job-dock'), card = $('job-card'), fill = $('job-fill'), pctEl = $('job-pct'), titleEl = $('job-title'), kickEl = $('job-kick'),
+      noteEl = $('job-note'), timeEl = $('job-time'), stagesEl = $('job-stages'), goBtn = $('job-go'), closeBtn = $('job-close');
+  var LS = 'charm.est.v1', est = { extract: 1.6, render: 8 };
+  try { var s = JSON.parse(localStorage.getItem(LS) || '{}'); if (s.extract) est.extract = s.extract; if (s.render) est.render = s.render; } catch (e) {}
+  var TYPES = {
+    extract: { kick: 'Step 1 of 2', base: 6, stages: ['Upload', 'Read motion', 'Ready'],
+      phases: [[0, 1, 'Reading your motion', 'Finding the body in every frame'], [0.7, 1, 'Reading your motion', 'Tracking hands and face'], [0.92, 1, 'Reading your motion', 'Drawing the skeleton preview']] },
+    render: { kick: 'Step 2 of 2', base: 14, stages: ['Prepare', 'Retarget', 'Render video', 'Ready'],
+      phases: [[0, 0, 'Building your animation', 'Loading your character'], [0.12, 1, 'Building your animation', 'Retargeting the motion frame by frame'], [0.62, 2, 'Building your animation', 'Rendering the video'], [0.93, 2, 'Building your animation', 'Packing the result']] }
+  };
+  var job = null, timer = null, origTitle = document.title, tipTimer = null;
+
+  function fmt(sec) { sec = Math.max(0, Math.round(sec)); return sec < 60 ? sec + ' s' : Math.floor(sec / 60) + ' min ' + (sec % 60 ? (sec % 60) + ' s' : ''); }
+  function clock(sec) { sec = Math.floor(sec); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  function dur() { var d = job && typeof job.dur === 'function' ? job.dur() : (job && job.dur); return (isFinite(d) && d > 0) ? d : 6; }
+  function setTitle(p) { document.title = (p == null ? origTitle : (p >= 100 ? '✓ Done · ' : p + '% · ') + origTitle); }
+  function buildStages(type) {
+    stagesEl.innerHTML = '';
+    TYPES[type].stages.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; stagesEl.appendChild(li); });
+  }
+  function markStages(idx, allDone) {
+    [].forEach.call(stagesEl.children, function (li, i) { li.className = (allDone || i < idx) ? 'ok' : (i === idx ? 'on' : ''); });
+  }
+  function paint(p, title, note, timeTxt) {
+    var v = Math.max(0, Math.min(100, Math.floor(p * 100)));
+    fill.style.width = v + '%'; pctEl.innerHTML = v + '<small>%</small>';
+    if (title) titleEl.textContent = title; if (note != null) noteEl.textContent = note; timeEl.textContent = timeTxt || '';
+    if (job && job.state === 'run') setTitle(v);
+  }
+  function tick() {
+    if (!job || job.state !== 'run') return;
+    var T = TYPES[job.type], now = Date.now(), E = (T.base + est[job.type] * dur()) * job.mult;
+    var elapsed = (now - job.t0) / 1000, pf = 0, procEl = 0, x = 0;
+    if (job.tp) { procEl = (now - job.tp) / 1000; x = procEl / E; pf = x < 1 ? 0.93 * x : 0.93 + 0.06 * (1 - Math.exp(-(x - 1) * 2)); }
+    var p = job.type === 'extract' ? 0.12 * job.up + 0.83 * pf : 0.95 * pf;
+    job.pct = Math.max(job.pct, p);
+    var stage, title, note, tt;
+    if (job.type === 'extract' && !job.tp) {
+      stage = 0; title = 'Uploading your video'; note = 'Sending your clip to the local server (' + Math.round(job.up * 100) + '%)'; tt = clock(elapsed) + ' elapsed';
+    } else {
+      var ph = T.phases[0], xs = Math.min(x, 1);
+      for (var i = 0; i < T.phases.length; i++) if (xs >= T.phases[i][0]) ph = T.phases[i];
+      stage = ph[1]; title = ph[2]; note = ph[3];
+      tt = clock(elapsed) + ' elapsed · ' + (x > 1.05 ? 'taking a little longer than usual' : 'about ' + fmt(Math.max(3, E - procEl)) + ' left');
+    }
+    markStages(stage, false);
+    kickEl.textContent = T.kick;
+    paint(job.pct, title, note, tt);
+  }
+  function show() { dock.classList.add('show'); }
+    function start(type, o) {
+    o = o || {};
+    clearInterval(timer);
+    job = { type: type, t0: Date.now(), tp: type === 'render' ? Date.now() : null, up: 0, dur: o.duration, mult: o.mult || 1, state: 'run', pct: 0, onGo: o.onGo };
+    card.className = 'job-card';
+    var mount = document.getElementById(type === 'extract' ? 'job-mount-extract' : 'job-mount-render');
+    if (mount && dock.parentNode !== mount) mount.appendChild(dock);
+    buildStages(type); paint(0, 'Starting…', 'Getting ready', '');
+    show(); tick(); timer = setInterval(tick, 250);
+    setTimeout(function () { try { dock.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 60);
+    WaitDemo.start(); Tips.start();
+  }
+  function upload(f) { if (!job || job.type !== 'extract') return; job.up = Math.max(job.up, f); if (f >= 1 && !job.tp) job.tp = Date.now(); }
+  function calibrate() {
+    if (!job || !job.tp) return;
+    var secs = (Date.now() - job.tp) / 1000 / job.mult, k = (secs - TYPES[job.type].base) / dur();
+    if (isFinite(k) && k > 0.05) { k = Math.min(k, 80); est[job.type] = Math.round((est[job.type] * 0.4 + k * 0.6) * 100) / 100; try { localStorage.setItem(LS, JSON.stringify(est)); } catch (e) {} }
+  }
+  function chime() {
+    try {
+      if (!document.hidden) return;
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      var a = new C(), t = a.currentTime;
+      [659.25, 880].forEach(function (f, i) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(a.destination);
+        g.gain.setValueAtTime(0.0001, t + i * 0.14); g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.14 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.14 + 0.5); o.start(t + i * 0.14); o.stop(t + i * 0.14 + 0.55); });
+    } catch (e) {}
+  }
+  function done(msg, o) {
+    if (!job) return; o = o || {}; calibrate();
+    clearInterval(timer); job.state = 'done'; card.classList.remove('is-fail'); card.classList.add('is-done');
+    markStages(0, true); kickEl.textContent = 'Complete'; paint(1, o.title || 'All done', msg || '', clock((Date.now() - job.t0) / 1000) + ' total');
+    goBtn.textContent = o.label || 'Continue'; goBtn.style.display = o.go ? '' : 'none'; job.onGo = o.go;
+    setTitle(100); WaitDemo.stop(); Tips.stop(); chime(); show();
+  }
+  function fail(msg) {
+    if (!job) return;
+    clearInterval(timer); job.state = 'fail'; card.classList.remove('is-done'); card.classList.add('is-fail');
+    [].forEach.call(stagesEl.children, function (li) { li.classList.remove('on'); });
+    kickEl.textContent = 'Stopped'; paint(job.pct, 'That did not work', msg || 'Something went wrong.', '');
+    goBtn.style.display = 'none'; setTitle(null); WaitDemo.stop(); Tips.stop(); show();
+  }
+  goBtn.addEventListener('click', function () { if (job && job.onGo) job.onGo(); hideNow(); });
+  function hideNow() { dock.classList.remove('show'); if (job && job.state !== 'run') setTitle(null); }
+  closeBtn.addEventListener('click', hideNow);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && job && job.state === 'done') setTimeout(function () { if (job.state === 'done') setTitle(null); }, 2500); });
+  return { start: start, upload: upload, done: done, fail: fail };
+})();
+
+/* rotating tips */
+var Tips = (function () {
+  var el = document.getElementById('wait-tip'), i = 0, t = null;
+  var L = ['Tip: for the best result, keep the whole body in frame and avoid fast camera cuts.',
+           'Tip: Live mode mirrors your body, hands and face straight from your webcam.',
+           'Tip: your character can run, dodge and jump in the games using only your body.',
+           'Tip: have several people in the clip? Set "People in the video" and each gets their own character.'];
+  function show() { el.style.opacity = 0; setTimeout(function () { el.textContent = L[i++ % L.length]; el.style.opacity = 1; }, 300); }
+  return { start: function () { clearInterval(t); i = Math.floor(Math.random() * L.length); show(); t = setInterval(show, 7000); }, stop: function () { clearInterval(t); } };
+})();
+
+/* game tiles + animated auto-runner preview */
+var WaitDemo = (function () {
+  var G = [['Runner', 'Dodge and jump', '/games/runner.html', 'linear-gradient(135deg,#c4edf9,#75C5DE)', '▶'],
+           ['Temple Escape', 'Outrun the monster', '/games/adventure.html?mode=temple', 'linear-gradient(135deg,#ffe3a3,#e8a64a)', '⛰'],
+           ['Mine Rush', 'Ride the cart', '/games/adventure.html?mode=mine', 'linear-gradient(135deg,#d9d2ff,#8f82ff)', '◆'],
+           ['City', 'Open-world', '/games/city.html', 'linear-gradient(135deg,#bff0d4,#4fd1a5)', '▣'],
+           ['Live', 'Mirror yourself', '/games/live.html', 'linear-gradient(135deg,#ffd0d0,#f08a8a)', '●']];
+  var box = document.getElementById('wait-games');
+  G.forEach(function (g) {
+    var a = document.createElement('a'); a.className = 'wg'; a.href = g[2]; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = '<i></i><span><b></b><small></small></span>';
+    a.querySelector('i').textContent = g[4]; a.querySelector('i').style.setProperty('--g', g[3]);
+    a.querySelector('b').textContent = g[0]; a.querySelector('small').textContent = g[1]; box.appendChild(a);
+  });
+  var cv = document.getElementById('wait-demo'), ctx = cv.getContext('2d'), raf = 0, last = 0, W = cv.width, H = cv.height, GY = 150;
+  var st = null;
+  function reset() { st = { t: 0, vy: 0, y: 0, obs: [], coins: [], nextObs: 1.0, score: 0, sky: [] }; for (var i = 0; i < 18; i++) st.sky.push({ x: Math.random() * W, w: 26 + Math.random() * 40, h: 24 + Math.random() * 70, l: Math.random() < 0.5 ? 0 : 1 }); }
+  function col(n, d) { return (getComputedStyle(document.documentElement).getPropertyValue(n) || d).trim() || d; }
+  function frame(ts) {
+    if (!cv.offsetParent || document.hidden || card_min()) { raf = 0; return; }
+    var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; st.t += dt;
+    var acc = col('--skeleton', '#75C5DE'), txt = col('--text', '#F4F1E8'), sp = 330;
+    ctx.clearRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(117,197,222,.10)'); g.addColorStop(1, 'rgba(117,197,222,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    st.sky.forEach(function (b) { var s = b.l ? sp * 0.45 : sp * 0.2; b.x -= s * dt; if (b.x + b.w < 0) { b.x = W + Math.random() * 40; b.h = 24 + Math.random() * 70; }
+      ctx.globalAlpha = b.l ? 0.22 : 0.10; ctx.fillStyle = acc; ctx.fillRect(b.x, GY - b.h * (b.l ? 1 : 1.3), b.w, b.h * (b.l ? 1 : 1.3)); });
+    ctx.globalAlpha = 0.5; ctx.fillStyle = acc; ctx.fillRect(0, GY, W, 2); ctx.globalAlpha = 0.18;
+    for (var k = 0; k < 16; k++) { var gx = ((k * 60 - st.t * sp) % (W + 60) + (W + 60)) % (W + 60) - 30; ctx.fillRect(gx, GY + 8 + (k % 3) * 9, 22, 2); }
+    ctx.globalAlpha = 1;
+    st.nextObs -= dt; if (st.nextObs <= 0) { st.obs.push({ x: W + 30, w: 22 + Math.random() * 14, h: 26 + Math.random() * 20 }); st.coins.push({ x: W + 30 + 80, y: GY - 70 - Math.random() * 20 }); st.nextObs = 1.15 + Math.random() * 0.8; }
+    var rx = 150, onGround = st.y <= 0;
+    st.obs.forEach(function (o) { o.x -= sp * dt; if (onGround && o.x - rx < 92 && o.x - rx > 40) { st.vy = 640; onGround = false; } });
+    st.y += st.vy * dt; st.vy -= 1900 * dt; if (st.y < 0) { st.y = 0; st.vy = 0; }
+    st.obs = st.obs.filter(function (o) { return o.x + o.w > -10; });
+    st.coins.forEach(function (c) { c.x -= sp * dt; if (Math.abs(c.x - rx) < 22 && Math.abs((GY - 40 - st.y) - c.y) < 60) { c.hit = 1; st.score++; } });
+    st.coins = st.coins.filter(function (c) { return !c.hit && c.x > -10; });
+    ctx.fillStyle = txt; ctx.globalAlpha = 0.85; st.obs.forEach(function (o) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(o.x, GY - o.h, o.w, o.h, 5) : ctx.rect(o.x, GY - o.h, o.w, o.h); ctx.fill(); });
+    ctx.globalAlpha = 1; ctx.fillStyle = '#f5c542'; st.coins.forEach(function (c) { ctx.beginPath(); ctx.arc(c.x, c.y + Math.sin(st.t * 6 + c.x) * 3, 7, 0, 7); ctx.fill(); });
+    // runner
+    var by = GY - st.y, ph = st.t * 15, air = st.y > 2;
+    ctx.strokeStyle = acc; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.fillStyle = acc;
+    var hipY = by - 38, shY = by - 70;
+    ctx.beginPath(); ctx.moveTo(rx, shY); ctx.lineTo(rx - 3, hipY); ctx.stroke();
+    ctx.beginPath(); ctx.arc(rx + 2, shY - 14, 11, 0, 7); ctx.fill();
+    var a1 = air ? 0.9 : Math.sin(ph) * 0.9, a2 = air ? -0.5 : -Math.sin(ph) * 0.9;
+    [a1, a2].forEach(function (a, i) { ctx.beginPath(); ctx.moveTo(rx - 3, hipY); var kx = rx - 3 + Math.sin(a) * 20, ky = hipY + 20; ctx.lineTo(kx, ky); ctx.lineTo(kx - Math.cos(a) * 8 - (i ? 0 : -6), by); ctx.stroke(); });
+    ctx.lineWidth = 5; [a2, a1].forEach(function (a) { ctx.beginPath(); ctx.moveTo(rx, shY + 6); ctx.lineTo(rx + Math.sin(a) * 18, shY + 24); ctx.lineTo(rx + Math.sin(a) * 28, shY + 36 - (air ? 14 : 0)); ctx.stroke(); });
+    ctx.fillStyle = txt; ctx.globalAlpha = 0.8; ctx.font = '600 20px "JetBrains Mono",monospace'; ctx.textAlign = 'right'; ctx.fillText('● ' + st.score, W - 16, 28); ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(frame);
+  }
+  function card_min() { var c = document.getElementById('job-card'); return !c || c.classList.contains('min') || c.classList.contains('is-done') || c.classList.contains('is-fail'); }
+  function start() { if (!st) reset(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !raf && document.getElementById('job-dock').classList.contains('show')) start(); });
+  return { start: start, stop: stop };
+})();
+
+/* soft spotlight that follows the pointer over the character stage */
+(function () {
+  var s = document.getElementById('stage'); if (!s) return;
+  s.addEventListener('pointermove', function (e) { var r = s.getBoundingClientRect(); s.style.setProperty('--mx', (e.clientX - r.left) + 'px'); s.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+})();
+</script>
 <script>
   const root = document.documentElement;
   document.getElementById('theme-toggle').addEventListener('click', () => {
@@ -505,12 +837,20 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
 
   let charList = [];
   let charIndex = 0;
+  const stageSkel = document.getElementById('stage-skel'), stageProg = document.getElementById('stage-prog'), stageMsg = document.getElementById('stage-msg');
+  let stageTimer = null;
+  carouselViewer.addEventListener('progress', (e) => { stageProg.style.width = Math.round((e.detail.totalProgress || 0) * 100) + '%'; });
+  carouselViewer.addEventListener('load', () => { clearTimeout(stageTimer); stageSkel.classList.remove('on'); });
+  carouselViewer.addEventListener('error', () => { clearTimeout(stageTimer); stageMsg.textContent = 'Preview unavailable for this character'; stageSkel.querySelector('.ring').style.display = 'none'; });
 
   function showCharacter(index) {
     if (!charList.length) return;
     charIndex = (index + charList.length) % charList.length;
     const c = charList[charIndex];
     carouselName.textContent = c.name;
+    carouselName.classList.remove('swap'); void carouselName.offsetWidth; carouselName.classList.add('swap');
+    stageSkel.classList.add('on'); stageMsg.textContent = 'Loading model'; stageProg.style.width = '0%';
+    clearTimeout(stageTimer); stageTimer = setTimeout(() => stageSkel.classList.remove('on'), 20000);
     carouselViewer.src = c.preview_glb || '';
     selectedCharacter = c.file;
     updateRenderButtonState();
@@ -539,7 +879,7 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
       if (!chars.length) {
         characterLoading.style.display = 'block';
         characterLoading.className = 'demo-status err';
-        characterLoading.textContent = 'No characters found. Add an .fbx file into a characters/<name>/ folder.';
+        characterLoading.textContent = 'No characters yet. Add a rigged .fbx inside a folder under characters/ (for example characters/Goku/Goku.fbx), then refresh.';
         return;
       }
       charList = chars;
@@ -556,7 +896,7 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
     .catch(() => {
       characterLoading.style.display = 'block';
       characterLoading.className = 'demo-status err';
-      characterLoading.textContent = 'Could not reach the backend. Is "python app.py" running?';
+      characterLoading.textContent = backendDownText();
     });
 
   dropZone.addEventListener('click', () => videoInput.click());
@@ -576,15 +916,20 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
     formData.append('video', file);
     formData.append('people', document.getElementById('people-count').value);
 
-    fetch(API_BASE + '/api/extract_pose', { method: 'POST', body: formData })
-      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    charmStep(1);
+    CharmJob.start('extract', { duration: () => sourceVideo.duration });
+    charmXhr(API_BASE + '/api/extract_pose', formData, { upload: (f) => CharmJob.upload(f) })
       .then(({ ok, data }) => {
         if (!ok) {
           extractStatus.textContent = 'Extraction failed: ' + (data.error || 'unknown error') + (data.details ? ('\n\n' + data.details) : '');
           extractStatus.classList.add('err');
+          CharmJob.fail(data.error || 'The motion could not be read from this clip.');
           return;
         }
         keypointsPath = data.keypoints_path;
+        charmStep(2);
+        CharmJob.done((data.people && data.people.length > 1) ? ('Found ' + data.people.length + ' people. Choose how to retarget them.') : 'Your motion is ready. Pick a character and press Render.',
+          { title: 'Motion captured', label: 'Choose a character', go: () => document.getElementById('character-carousel').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
         (function () {
           const qn = document.getElementById('quality-note'); if (!qn) return;
           const q = data.quality;
@@ -639,8 +984,9 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
         updateRenderButtonState();
       })
       .catch(() => {
-        extractStatus.textContent = 'Could not reach the backend. Is "python app.py" running?';
+        extractStatus.textContent = backendDownText();
         extractStatus.classList.add('err');
+        CharmJob.fail(backendDownText());
       });
   });
 
@@ -768,14 +1114,17 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
     renderStatus.innerHTML = 'Rendering ' + jobs.length + ' people in Blender, in parallel… <span class="spinner"></span>';
     renderStatus.classList.remove('ok', 'err');
     renderBtn.disabled = true;
-    fetch(API_BASE + '/api/render_multi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jobs }) })
-      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    charmStep(3);
+    CharmJob.start('render', { duration: () => sourceVideo.duration, mult: 1 + 0.35 * (jobs.length - 1) });
+    charmXhr(API_BASE + '/api/render_multi', JSON.stringify({ jobs }), { json: true })
       .then(({ ok, data }) => {
         updateRenderButtonState();
         if (!ok) {
           renderStatus.textContent = 'Render failed: ' + (data.error || 'unknown error') + (data.details ? ('\n\n' + data.details) : '');
-          renderStatus.classList.add('err'); return;
+          renderStatus.classList.add('err'); CharmJob.fail(data.error || 'The render did not finish.'); return;
         }
+        charmStep(4);
+        CharmJob.done(data.people.length + ' people rendered.', { title: 'Your animations are ready', label: 'View result', go: () => resultWrap.scrollIntoView({ behavior: 'smooth' }) });
         renderStatus.textContent = 'Done - ' + data.people.length + ' people rendered.';
         renderStatus.classList.add('ok');
         const grid = document.getElementById('multi-grid'); grid.innerHTML = '';
@@ -806,8 +1155,8 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
         resultWrap.scrollIntoView({ behavior: 'smooth' });
       })
       .catch(() => {
-        renderStatus.textContent = 'Could not reach the backend. Is "python app.py" running?';
-        renderStatus.classList.add('err'); updateRenderButtonState();
+        renderStatus.textContent = backendDownText();
+        renderStatus.classList.add('err'); updateRenderButtonState(); CharmJob.fail(backendDownText());
       });
   }
 
@@ -819,19 +1168,19 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
     renderStatus.classList.remove('ok', 'err');
     renderBtn.disabled = true;
 
-    fetch(API_BASE + '/api/render', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keypoints_path: keypointsPath, character_file: selectedCharacter }),
-    })
-      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    charmStep(3);
+    CharmJob.start('render', { duration: () => sourceVideo.duration });
+    charmXhr(API_BASE + '/api/render', JSON.stringify({ keypoints_path: keypointsPath, character_file: selectedCharacter }), { json: true })
       .then(({ ok, data }) => {
         updateRenderButtonState();
         if (!ok) {
           renderStatus.textContent = 'Render failed: ' + (data.error || 'unknown error') + (data.details ? ('\n\n' + data.details) : '');
           renderStatus.classList.add('err');
+          CharmJob.fail(data.error || 'The render did not finish.');
           return;
         }
+        charmStep(4);
+        CharmJob.done('Your character is performing your clip.', { title: 'Your animation is ready', label: 'View result', go: () => resultWrap.scrollIntoView({ behavior: 'smooth' }) });
         renderStatus.textContent = 'Done.' + ((data.notes && data.notes.length) ? ('\n\n' + data.notes.join('\n')) : '');
         renderStatus.classList.add('ok');
         resultVideo.src = data.video_url;
@@ -857,9 +1206,10 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
         resultWrap.scrollIntoView({ behavior: 'smooth' });
       })
       .catch(() => {
-        renderStatus.textContent = 'Could not reach the backend. Is "python app.py" running?';
+        renderStatus.textContent = backendDownText();
         renderStatus.classList.add('err');
         updateRenderButtonState();
+        CharmJob.fail(backendDownText());
       });
   });
 </script>
@@ -881,7 +1231,7 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
           st.textContent = 'Done.';
           const url = API_BASE + d.compare_url; vid.src = url; link.href = url; out.style.display = 'block';
         })
-        .catch(() => { btn.disabled = false; st.textContent = 'Could not reach the backend. Is "python app.py" running?'; });
+        .catch(() => { btn.disabled = false; st.textContent = backendDownText(); });
     });
   })();
 </script>

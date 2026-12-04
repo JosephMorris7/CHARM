@@ -61,6 +61,9 @@ open(os.path.join(DOCS, ".nojekyll"), "w").close()
 # ---------- copy pages
 shutil.copy(os.path.join(ROOT, "charm-website-v2.html"), os.path.join(DOCS, "index.html"))
 shutil.copy(os.path.join(ROOT, "studio.html"), os.path.join(DOCS, "studio.html"))
+for _extra in ("404.html", "og-image.png"):                       # optional polish files
+    if os.path.exists(os.path.join(ROOT, _extra)):
+        shutil.copy(os.path.join(ROOT, _extra), os.path.join(DOCS, _extra))
 SKIP_EXT = (".bak", ".bak2", ".bak3", ".bak4")
 shutil.copytree(
     os.path.join(ROOT, "games"), os.path.join(DOCS, "games"),

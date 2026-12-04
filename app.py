@@ -1,4 +1,4 @@
-﻿"""
+"""
 app.py
 ------
 The local server that makes CHARM actually run end-to-end.
@@ -558,6 +558,14 @@ def measure_accuracy(glb_path, keypoints_path):
 @app.route("/outputs/<path:filename>")
 def serve_output(filename):
     return send_from_directory(OUTPUTS_DIR, filename)
+
+
+@app.errorhandler(404)
+def not_found(_e):
+    page = os.path.join(BASE_DIR, "404.html")
+    if os.path.exists(page) and "text/html" in (request.headers.get("Accept") or ""):
+        return send_file(page), 404
+    return jsonify({"error": "Not found"}), 404
 
 
 if __name__ == "__main__":
