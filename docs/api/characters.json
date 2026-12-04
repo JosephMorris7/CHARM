@@ -48,6 +48,12 @@
   "preview_glb": "/CHARM/outputs/preview_Horned%20Demon.glb"
  },
  {
+  "id": "Horrid Henry",
+  "name": "Horrid Henry",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_Horrid%20Henry.glb"
+ },
+ {
   "id": "Hulk",
   "name": "Hulk",
   "file": "",

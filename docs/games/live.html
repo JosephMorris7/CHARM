@@ -103,6 +103,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
   <div class="kv"><span>Body turn</span><b id="kvTurn">0°</b></div>
   <div class="kv" style="margin-top:6px"><span>Character</span><b id="kvChar">–</b></div>
   <div class="kv" style="margin-top:8px"><span>Expression boost</span><b id="exprGv">1.4×</b></div><input type="range" id="exprGain" min="1" max="2.2" step="0.1" value="1.4" style="width:100%;accent-color:#75C5DE;margin-top:2px">
+  <div class="kv" style="margin-top:8px"><span>Head turn trim</span><b id="trimGv">0°</b></div><input type="range" id="headTrim" min="-90" max="90" step="1" value="0" style="width:100%;accent-color:#75C5DE;margin-top:2px">
 </aside>
 <div class="hintpill glass off" id="hint"><span><b>Stand back</b> so your head and hands are in the camera.</span><span style="opacity:.5">·</span><span>Move, turn, jump, wave, smile.</span></div>
 <span id="trackstat" style="display:none"></span>
@@ -155,7 +156,7 @@ const picker = new CharacterPicker({
   scene, camera, title: 'CHARM Live', subtitle: 'Pick a character, switch on your camera and move. Your character copies you in real time.',
   pedestalPos: new THREE.Vector3(0, 0, 0),
   onStart: async (av, info) => {
-    G.avatar = av; G.info = info; G.state = 'live'; scene.add(av.root);
+    G.avatar = av; G.info = info; G.state = 'live'; scene.add(av.root); window.__loadTrim();
     $('bar').style.display = ''; $('card').style.display = ''; $('kvChar').textContent = (info && info.name) || '–'; $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 14000);
     applyView();
     const ok = await input.enableWebcam();
@@ -260,7 +261,7 @@ function headFromLandmarks(lm) {
   const comp = (r, dflt) => (r && ax ? [r.dot(ax.L), r.dot(ax.U), r.dot(ax.F)] : dflt);
   const rH = comp(rh, [0, 1, 0]), rN = comp(rn, [0, 1, 0]), dv = [un[0], un[1] - 1, un[2]];
   const nz = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-  return { head: nz([rH[0] + dv[0], rH[1] + dv[1], rH[2] + dv[2]]), neck: nz([rN[0] + dv[0] * 0.4, rN[1] + dv[1] * 0.4, rN[2] + dv[2] * 0.4]), headYaw: clamp(Math.atan2(fl, fwB[2]), -1.0, 1.0) * 0.9 };
+  return { head: nz([rH[0] + dv[0], rH[1] + dv[1], rH[2] + dv[2]]), neck: nz([rN[0] + dv[0] * 0.4, rN[1] + dv[1] * 0.4, rN[2] + dv[2] * 0.4]), headYaw: clamp(Math.atan2(fl, fwB[2]), -1.0, 1.0) * 0.9 + (G.headTrim || 0) };
 }
 function expression(b) {
   const g = (n) => b[n] || 0, smile = (g('mouthSmileLeft') + g('mouthSmileRight')) / 2, jaw = g('jawOpen');
@@ -275,6 +276,11 @@ function expression(b) {
 }
 
 /* ---- extra trackers: hands + face (loaded after the body model, never block the live view) ---- */
+G.headTrim = 0;
+const trimKey = () => 'charm.headTrim.' + ((G.info && G.info.name) || '');
+function setTrim(d, save) { G.headTrim = d * Math.PI / 180; $('headTrim').value = d; $('trimGv').textContent = d + '°'; if (save) { try { localStorage.setItem(trimKey(), d); } catch (e) {} } }
+$('headTrim').oninput = (e) => setTrim(+e.target.value, true);
+window.__loadTrim = () => { let d = 0; try { d = +localStorage.getItem(trimKey()) || 0; } catch (e) {} setTrim(d, false); };
 G.exprGain = 1.4; $('exprGain').oninput = (e) => { G.exprGain = +e.target.value; $('exprGv').textContent = G.exprGain.toFixed(1) + '×'; };
 const T = { hand: null, face: null, handDirs: {}, handSeen: { l: 0, r: 0 }, headDirs: null, blend: null, faceSeen: 0, n: 0, base: null, cal: [], faceLm: null, faceLmT: 0, hands: [], handsT: 0,  msg: 'loading hand & face models…' };
 async function loadExtras() {
