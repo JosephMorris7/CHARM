@@ -300,7 +300,7 @@ export function initGame(C) {
     const sign2 = sign.clone(); sign2.rotation.y = Math.PI; sign2.position.z = CZ + H - 0.1; scene.add(sign2);
     // fountain, limos, crates, lamps
     const fo = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.3, 1, 18), new THREE.MeshLambertMaterial({ color: 0x8fb7d6 })); fo.position.set(CX, 0.5, CZ - 1); scene.add(fo); buildings.push({ x: CX, z: CZ - 1, hw: 3, hd: 3, h: 1.2 });
-    for (const [lx, lz] of [[-12, 4], [12, 4]]) { const L = makeCar(0x0b0b0e); L.scale.z = 1.35; L.position.set(CX + lx, 0, CZ + lz); L.rotation.y = Math.PI / 2 * 0; scene.add(L); buildings.push({ x: CX + lx, z: CZ + lz, hw: 1.1, hd: 3, h: 1.5 }); }
+    for (const [lx, lz] of [[-12, 4], [12, 4]]) { const L = makeCar(0x0b0b0e, true); L.scale.z = 1.35; L.position.set(CX + lx, 0, CZ + lz); L.rotation.y = Math.PI / 2 * 0; scene.add(L); buildings.push({ x: CX + lx, z: CZ + lz, hw: 1.1, hd: 3, h: 1.5 }); }
     for (const [lx, lz] of [[-16, -2], [16, -2], [-17, 14], [17, 14], [-6, 8], [6, 8]]) { add(0, CX + lx, 0, CZ + lz, 1.8, 1.6, 1.8, true, new THREE.MeshLambertMaterial({ color: 0x7a5a36 })); }
     for (const [lx, lz] of [[-9, 10], [9, 10], [-9, -4], [9, -4]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 5, 6), stone); p.position.set(CX + lx, 2.5, CZ + lz); scene.add(p); const b = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), gold); b.position.set(CX + lx, 5.1, CZ + lz); scene.add(b); }
     const beaconM = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3b30 })); beaconM.position.set(CX, 14.2, CZ - 13); scene.add(beaconM);
@@ -313,7 +313,7 @@ export function initGame(C) {
 
   /* ================================================================= police */
   function copCarMesh() {
-    const m = makeCar(0x14171d);
+    const m = makeCar(0x14171d, true);
     for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 2.8), new THREE.MeshLambertMaterial({ color: 0xf2f2f2 })); st.position.set(s * 0.96, 0.78, 0); m.add(st); }
     const r = new THREE.MeshBasicMaterial({ color: 0xff2a2a }), b = new THREE.MeshBasicMaterial({ color: 0x2a6bff });
     const lr = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.2, 0.3), r); lr.position.set(-0.4, 1.9, 0.2); const lb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.2, 0.3), b); lb.position.set(0.4, 1.9, 0.2); m.add(lr, lb);

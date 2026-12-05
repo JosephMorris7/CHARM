@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mom's Morning Mission · CHARM Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0B0B'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle'%3E%F0%9F%9B%B5%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+:root{--yel:#ffcf4a;--cor:#ff6b57;--teal:#75C5DE;--grn:#5fd38a;--ink:#101319;--glass:rgba(14,17,24,.72)}
+.scr{position:fixed;inset:0;display:none;z-index:8}
+.scr.on{display:flex}
+.pillbtn{border:0;border-radius:999px;padding:13px 26px;font:700 16px Inter,sans-serif;cursor:pointer;color:#17130a;background:linear-gradient(180deg,#ffe07a,#ffbf2e);box-shadow:0 6px 0 #b9841a,0 10px 24px #0006;transition:transform .12s,box-shadow .12s}
+.pillbtn:hover{transform:translateY(-2px)}.pillbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b9841a}
+.pillbtn.alt{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.28)}
+.pillbtn.sm{padding:8px 16px;font-size:13px;box-shadow:0 4px 0 #b9841a}
+.pillbtn.alt.sm{box-shadow:none}
+h1.t{font:400 clamp(34px,6vw,64px)/1.02 "DM Serif Display",Georgia,serif;margin:0}
+/* ---------------- intro cutscene */
+#intro{background:radial-gradient(120% 90% at 50% 100%,#2a1b3d,#0b0b14 70%);align-items:center;justify-content:center;overflow:hidden}
+#intro .sun{position:absolute;left:50%;bottom:-30vh;width:60vmin;height:60vmin;border-radius:50%;background:radial-gradient(circle,#ffd37a,#ff9a4a 55%,transparent 70%);filter:blur(4px);transform:translateX(-50%);animation:rise 7s ease-out forwards}
+@keyframes rise{to{bottom:6vh}}
+#intro .room{position:relative;width:min(880px,94vw);height:min(520px,70vh)}
+#clock{position:absolute;left:8%;top:12%;font:700 clamp(34px,6vw,64px)/1 'JetBrains Mono',ui-monospace,monospace;color:#ff5a4a;background:#140d10;border:3px solid #442;border-radius:18px;padding:12px 22px;text-shadow:0 0 18px #f33;animation:shake .5s infinite}
+@keyframes shake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+#clock.calm{animation:none}
+.bed{position:absolute;left:6%;bottom:8%;width:52%;height:34%;background:#3a4a7a;border-radius:20px 20px 8px 8px;box-shadow:inset 0 14px 0 #5b6ea8,0 12px 30px #0008}
+.bed::before{content:'';position:absolute;left:5%;top:-34%;width:22%;height:42%;border-radius:40% 40% 10% 10%;background:#f3e7d0}
+.zz{position:absolute;left:22%;bottom:42%;font:700 30px Inter;color:#9fb0e8;animation:zz 2.2s infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(26px,-50px)}}
+#mom{position:absolute;right:4%;bottom:6%;font-size:clamp(90px,16vw,170px);transform:translateX(130%);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}
+#mom.in{transform:none;animation:bob 1.4s ease-in-out infinite .6s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.bubble{position:absolute;right:20%;top:6%;width:46%;min-height:2.8em;background:#fff;color:#1b1b22;border-radius:22px;padding:16px 20px;font:600 clamp(15px,2vw,20px)/1.4 Inter,sans-serif;box-shadow:0 10px 30px #0007;opacity:0;transform:scale(.9);transition:.25s}
+.bubble.on{opacity:1;transform:none}
+.bubble::after{content:'';position:absolute;right:30px;bottom:-16px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble b{display:block;font-size:11px;letter-spacing:.14em;color:#d44;margin-bottom:4px;text-transform:uppercase}
+#paper{position:absolute;left:36%;top:30%;width:min(280px,40vw);background:#fff7d6;color:#2a2418;border-radius:6px;padding:16px 18px;transform:rotate(-3deg) translateY(130%);transition:transform .7s cubic-bezier(.2,1.2,.4,1);box-shadow:0 14px 34px #0009;font:500 17px/1.7 'Caveat','Comic Sans MS',cursive}
+#paper.on{transform:rotate(-3deg)}
+#paper h4{margin:0 0 6px;font:700 13px Inter;letter-spacing:.14em;text-transform:uppercase;color:#b06a1a}
+#paper li{list-style:none;opacity:0;transform:translateX(-10px);transition:.3s}#paper li.on{opacity:1;transform:none}
+#paper li::before{content:'☐ ';color:#b06a1a}
+#introBtns{position:absolute;bottom:4vh;left:0;right:0;display:flex;justify-content:center;gap:12px}
+/* ---------------- hub */
+#hub{background:radial-gradient(120% 90% at 50% 0,#27324a,#0b0d14 70%);flex-direction:column;align-items:center;padding:5vh 5vw;overflow:auto;gap:8px}
+#hub h1{color:#fff}#hub .sub{color:#aab3c5;max-width:640px;text-align:center;margin:6px 0 18px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;width:min(1080px,100%)}
+.mc{position:relative;background:linear-gradient(160deg,#1d2433,#141922);border:1px solid #2c3448;border-radius:20px;padding:18px;color:#fff;min-height:150px}
+.mc.on{border-color:var(--yel);box-shadow:0 0 0 1px var(--yel),0 14px 40px #ffcf4a22}
+.mc .n{font:700 12px Inter;letter-spacing:.14em;color:var(--yel)}.mc h3{margin:6px 0 4px;font:600 18px Inter}.mc p{margin:0 0 12px;color:#9aa5bb;font-size:13px;line-height:1.45}
+.mc.lock{opacity:.55}.mc .lk{position:absolute;right:16px;top:14px;font-size:20px}
+.stars{letter-spacing:3px;color:#ffcf4a}
+#hubTop{position:absolute;right:22px;top:16px;color:#fff;font-weight:700;display:flex;gap:14px;align-items:center}
+/* ---------------- garage */
+#garage{pointer-events:none;align-items:center}
+#garage .pan{pointer-events:auto;margin-left:5vw;width:min(380px,90vw);background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:22px;color:#fff}
+#garage h2{margin:2px 0 2px;font:400 38px "DM Serif Display",serif}
+#garage .tag{color:#aab3c5;font-size:13px;margin-bottom:14px}
+.stat{display:grid;grid-template-columns:90px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;margin:7px 0;color:#cfd6e4}
+.bar{height:9px;border-radius:9px;background:#ffffff1c;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--teal),var(--grn));transition:width .35s}
+.sw{display:flex;gap:9px;margin:14px 0}.sw button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 1px #fff4}
+.sw button.on{border-color:#fff}
+.vnav{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#garage .note{font-size:12.5px;color:#9fb0c8;margin:10px 0 14px;line-height:1.45}
+/* ---------------- HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:6;display:none;font-family:Inter,sans-serif;color:#fff}
+#hud.on{display:block}
+.gl{background:var(--glass);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.13);border-radius:16px}
+#list{position:absolute;left:14px;top:14px;width:228px;padding:12px 14px}
+#list h5{margin:0 0 2px;font:700 10.5px Inter;letter-spacing:.16em;color:var(--yel);text-transform:uppercase}
+#list .mn{font:600 14px Inter;margin-bottom:8px}
+#list li{list-style:none;display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0;transition:.3s}
+#list li .st{margin-left:auto;font-size:11px;color:#9aa5bb}
+#list li.got{color:#9ee6b8}#list li.got .nm{text-decoration:line-through;text-decoration-color:#9ee6b866}#list li.home{color:var(--yel)}#list li.na .st{color:#ff9d8a}
+#list ul{margin:0;padding:0}#bag{margin-top:8px;padding-top:8px;border-top:1px solid #ffffff1f;font-size:12px;color:#cdd6e6}
+#timer{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;padding:6px 22px}
+#timer .v{font:700 36px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.03em}#timer .l{font-size:10px;letter-spacing:.16em;color:#aab3c5;text-transform:uppercase}
+#timer.low .v{color:#ff6b57;animation:pulse .6s infinite}
+@keyframes pulse{50%{opacity:.5}}
+#mini{position:absolute;right:14px;top:14px;width:184px;padding:6px}#mini canvas{width:170px;height:170px;border-radius:12px;display:block}
+#objective{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:10px 20px 10px 16px;display:flex;align-items:center;gap:14px;min-width:300px}
+#navarrow{width:46px;height:46px;border-radius:50%;background:#ffcf4a;color:#222;display:grid;place-items:center;font-size:26px;font-weight:900;transition:transform .08s linear}
+#objective .t{font-weight:700;font-size:15px}#objective .d{font-size:12.5px;color:#b8c2d6}
+#speedo{position:absolute;left:14px;bottom:14px;width:210px;padding:12px 16px}
+#speedo .kmh{font:700 44px/1 'JetBrains Mono',ui-monospace,monospace}#speedo small{font-size:12px;color:#aab3c5;margin-left:4px}
+#speedo .nit{height:9px;border-radius:9px;background:#ffffff1c;margin-top:8px;overflow:hidden}#speedo .nit i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9a3d,#ff4d4d);transition:width .1s}
+#speedo .tip{font-size:10.5px;color:#9aa5bb;margin-top:6px}
+#stat{position:absolute;right:14px;top:208px;width:184px;padding:10px 14px;font-size:13px;line-height:1.7}
+#say{position:absolute;left:50%;top:84px;transform:translate(-50%,-10px);max-width:min(520px,90vw);padding:12px 18px;display:flex;gap:12px;align-items:center;opacity:0;transition:.25s;font-weight:600;font-size:15px}
+#say.on{opacity:1;transform:translate(-50%,0)}#say .av{font-size:30px}#say b{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--yel);text-transform:uppercase}
+#hold{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:200px;text-align:center;font-weight:700;opacity:0;transition:.2s;text-shadow:0 2px 8px #000}
+#hold.on{opacity:1}#hold .b{height:10px;border-radius:9px;background:#fff3;margin-top:6px;overflow:hidden}#hold .b i{display:block;height:100%;width:0;background:var(--grn)}
+#hudBtns{position:absolute;right:14px;top:404px;pointer-events:auto;display:flex;gap:8px}
+.fly{position:fixed;font-size:44px;z-index:20;pointer-events:none;transition:transform .8s cubic-bezier(.5,-.3,.6,1),opacity .8s;filter:drop-shadow(0 6px 10px #0008)}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:7;background:#ff3b2f;opacity:0;transition:opacity .25s}
+#rainv{position:fixed;inset:0;pointer-events:none;z-index:5;background:linear-gradient(#2a3a5a22,#0000 40%,#2a3a5a22);opacity:0;transition:opacity 1s}
+#count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;font:400 clamp(90px,22vw,230px)/1 "DM Serif Display",serif;color:#fff;text-shadow:0 8px 40px #000a;pointer-events:none}
+#count.on{display:flex}#count span{animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(2);opacity:0}25%{opacity:1}100%{transform:scale(.8);opacity:.4}}
+/* ---------------- pause + result */
+.modal{background:rgba(5,7,12,.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;z-index:12}
+.card{width:min(560px,92vw);background:linear-gradient(170deg,#1c2232,#12161f);border:1px solid #2e3650;border-radius:26px;padding:28px;color:#fff;max-height:92vh;overflow:auto}
+.card h2{margin:0 0 6px;font:400 40px "DM Serif Display",serif}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row2.c{justify-content:center}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;margin:14px 0;font-size:14px;color:#cfd6e4}
+.set input[type=range]{width:160px;accent-color:var(--yel)}
+.rs{margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:14px}.rs div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff14;padding:5px 0;color:#cfd6e4}.rs b{color:#fff}
+#rEnd{font:400 44px/1.05 "DM Serif Display",serif}#rSay{background:#fff;color:#1b1b22;border-radius:16px;padding:12px 16px;font-weight:600;margin:12px 0;position:relative}
+#rStars{font-size:38px;letter-spacing:6px;color:#ffcf4a;margin:6px 0}
+.help{font-size:12.5px;color:#9fb0c8;line-height:1.7}
+kbd{background:#ffffff1f;border-radius:6px;padding:1px 7px;font:600 11.5px Inter;border:1px solid #ffffff2a}
+@media (max-width:820px){#list{width:170px;padding:8px 10px}#list li{font-size:12px}#mini{width:120px}#mini canvas{width:108px;height:108px}#stat{display:none}#speedo{width:150px}#speedo .kmh{font-size:32px}#objective{min-width:0;bottom:78px}#hudBtns{top:136px}#timer .v{font-size:26px}}
+@media (pointer:coarse){#hud .tip{display:none}}
+  .cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cats button{font:600 11px Inter,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#c9d1e2;cursor:pointer}.cats button.on{background:#ffcf4a;color:#1b1400;border-color:#ffcf4a}
+</style>
+</head>
+<body>
+
+<!-- intro cutscene -->
+<div class="scr on" id="intro">
+  <div class="sun"></div>
+  <div class="room">
+    <div id="clock">6:58</div>
+    <div class="bed"></div><div class="zz">Z z z</div>
+    <div id="paper"><h4>Shopping list</h4><ul id="paperList"></ul></div>
+    <div id="mom">👩🏽</div>
+    <div class="bubble" id="momBub"><b>Mom</b><span id="momTxt"></span></div>
+  </div>
+  <div id="introBtns"><button class="pillbtn alt sm" id="introSkip">Skip intro</button></div>
+</div>
+
+<!-- mission hub -->
+<div class="scr" id="hub">
+  <div id="hubTop"><span>🪙 <span id="hubCoins">0</span></span></div>
+  <h1 class="t" style="color:#fff">Mom’s Morning Mission</h1>
+  <p class="sub">Everyday family errands, turned into a 3D arcade adventure through a lively Indian neighbourhood. Pick a mission, pick a ride, pick your CHARM character.</p>
+  <div class="mgrid" id="mgrid"></div>
+  <div class="row2 c" style="margin-top:22px"><a href="/games/games.html"><button class="pillbtn alt sm">← CHARM Games</button></a><button class="pillbtn alt sm" id="replayIntro">Watch the intro</button></div>
+</div>
+
+<!-- garage (vehicle select) -->
+<div class="scr" id="garage">
+  <div class="pan">
+    <div class="cats" id="vCats"></div>
+    <div class="vnav"><button class="pillbtn alt sm" id="vPrev">‹</button><button class="pillbtn alt sm" id="vNext">›</button><span style="margin-left:auto;color:#aab3c5;font-size:12px" id="vCount">1 / 4</span></div>
+    <h2 id="vName">Scooter</h2><div class="tag" id="vTag"></div>
+    <div class="stat"><span>Top speed</span><div class="bar"><i id="sSpeed"></i></div><b id="nSpeed"></b></div>
+    <div class="stat"><span>Acceleration</span><div class="bar"><i id="sAcc"></i></div><b id="nAcc"></b></div>
+    <div class="stat"><span>Handling</span><div class="bar"><i id="sHan"></i></div><b id="nHan"></b></div>
+    <div class="stat"><span>Storage</span><div class="bar"><i id="sSto"></i></div><b id="nSto"></b></div>
+    <div class="sw" id="sw"></div>
+    <div class="note" id="vNote"></div>
+    <div class="row2" style="margin-top:0"><button class="pillbtn" id="vGo">Choose this ride →</button><button class="pillbtn alt sm" id="vBack">Back</button></div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="gl" id="list"><h5>Mission 1</h5><div class="mn">Mom’s Morning Shopping</div><ul id="items"></ul><div id="bag"></div></div>
+  <div class="gl" id="timer"><div class="v" id="tv">3:20</div><div class="l">Until breakfast</div></div>
+  <div class="gl" id="mini"><canvas id="mm" width="340" height="340"></canvas></div>
+  <div class="gl" id="stat"><div>🥚 Eggs: <b id="stEggs">6/6</b></div><div>💥 Crashes: <b id="stCrash">0</b></div><div>🩹 Damaged: <b id="stDmg">0</b></div><div>⭐ Shortcuts: <b id="stSc">0</b></div></div>
+  <div id="hudBtns"><button class="pillbtn alt sm" id="btnPause">⏸ Pause</button></div>
+  <div class="gl" id="objective"><div id="navarrow">➤</div><div><div class="t" id="objT">Go to the bakery</div><div class="d" id="objD">120 m</div></div></div>
+  <div class="gl" id="speedo"><div><span class="kmh" id="kmh">0</span><small>km/h</small></div><div class="nit"><i id="nitro"></i></div><div class="tip">↑↓←→ / WASD drive · Space drift · Shift nitro · H horn</div></div>
+  <div class="gl" id="say"><div class="av" id="sayAv">👩</div><div><b id="sayWho">Mom</b><span id="sayTxt"></span></div></div>
+  <div id="hold"><span id="holdT">Slow down to collect</span><div class="b"><i id="holdB"></i></div></div>
+</div>
+<div id="flash"></div><div id="rainv"></div>
+<div id="count"><span id="countN">3</span></div>
+
+<!-- pause -->
+<div class="scr modal" id="pause"><div class="card">
+  <h2>Paused</h2>
+  <div class="set">
+    <span>Webcam control</span><button class="pillbtn alt sm" id="setCam">Use webcam</button>
+    <span>Steering sensitivity</span><input type="range" id="setSens" min="0.5" max="1.8" step="0.1">
+    <span>Sound</span><button class="pillbtn alt sm" id="setSnd">On</button>
+    <span>Shadows</span><button class="pillbtn alt sm" id="setShd">On</button>
+    <span>Webcam calibration</span><button class="pillbtn alt sm" id="setCal">Re-calibrate (C)</button>
+  </div>
+  <div class="help"><b>Keyboard:</b> <kbd>W</kbd>/<kbd>↑</kbd> gas · <kbd>S</kbd>/<kbd>↓</kbd> brake / reverse · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> steer · <kbd>Space</kbd> drift · <kbd>Shift</kbd> nitro · <kbd>H</kbd> horn · <kbd>Esc</kbd> pause<br>
+  <b>Body (webcam):</b> lean left/right to steer · lean toward the camera to speed up · lean back to brake · raise both hands for nitro. Keyboard always works too.</div>
+  <div class="row2"><button class="pillbtn" id="pResume">Resume</button><button class="pillbtn alt sm" id="pRestart">Restart mission</button><button class="pillbtn alt sm" id="pHub">Missions</button><a href="/games/games.html"><button class="pillbtn alt sm">Exit to CHARM Games</button></a></div>
+</div></div>
+
+<!-- result -->
+<div class="scr modal" id="result"><div class="card">
+  <div id="rEnd">Perfect Shopping</div><div id="rStars">★★★</div>
+  <div id="rSay"></div>
+  <div class="rs" id="rStats"></div>
+  <div class="row2"><button class="pillbtn" id="rAgain">Play again</button><button class="pillbtn alt sm" id="rHub">Missions</button><a href="/games/games.html"><button class="pillbtn alt sm">CHARM Games</button></a></div>
+</div></div>
+
+<script type="module" src="/games/mom_game.js"></script>
+</body>
+</html>

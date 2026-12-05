@@ -56,6 +56,7 @@
 <script type="module">
 import { THREE, injectStyles, toast, CharacterPicker, Input, Avatar, damp, clamp, rand, lerp } from '/CHARM/games/charm_games.js';
 import { initGame } from '/CHARM/games/city_game.js';
+import { VEHICLES, loadVehicleModel } from '/CHARM/games/mom_core.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 injectStyles();
 
@@ -171,7 +172,9 @@ scene.add(lamps, bulbs);
 const fountain = new THREE.Mesh(new THREE.CylinderGeometry(5, 5.5, 1, 24), new THREE.MeshLambertMaterial({ color: 0x8fb7d6 })); fountain.position.set(-1, 0.5, -1); scene.add(fountain);
 
 /* ============================================================== cars */
-function makeCar(color) {
+const CITY_CARS = ['db12', 'evoque', 'uaz469', 'rrelectric', 'gt12', 'evoque'];
+let cityCarN = 0;
+function makeCar(color, plain) {
   const g = new THREE.Group(), body = new THREE.MeshLambertMaterial({ color });
   const b = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.8, 4.3), body); b.position.y = 0.75; g.add(b);
   const cab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 2.2), new THREE.MeshLambertMaterial({ color: 0x1c2733 })); cab.position.set(0, 1.45, 0.2); g.add(cab);
@@ -179,6 +182,14 @@ function makeCar(color) {
   for (const [x, z] of [[-0.95, -1.4], [0.95, -1.4], [-0.95, 1.4], [0.95, 1.4]]) { const w = new THREE.Mesh(wg, new THREE.MeshLambertMaterial({ color: 0x111 })); w.position.set(x, 0.38, z); g.add(w); }
   const hl = new THREE.MeshBasicMaterial({ color: 0x777766 }); g.userData.head = hl;
   for (const x of [-0.65, 0.65]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.1), hl); h.position.set(x, 0.85, -2.17); g.add(h); }
+  if (!plain) {   // swap the placeholder box-car for a real model as soon as it has loaded (same size, kept paint)
+    const vid = CITY_CARS[cityCarN++ % CITY_CARS.length], vd = VEHICLES.find((v) => v.id === vid);
+    loadVehicleModel(vd).then((src) => {
+      const keep = g.children.filter((c) => c.userData.keep); g.children.slice().forEach((c) => g.remove(c));
+      const m = src.clone(true); m.rotation.y = Math.PI; m.scale.setScalar(4.3 / vd.len);
+      m.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); }); g.add(m); keep.forEach((k) => g.add(k)); g.userData.glb = true;
+    }).catch(() => {});
+  }
   return g;
 }
 const carColors = [0xd33a3a, 0x2f6fd0, 0xe8c63c, 0x3aa86a, 0xeeeeee, 0x222831, 0xe77f2b, 0x8e44ad];
