@@ -646,7 +646,8 @@ html[data-theme="light"] .spot{ background:#fff; box-shadow:0 18px 50px -30px rg
   background:linear-gradient(180deg,var(--text) 30%,var(--skeleton)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 .bn-v small{ font-size:.34em; letter-spacing:0; font-weight:500; }
 .bn-l{ margin-top:16px; color:var(--menu-muted); font-size:15px; line-height:1.55; max-width:260px; }
-.exp{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+.exp{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+.a4{ background:radial-gradient(circle at 25% 28%,#75c5de,transparent 52%),radial-gradient(circle at 85% 80%,#c96ad8,transparent 55%),#10151f; }
 .exp-card{ display:flex; flex-direction:column; text-decoration:none; color:inherit; }
 .exp-art{ height:240px; position:relative; overflow:hidden; }
 .exp-art::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(11,11,11,.55)); }
@@ -863,6 +864,7 @@ html[data-theme="light"] .cast-card:hover{ box-shadow:0 30px 60px -28px rgba(30,
 <!-- BURGER + THEME TOGGLE -->
 <div class="burger-wrapper">
   <div class="inner">
+    <a class="games-pill" href="/CHARM/storyboard.html">🎬 Storyboard</a>
     <a class="games-pill" href="/CHARM/games/games.html">🎮 Games</a>
     <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle light/dark mode">
       <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -886,6 +888,7 @@ html[data-theme="light"] .cast-card:hover{ box-shadow:0 30px 60px -28px rgba(30,
     <a href="/CHARM/studio.html"><i>03</i><span>Studio</span><em>↗</em></a>
     <a href="/CHARM/games/live.html"><i>04</i><span>Live</span><em>↗</em></a>
     <a href="/CHARM/games/games.html"><i>05</i><span>Games</span><em>↗</em></a>
+    <a href="/CHARM/storyboard.html"><i>06</i><span>Storyboard</span><em>↗</em></a>
   </nav>
   <div class="mp-foot">
     <div class="mp-label">Contact</div>
@@ -991,6 +994,7 @@ html[data-theme="light"] .cast-card:hover{ box-shadow:0 30px 60px -28px rgba(30,
       <a class="exp-card spot" href="/CHARM/studio.html"><div class="exp-art a1"></div><div class="exp-b"><span class="exp-k">Studio</span><h3>Video to animation</h3><p>Upload a clip, pick a character, get a retargeted animation back.</p><span class="exp-go">Open Studio <i>↗</i></span></div></a>
       <a class="exp-card spot" href="/CHARM/games/live.html"><div class="exp-art a2"></div><div class="exp-b"><span class="exp-k">Live</span><h3>Mirror yourself</h3><p>Stand in front of your webcam and your character moves with you, fingers and face included.</p><span class="exp-go">Go live <i>↗</i></span></div></a>
       <a class="exp-card spot" href="/CHARM/games/games.html"><div class="exp-art a3"></div><div class="exp-b"><span class="exp-k">Games</span><h3>Play as the hero</h3><p>Run a jungle temple, ride a mine cart, rule a city. Your body is the controller.</p><span class="exp-go">Enter Games <i>↗</i></span></div></a>
+      <a class="exp-card spot" href="/CHARM/storyboard.html"><div class="exp-art a4"></div><div class="exp-b"><span class="exp-k">Storyboard</span><h3>Write the story</h3><p>No motion to perform? Type a story, pick characters, and CHARM animates it in 3D or 2D.</p><span class="exp-go">Open Storyboard <i>↗</i></span></div></a>
     </div>
   </div>
 </section>
@@ -1021,7 +1025,7 @@ html[data-theme="light"] .cast-card:hover{ box-shadow:0 30px 60px -28px rgba(30,
   <div class="pz-wrap">
     <h2 class="cta-h">Ready to move?</h2>
     <p>Pick a character and bring it to life in under a minute.</p>
-    <div class="cta-row"><a class="pbtn" href="/CHARM/studio.html">Start a project <i>↗</i></a><a class="pbtn ghost" href="/CHARM/games/games.html">Play the games</a></div>
+    <div class="cta-row"><a class="pbtn" href="/CHARM/studio.html">Start a project <i>↗</i></a><a class="pbtn ghost" href="/CHARM/games/games.html">Play the games</a><a class="pbtn ghost" href="/CHARM/storyboard.html">Try Storyboard</a></div>
   </div>
 </section>
 

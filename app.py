@@ -38,6 +38,7 @@ PREVIEW_SCRIPT = os.path.join(BASE_DIR, "export_character_preview.py")
 MERGE_SCRIPT = os.path.join(BASE_DIR, "merge_scene.py")
 WEBSITE_FILE = os.path.join(BASE_DIR, "charm-website-v2.html")
 STUDIO_FILE = os.path.join(BASE_DIR, "studio.html")
+STORYBOARD_FILE = os.path.join(BASE_DIR, "storyboard.html")
 GAMES_DIR = os.path.join(BASE_DIR, "games")   # games.html, runner.html, city.html, charm_games.js live here
 
 # ----------------------------------------------------------------------
@@ -86,6 +87,13 @@ def studio():
         "<p>Couldn't find studio.html next to app.py - copy it into this "
         "same folder and refresh.</p>"
     )
+
+
+@app.route("/storyboard")
+def storyboard():
+    if os.path.exists(STORYBOARD_FILE):
+        return send_file(STORYBOARD_FILE)
+    return "<h2>CHARM backend is running.</h2><p>Copy storyboard.html next to app.py and refresh.</p>"
 
 
 @app.route("/api/characters")

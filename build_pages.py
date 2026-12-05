@@ -61,6 +61,8 @@ open(os.path.join(DOCS, ".nojekyll"), "w").close()
 # ---------- copy pages
 shutil.copy(os.path.join(ROOT, "charm-website-v2.html"), os.path.join(DOCS, "index.html"))
 shutil.copy(os.path.join(ROOT, "studio.html"), os.path.join(DOCS, "studio.html"))
+if os.path.exists(os.path.join(ROOT, "storyboard.html")):
+    shutil.copy(os.path.join(ROOT, "storyboard.html"), os.path.join(DOCS, "storyboard.html"))
 for _extra in ("404.html", "og-image.png"):                       # optional polish files
     if os.path.exists(os.path.join(ROOT, _extra)):
         shutil.copy(os.path.join(ROOT, _extra), os.path.join(DOCS, _extra))
@@ -105,7 +107,7 @@ with open(os.path.join(DOCS, "api", "characters.json"), "w", encoding="utf-8") a
 # ---------- rewrite absolute URLs
 HOME = re.compile(r'''(href=["'])/(["'])''')
 PATHS = re.compile(
-    r'''(["'`])(/(?:games(?:/[^"'`\s<>]*)?|studio|api/characters|outputs/[^"'`\s<>]*))(?=["'`])'''
+    r'''(["'`])(/(?:games(?:/[^"'`\s<>]*)?|studio|storyboard|api/characters|outputs/[^"'`\s<>]*))(?=["'`])'''
 )
 
 
@@ -114,6 +116,8 @@ def fix_path(p):
         return BASE + "/games/games.html"
     if p == "/studio":
         return BASE + "/studio.html"
+    if p == "/storyboard":
+        return BASE + "/storyboard.html"
     if p == "/api/characters":
         return BASE + "/api/characters.json"
     return BASE + p                      # /games/x.html, /outputs/x.glb
