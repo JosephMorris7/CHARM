@@ -49,12 +49,13 @@ export function parseStory(text, chars) {
     const found = [];
     for (const p of pats) { const m = s.match(p.re); if (m) found.push({ id: p.c.id, i: m.index }); }
     found.sort((a, b) => a.i - b.i);
+    let sx = s; for (const p of pats) sx = sx.replace(new RegExp(p.re.source, 'gi'), ' X ');   // character names (Desert Trooper, Cyber Warrior...) must not set places or motions
     let actors = found.map((f) => f.id).slice(0, 4);
     const named = actors.length > 0;
     if (!actors.length) actors = prev ? prev.actors.slice() : [chars[0].id];
-    for (const [k, re] of LOCS) if (re.test(s)) { loc = k; break; }
+    for (const [k, re] of LOCS) if (re.test(sx)) { loc = k; break; }
     const hits = [];
-    for (const [v, re] of VERBS) { re.lastIndex = 0; let m; while ((m = re.exec(s))) hits.push({ v, i: m.index }); }
+    for (const [v, re] of VERBS) { re.lastIndex = 0; let m; while ((m = re.exec(sx))) hits.push({ v, i: m.index }); }
     hits.sort((a, b) => a.i - b.i);
     const beats = []; for (const h of hits) if (!beats.length || beats[beats.length - 1] !== h.v) beats.push(h.v);
     if (!beats.length) beats.push('idle');
@@ -69,8 +70,8 @@ export function parseStory(text, chars) {
     if (/close[- ]?up|face to face|stares?/i.test(s)) cam = 'close'; else if (/\b(wide|establishing|skyline|world|everywhere|all the)\b/i.test(s)) cam = 'wide';
     else if (/\b(above|aerial|from the sky|overhead)\b/i.test(s)) cam = 'high'; else if (/\b(looms?|towering|rises?|stands tall)\b/i.test(s)) cam = 'low';
     else if (/\b(circle|orbit|surround)\w*/i.test(s)) cam = 'orbit';
-    const shot = { text: s, actors, named, beats: nb, loc, cam, dialogue: q ? q[1] : '', knock: /\b(knock\w*|defeat\w*|beat|beats|down|flatten\w*|fall\w*|sacrific\w*)\b/i.test(s),
-      enter: /\b(arriv\w*|appear\w*|emerg\w*|portal\w*|enter\w*|teleport\w*)\b/i.test(s), power: /\b(blast\w*|zap\w*|beam\w*|energy|power\w*|shoot\w*|web\w*|repulsor\w*|unleash\w*|fire[sd]?|kamehameha|ray|ki)\b/i.test(s), hover: /\b(fly|flies|flying|flew|soar\w*|swing\w*|swung|float\w*|hover\w*)\b/i.test(s), dur: 0 };
+    const shot = { text: s, actors, named, beats: nb, loc, cam, dialogue: q ? q[1] : '', knock: /\b(knock\w*|defeat\w*|beat|beats|down|flatten\w*|fall\w*|sacrific\w*)\b/i.test(sx),
+      enter: /\b(arriv\w*|appear\w*|emerg\w*|portal\w*|enter\w*|teleport\w*)\b/i.test(sx), power: /\b(blast\w*|zap\w*|beam\w*|energy|power\w*|shoot\w*|web\w*|repulsor\w*|unleash\w*|fire[sd]?|kamehameha|ray|ki)\b/i.test(sx), hover: /\b(fly|flies|flying|flew|soar\w*|swing\w*|swung|float\w*|hover\w*)\b/i.test(sx), dur: 0 };
     shot.dur = clamp(2.6 + (nb.length - 1) * 1.3 + (nb.includes('punch') ? 1.2 : 0) + Math.min(2, s.length / 90), 2.6, 7);
     if (shot.actors.length > 1 && nb.includes('punch')) { shot.dur = (shot.knock || shot.power) ? 8.6 : 6.6; shot.named = true; }
     shots.push(shot); prev = shot;
@@ -350,12 +351,22 @@ const POWERS = [
   [/iron/i, { kind: 'jet', color: 0x9fecff, core: 0xffffff, flame: 0xffa040 }],
   [/spider/i, { kind: 'web', color: 0xffffff, core: 0xffffff }],
   [/goku|saiyan|dragon/i, { kind: 'beam', color: 0x3aa8ff, core: 0xffffff }],
+  [/ben/i, { kind: 'beam', color: 0x3dff3d, core: 0xe8ffe8 }],
+  [/diamond/i, { kind: 'wave', color: 0xa8fff0, core: 0xffffff }],
+  [/horrid|henry/i, { kind: 'bolt', color: 0xff7ac8, core: 0xffe0f2 }],
+  [/parasite/i, { kind: 'beam', color: 0xb04aff, core: 0xf0d8ff }],
+  [/skeleton/i, { kind: 'bolt', color: 0x9affd8, core: 0xffffff }],
+  [/blue/i, { kind: 'beam', color: 0x4ad8ff, core: 0xe0f8ff }],
+  [/desert|trooper/i, { kind: 'beam', color: 0xffc83a, core: 0xfff4c8 }],
+  [/cyber/i, { kind: 'beam', color: 0xff3030, core: 0xffd0d0 }],
   [/plasma/i, { kind: 'beam', color: 0xff3ad0, core: 0xffe0f8 }],
-  [/cyber|bot|robot|trooper|mech/i, { kind: 'beam', color: 0xff3030, core: 0xffd0d0 }],
+  [/clown/i, { kind: 'bolt', color: 0xff5a5a, core: 0xfff060 }],
+  [/street/i, { kind: 'wave', color: 0xff9a3a, core: 0xffe8c8 }],
+  [/hulk/i, { kind: 'wave', color: 0xc8ff3a, core: 0xf4ffd0 }],
   [/demon|horned|fire|flame/i, { kind: 'bolt', color: 0xff7a1a, core: 0xffe08a }],
-  [/blue|ice|frost|snow/i, { kind: 'bolt', color: 0x6adfff, core: 0xffffff }],
-  [/blade|mutant|toxic/i, { kind: 'wave', color: 0x6aff3a, core: 0xeaffd0 }],
+  [/blade|mutant|toxic/i, { kind: 'wave', color: 0xff3a5a, core: 0xffd8de }],
   [/kung|master|warrior|guardian|monk/i, { kind: 'wave', color: 0xffcf4a, core: 0xfff6d0 }],
+  [/bot|robot|mech/i, { kind: 'beam', color: 0x4ad8ff, core: 0xe0f8ff }],
 ];
 const FALLBACK = [{ kind: 'beam', color: 0x4aff9a, core: 0xe0fff0 }, { kind: 'bolt', color: 0xb06aff, core: 0xf0e0ff }, { kind: 'wave', color: 0xff6aa0, core: 0xffe0ec }];
 function powerOf(c) { const n = c.name || c.id; for (const [re, p] of POWERS) if (re.test(n)) return p; let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return FALLBACK[h % 3]; }
@@ -448,6 +459,8 @@ async function buildStage(shot) {
   setEnv(shot.loc);
 }
 function makePortal(color) { const g = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color })); ring.position.y = 1.4; const disc = new THREE.Mesh(new THREE.CircleGeometry(1.45, 32), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, side: THREE.DoubleSide })); disc.position.y = 1.4; g.add(ring, disc); g.userData.ring = ring; return g; }
+const SLOTS_KICK = [['A', 'kick', 'block'], ['A', 'jab', 'hit'], ['B', 'hook', 'block'], ['A', 'kick', 'hit'], ['A', 'cross', 'hit'], ['B', 'kick', 'hit'], ['A', 'kick', 'block'], ['A', 'uppercut', 'hit']];
+const SLOTS_HEAVY = [['A', 'hook', 'block'], ['A', 'hook', 'hit'], ['B', 'cross', 'block'], ['A', 'uppercut', 'hit'], ['A', 'hook', 'hit'], ['B', 'hook', 'hit'], ['A', 'uppercut', 'block'], ['A', 'hook', 'hit']];
 const SLOTS = [['A', 'jab', 'block'], ['A', 'cross', 'hit'], ['B', 'hook', 'block'], ['A', 'kick', 'hit'], ['A', 'uppercut', 'hit'], ['B', 'cross', 'hit'], ['A', 'hook', 'block'], ['A', 'cross', 'hit']];
 const addShake = (v) => { stage.shake = Math.max(stage.shake, v); };
 function impactAt(pos, big) { const f = stage.fx; blob(f.spark, pos, big ? 0.5 : 0.32, 0.95); blob(f.spark2, pos, big ? 0.28 : 0.18, 1); f.spark.rotation.set(Math.random() * 3, Math.random() * 3, 0); f.spark.userData.t = stage.t; }
@@ -469,11 +482,12 @@ function poseDuel(t, dt) {
     if (!stage._lk.go) { stage._lk.go = 1; whoosh(); if (pwA.kind === 'jet') jetSfx(); }
     if (pwA.kind === 'web') { handOf(A.av, 'r', hp); tgt.set(bx, 1.4, 0); const f = fx.webs[0]; tint(f, 0xffffff); f.material.opacity = 0.9; seg(f, hp, tgt, 0.022); }
   } else if (t < tp) {   // close-quarters melee
-    const f = t - ta, per = 0.7, k = Math.floor(f / per), p = (f - k * per) / per, s = SLOTS[k % SLOTS.length], aAtk = s[0] === 'A', move = s[1], react = s[2];
+    const f = t - ta, per = 0.7, k = Math.floor(f / per), p = (f - k * per) / per, tbl = /kung|street|ben|skeleton|horrid|clown/i.test(A.name) ? SLOTS_KICK : /hulk|mutant|parasite|demon|desert|diamond/i.test(A.name) ? SLOTS_HEAVY : SLOTS, s = tbl[k % tbl.length], aAtk = s[0] === 'A', move = s[1], react = s[2];
     const atkD = POSE[move](p), r = clamp((p - 0.5) / 0.5, 0, 1), w = Math.sin(clamp((p - 0.42) / 0.5, 0, 1) * Math.PI);
     const defD = react === 'hit' ? POSE.hit(w) : POSE.block(w);
     const lunge = 0.14 * pk(p), stag = (react === 'hit' ? 0.38 : 0.12) * Math.sin(r * Math.PI);
     if (aAtk) { aD = atkD; bD = defD; ax += lunge; bx += stag; bPitch = react === 'hit' ? 0.22 * w : 0; } else { bD = atkD; aD = defD; bx -= lunge; ax -= stag; aPitch = react === 'hit' ? 0.22 * w : 0; }
+    if (!A.av.rigged) aPitch += aAtk ? -0.35 * pk(p) : 0; if (!B.av.rigged) bPitch += aAtk ? 0 : -0.35 * pk(p);
     if (stage._lk.k !== k) { stage._lk.k = k; stage._lk.hit = false; }
     if (p >= 0.5 && !stage._lk.hit) { stage._lk.hit = true; hit(react === 'hit' ? 0.24 : 0.12); addShake(react === 'hit' ? 0.14 : 0.06); const defX = aAtk ? bx : ax; impactAt(tgt.set(defX + (aAtk ? -0.28 : 0.28), 1.35, 0.15), react === 'hit'); }
     if (p < 0.5 && stage._lk.hit === true && p < 0.1) stage._lk.hit = false;
