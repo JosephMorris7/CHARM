@@ -676,13 +676,14 @@ function frame(now) {
   drawFrame(it, tin);
   let tot = 0; for (let k = 0; k < cur; k++) tot += seq[k].dur; const all = seq.reduce((s, x) => s + x.dur, 0);
   $('time').textContent = fmt(tot + tin) + ' / ' + fmt(all); if (recording) $('bDl').textContent = `Recording… ${fmt(tot + tin)} / ${fmt(all)}`;
+  { const pg = $('prog'); if (pg) pg.style.width = (100 * (tot + tin) / all) + '%'; }
   if (tin >= it.dur) { if (cur + 1 < seq.length) enter(cur + 1); else stopPlay(true); }
 }
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 requestAnimationFrame(frame);
 function play(from = 0) { if (!story) return; audioInit(); seq = seqItems(); playing = true; $('bPlay').textContent = '❚❚ Stop'; $('hint').style.display = 'none'; enter(from); }
 function stopPlay(done) {
-  playing = false; $('bPlay').textContent = '▶ Preview';
+  playing = false; $('bPlay').textContent = '▶ Preview'; if (done === true && $('prog')) $('prog').style.width = '100%';
   if (recording) { const r = recording; recording = null; r.stop(); }
 }
 $('bPlay').onclick = () => (playing ? stopPlay() : play(0));
@@ -734,7 +735,7 @@ async function generate() {
   $('bPlay').disabled = false; $('bDl').disabled = false;
   const unnamed = res.shots.filter((s) => !s.named).length;
   setMsg(`${res.shots.length} shots, about ${Math.round(seq.reduce((a, x) => a + x.dur, 0))} s.` + (unnamed ? ` ${unnamed} shot(s) did not name a character, so the previous characters carry on.` : ''));
-  $('hint').textContent = 'Press Preview, or Download video.'; $('hint').style.display = 'flex'; await enter(1); renderScene(); drawFrame(seq[1], 1.5);
+  $('hint').style.display = 'none'; await enter(1); renderScene(); drawFrame(seq[1], 1.5);
 }
 $('bGen').onclick = generate;
 $('bSample').onclick = () => {

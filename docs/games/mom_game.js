@@ -97,6 +97,15 @@ const arrow3 = new THREE.Group(); arrow3.scale.setScalar(0.45);
 
 /* =============================================================================== input */
 const input = new Input();
+/* on-screen controls for phones and tablets */
+if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
+  document.body.classList.add('touch');
+  document.querySelectorAll('#tc button[data-k]').forEach((el) => {
+    const k = el.dataset.k;
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.classList.add('on'); input.keys.add(k); try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { el.classList.remove('on'); input.keys.delete(k); });
+  });
+}
 let webcamOn = false;
 async function toggleCam() {
   if (webcamOn) { input.disableWebcam(); webcamOn = false; } else { webcamOn = await input.enableWebcam(); }
@@ -199,7 +208,7 @@ $('vGo').onclick = async () => {
   SAVE.vehicle = vi; SAVE.color = ci; SAVE.save();
   state = 'char'; $('garage').classList.remove('on');
   if (!picker) {
-    picker = new CharacterPicker({ scene: gScene, camera, title: 'Choose your driver', subtitle: 'Any CHARM character can ride. Arrow keys to browse, Enter to play.', pedestalPos: new THREE.Vector3(-2.6, 0.0, 1.2),
+    picker = new CharacterPicker({ scene: gScene, camera, title: 'Choose your driver', subtitle: document.body.classList.contains('touch') ? 'Any CHARM character can ride. Tap the arrows to browse, then Play.' : 'Any CHARM character can ride. Arrow keys to browse, Enter to play.', pedestalPos: new THREE.Vector3(-2.6, 0.0, 1.2),
       onStart: (av, info) => { avatar = av; charInfo = info; startMission(); } });
     await picker.init();
   }
@@ -472,7 +481,7 @@ function refreshChecklistBag() { $('bag').textContent = `🛍 Bag: ${M.carried.l
 function pauseGame() { if (state !== 'play') return; state = 'pause'; SFX.engineOff(); $('setSens').value = SAVE.sens; $('setSnd').textContent = SAVE.sound ? 'On' : 'Off'; $('setShd').textContent = SAVE.shadows ? 'On' : 'Off'; show('pause'); }
 function resume() { if (state !== 'pause') return; state = 'play'; show('none'); }
 addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'play') pauseGame(); else if (state === 'pause') resume(); } if (e.code === 'KeyM') { SAVE.sound = !SAVE.sound; SAVE.save(); toast(SAVE.sound ? 'Sound on' : 'Sound off'); } if (e.code === 'KeyC') input.recalibrate && webcamOn && input.recalibrate(); if (e.code === 'KeyH' && state === 'play') SFX.horn(); });
-$('btnPause').onclick = pauseGame; $('pResume').onclick = resume;
+$('btnHorn').onclick = () => { if (state === 'play') SFX.horn(); }; $('btnPause').onclick = pauseGame; $('pResume').onclick = resume;
 $('pRestart').onclick = () => { startMission(); };
 $('pHub').onclick = () => { $('hud').classList.remove('on'); SFX.engineOff(); showHub(); };
 $('rAgain').onclick = () => { $('result').classList.remove('on'); picker && picker.show(); picker && (state = 'char', picker.show()); if (picker) { gScene.add(avatar.root); avatar.root.position.copy(picker.o.pedestalPos); avatar.root.scale.setScalar(1); avatar.root.rotation.set(0, 0, 0); } openGarage(); };
