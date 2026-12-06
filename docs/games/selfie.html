@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>CHARM Selfie Avatar - put your face on a character</title>
+<meta name="theme-color" content="#07090d">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bodoni+Moda:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/CHARM/games/feature.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+html,body{touch-action:auto}
+canvas.full{touch-action:none}
+.panel{position:fixed;z-index:25;left:12px;top:calc(120px + env(safe-area-inset-top));width:340px;max-height:calc(100% - 140px - env(safe-area-inset-top));overflow:auto;padding:16px;border-radius:24px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.step{display:flex;flex-direction:column;gap:9px}
+.step h3{font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:8px}
+.step h3 b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(117,197,222,.18);font-size:11px;letter-spacing:0}
+.sl{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;align-items:center;font:500 12px Inter,sans-serif;color:var(--mut)}
+.sl output{text-align:right;color:var(--ink)}
+#prev{width:84px;height:84px;border-radius:16px;object-fit:cover;border:1px solid var(--glass-b);background:#0b0f16;display:none}
+.pv{display:flex;gap:12px;align-items:center}
+#status{font:500 12.5px/1.45 Inter,sans-serif;color:var(--mut)}
+#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+#camModal{position:fixed;inset:0;z-index:50;background:rgba(5,8,12,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#camModal video{max-width:min(92vw,560px);max-height:68vh;border-radius:22px;transform:scaleX(-1);background:#000}
+#camModal .oval{position:absolute;pointer-events:none;width:min(52vw,230px);aspect-ratio:3/4;border:2px dashed rgba(117,197,222,.85);border-radius:50%}
+.vw{position:fixed;z-index:24;right:14px;top:calc(120px + env(safe-area-inset-top));display:flex;gap:6px;padding:5px;border-radius:999px}
+@media(max-width:820px){
+ .panel{left:10px;right:10px;width:auto;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-height:46vh;border-radius:22px}
+ .vw{top:calc(74px + env(safe-area-inset-top))}
+}
+</style></head>
+<body>
+<canvas class="full" id="gl"></canvas>
+<div class="top">
+  <a class="brand glass" href="/CHARM/"><i></i>CHARM</a>
+  <nav class="nav glass"><a href="/CHARM/">Home</a><a href="/CHARM/studio.html">Studio</a><a href="/CHARM/games/live.html">Live</a><a href="/CHARM/games/games.html">Games</a><a href="/CHARM/storyboard.html">Storyboard</a></nav>
+</div>
+<div class="title"><h1>Selfie Avatar</h1><p>Turn a photo of your face into a character. Pick a body, add a photo, fine-tune.</p></div>
+<div class="toast" id="toast"></div>
+<div class="vw glass"><button class="chip on" data-v="face">Face</button><button class="chip" data-v="body">Full body</button></div>
+
+<div class="panel glass" id="panel">
+  <div class="step"><h3><b>1</b>Pick a body</h3><div class="strip" id="chars"><span class="chip on"><span class="sp"></span>Loading</span></div></div>
+  <div class="step"><h3><b>2</b>Add your face</h3>
+    <div class="pv"><img id="prev" alt="your photo"><div style="display:flex;flex-direction:column;gap:8px;flex:1">
+      <div class="row"><button class="btn" id="up">Upload photo</button><button class="btn ghost" id="shot">Take selfie</button></div>
+      <div id="status">Use a clear, front-facing photo. Good light, no sunglasses.</div></div></div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <div class="step" id="adj" style="opacity:.45;pointer-events:none"><h3><b>3</b>Fine-tune</h3>
+    <div class="sl"><span>Face size</span><input type="range" id="o_size" min="0.7" max="1.4" step="0.01" value="1"><output>1.00</output></div>
+    <div class="sl"><span>Height</span><input type="range" id="o_up" min="-0.2" max="0.2" step="0.005" value="0"><output>0</output></div>
+    <div class="sl"><span>Depth</span><input type="range" id="o_depth" min="0" max="2" step="0.05" value="1"><output>1.0</output></div>
+    <div class="sl"><span>Soft edge</span><input type="range" id="o_feather" min="1" max="8" step="1" value="4"><output>4</output></div>
+    <div class="sl"><span>Brightness</span><input type="range" id="o_bright" min="0.6" max="1.4" step="0.02" value="1"><output>1.00</output></div>
+  </div>
+  <div class="step"><h3><b>4</b>Use it</h3>
+    <div class="row" style="flex-wrap:wrap"><button class="btn" id="save" disabled>Save my face</button><button class="btn ghost" id="png" disabled>Download picture</button><a class="btn ghost" id="toAR" href="/CHARM/games/ar.html?face=1" style="display:none">See it in AR</a></div>
+    <div id="saved" style="font:500 12px Inter,sans-serif;color:var(--mut)"></div>
+  </div>
+</div>
+
+<div id="camModal"><div style="position:relative;display:grid;place-items:center"><video id="cv" playsinline muted></video><div class="oval"></div></div>
+  <div class="row"><button class="btn" id="snap">Capture</button><button class="btn ghost" id="snapX">Cancel</button></div>
+  <div style="color:var(--mut);font:500 12.5px Inter,sans-serif">Fit your face inside the dashed oval, look straight at the camera.</div></div>
+
+<script type="module">
+import { THREE, fetchCharacters, loadAvatar } from '/CHARM/games/charm_games.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { detectFace, buildMask, removeMask, saveFace, loadSavedFace } from '/CHARM/games/charm_face.js';
+const $ = (id) => document.getElementById(id);
+const glc = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const g = document.createElement('canvas'); g.width = 4; g.height = 256; const gx = g.getContext('2d'); const gr = gx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#0b0f16'); gr.addColorStop(1, '#2a3446'); gx.fillStyle = gr; gx.fillRect(0, 0, 4, 256);
+const bgT = new THREE.CanvasTexture(g); bgT.colorSpace = THREE.SRGBColorSpace; scene.background = bgT;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x75c5de, 1.4); rim.position.set(-3, 3, -3); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 48), new THREE.MeshLambertMaterial({ color: 0x3b4252 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.005; scene.add(floor);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.03, 50);
+const ctl = new OrbitControls(camera, glc); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 0.35; ctl.maxDistance = 6;
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+function toast(m, ms = 2400) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+
+const S = { av: null, list: [], idx: 0, face: null, view: 'face', opts: { size: 1, up: 0, depth: 1, feather: 4, bright: 1 } };
+const hp = new THREE.Vector3();
+function frameView(snap) {
+  if (!S.av) return; S.av.root.updateMatrixWorld(true);
+  const head = S.av.bones.head; if (head) head.getWorldPosition(hp); else hp.set(0, 1.6, 0);
+  const wide = camera.aspect < 0.9;
+  const tgt = S.view === 'face' ? new THREE.Vector3(hp.x, hp.y + 0.1, hp.z) : new THREE.Vector3(0, 0.95, 0);
+  const dist = S.view === 'face' ? (wide ? 1.5 : 1.0) : (wide ? 6.2 : 4.6);
+  if (snap) { ctl.target.copy(tgt); camera.position.set(tgt.x, tgt.y + (S.view === 'face' ? 0.02 : 0.45), tgt.z + dist); }
+  else { ctl.target.lerp(tgt, 0.2); }
+  S.goal = { tgt, dist };
+}
+document.querySelectorAll('.vw .chip').forEach((b) => b.onclick = () => { S.view = b.dataset.v; document.querySelectorAll('.vw .chip').forEach((x) => x.classList.toggle('on', x === b)); frameView(true); });
+
+async function pick(i) {
+  S.idx = i; const c = S.list[i]; document.querySelectorAll('#chars .chip').forEach((b, k) => b.classList.toggle('on', k === i));
+  const my = (S.tok = (S.tok || 0) + 1); setStatus('Loading ' + c.name + '…');
+  try {
+    const av = await loadAvatar(c.preview_glb); if (my !== S.tok) return;
+    if (S.av) { scene.remove(S.av.root); removeMask(S.av); }
+    S.av = av; scene.add(av.root); av.root.rotation.set(0, Math.PI, 0); av.root.position.set(0, 0, 0);
+    av.animate(0.016, 'idle'); av.root.updateMatrixWorld(true);
+    if (!av.rigged || !av.bones.head) setStatus('This character has no skeleton, so a face cannot be attached. Pick another body.', 'bad');
+    else { setStatus(S.face ? 'Face applied.' : 'Now add your photo.', S.face ? 'ok' : ''); if (S.face) remask(); }
+    frameView(true);
+  } catch (e) { console.error(e); setStatus('Could not load ' + c.name, 'bad'); }
+}
+function setStatus(t, k) { const e = $('status'); e.textContent = t; e.className = k || ''; }
+(async () => {
+  S.list = await fetchCharacters(); const box = $('chars'); box.innerHTML = '';
+  if (!S.list.length) { box.innerHTML = '<span class="chip">No characters - open through the CHARM server</span>'; return; }
+  S.list.forEach((c, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = c.name; b.onclick = () => pick(i); box.appendChild(b); });
+  const want = new URLSearchParams(location.search).get('char'); const wi = want ? S.list.findIndex((c) => c.id === want) : -1;
+  await pick(wi >= 0 ? wi : 0);
+  try { const sv = await loadSavedFace(); if (sv) $('saved').textContent = 'You already have a saved face. Adding a new photo replaces it.'; } catch (e) {}
+})();
+
+/* ---------- photo in ---------- */
+async function useBitmap(src) {
+  const sc = Math.min(1, 1024 / Math.max(src.width, src.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(src.width * sc); cv.height = Math.round(src.height * sc); cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+  const pv = $('prev'); pv.src = cv.toDataURL('image/jpeg', 0.8); pv.style.display = 'block';
+  setStatus('Finding your face…'); $('status').insertAdjacentHTML('afterbegin', '<span class="sp"></span>');
+  let d = null;
+  try { d = await detectFace(cv); } catch (e) { console.error(e); setStatus('Face finder could not load (' + (e.message || e) + '). Check your connection and try again.', 'bad'); return; }
+  if (!d) { setStatus('No face found. Try a brighter, front-facing photo with your whole face in view.', 'bad'); return; }
+  d.img = cv; S.face = d; window.__face = d;
+  $('adj').style.opacity = 1; $('adj').style.pointerEvents = ''; $('save').disabled = false; $('png').disabled = false;
+  remask(); setStatus('Face found and applied. Drag the view to look around, then fine-tune.', 'ok');
+  if (S.view !== 'face') { S.view = 'face'; document.querySelectorAll('.vw .chip').forEach((x) => x.classList.toggle('on', x.dataset.v === 'face')); frameView(true); }
+}
+$('up').onclick = () => $('file').click();
+$('file').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await useBitmap(await createImageBitmap(f, { imageOrientation: 'from-image' })); } catch (er) { console.error(er); setStatus('Could not read that image.', 'bad'); } e.target.value = ''; };
+let camStream = null;
+$('shot').onclick = async () => {
+  try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } }, audio: false }); $('cv').srcObject = camStream; $('camModal').style.display = 'flex'; await $('cv').play(); }
+  catch (e) { toast('Camera not available - use Upload photo'); }
+};
+const closeCam = () => { if (camStream) camStream.getTracks().forEach((t) => t.stop()); camStream = null; $('camModal').style.display = 'none'; };
+$('snapX').onclick = closeCam;
+$('snap').onclick = async () => { const v = $('cv'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); closeCam(); await useBitmap(c); };
+
+/* ---------- sliders ---------- */
+let pend = 0;
+function remask() { cancelAnimationFrame(pend); pend = requestAnimationFrame(() => { if (S.av && S.face && S.av.bones.head) { S.av.animate(0.001, 'idle'); S.av.root.updateMatrixWorld(true); buildMask(S.av, S.face, S.opts); } }); }
+for (const k of ['size', 'up', 'depth', 'feather', 'bright']) {
+  const el = $('o_' + k); el.oninput = () => { S.opts[k] = +el.value; el.nextElementSibling.textContent = (+el.value).toFixed(k === 'feather' ? 0 : k === 'up' ? 3 : 2).replace(/\.?0+$/, '') || '0'; remask(); };
+}
+
+/* ---------- save / export ---------- */
+$('save').onclick = () => {
+  try { saveFace(S.face, { ...S.opts }); localStorage.setItem('charm.selfie.char', (S.list[S.idx] || {}).id || ''); toast('Saved. Open AR and tap "My face".'); $('toAR').style.display = ''; $('toAR').href = '/CHARM/games/ar.html?face=1&char=' + encodeURIComponent((S.list[S.idx] || {}).id || ''); $('saved').textContent = 'Saved in this browser only - your photo is never uploaded.'; }
+  catch (e) { toast('Could not save (browser storage is full or blocked)'); }
+};
+$('png').onclick = () => { renderer.render(scene, camera); const a = document.createElement('a'); a.href = glc.toDataURL('image/png'); a.download = 'charm-selfie-' + Date.now() + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+
+renderer.setAnimationLoop(() => {
+  const dt = 0.016; if (S.av) S.av.animate(dt, 'idle');
+  if (S.goal && S.view === 'face' && S.av && S.av.bones.head) { S.av.bones.head.getWorldPosition(hp); ctl.target.y += ((hp.y + 0.1) - ctl.target.y) * 0.1; }
+  ctl.update(); renderer.render(scene, camera);
+});
+window.__selfie = { S, camera, ctl, scene, renderer, buildMask };
+</script>
+</body></html>

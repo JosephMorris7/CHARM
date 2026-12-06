@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>CHARM Coach - learn any dance, train with feedback</title>
+<meta name="theme-color" content="#07090d">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bodoni+Moda:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/feature.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+html,body{touch-action:auto}canvas.full{touch-action:none}
+.panel{position:fixed;z-index:25;left:12px;top:calc(110px + env(safe-area-inset-top));width:350px;max-height:calc(100% - 128px - env(safe-area-inset-top));overflow:auto;padding:14px;border-radius:24px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05)}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:600 12.5px Inter,sans-serif;padding:9px 6px;border-radius:999px;cursor:pointer;transition:.2s}
+.tabs button.on{background:rgba(117,197,222,.2);color:#fff}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+.pane h3{font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.pane p,.note{font:500 12.5px/1.5 Inter,sans-serif;color:var(--mut)}
+.drop{border:1.5px dashed rgba(117,197,222,.5);border-radius:18px;padding:16px;text-align:center;cursor:pointer;background:rgba(117,197,222,.05);transition:.2s}
+.drop:hover{background:rgba(117,197,222,.12)}
+.drop b{display:block;font:600 14px Inter,sans-serif;margin-bottom:4px}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f9fc4,#bfeaf7);transition:width .2s}
+.sl{display:grid;grid-template-columns:86px 1fr 44px;gap:8px;align-items:center;font:500 12px Inter,sans-serif;color:var(--mut)}.sl output{text-align:right;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ex{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 12px;border-radius:14px;border:1px solid var(--glass-b);background:rgba(255,255,255,.05);cursor:pointer;text-align:left;color:var(--ink);font:600 13px Inter,sans-serif;transition:.2s}
+.ex small{font-weight:500;color:var(--mut);font-size:11px}.ex.on{border-color:var(--acc);background:rgba(117,197,222,.16)}
+#hud{position:fixed;z-index:22;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);display:none;gap:10px;align-items:stretch}
+#hud .card{padding:8px 16px;border-radius:18px;text-align:center;min-width:92px}
+#hud .card b{display:block;font:600 26px 'Bodoni Moda',Georgia,serif;line-height:1.1}
+#hud .card span{font:600 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+#tip{position:fixed;z-index:22;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));padding:11px 20px;border-radius:999px;font:600 15px Inter,sans-serif;display:none;max-width:88vw;text-align:center}
+#big{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;font:600 min(40vw,220px) 'Bodoni Moda',Georgia,serif;color:#fff;text-shadow:0 0 60px rgba(117,197,222,.8);pointer-events:none}
+.lbl{position:fixed;z-index:21;transform:translate(-50%,-100%);padding:4px 12px;border-radius:999px;font:600 11px Inter,sans-serif;letter-spacing:.14em;pointer-events:none;display:none}
+#refv{position:fixed;z-index:23;right:14px;top:calc(120px + env(safe-area-inset-top));max-width:150px;max-height:230px;width:auto;height:auto;border-radius:14px;border:1px solid var(--glass-b);display:none;background:#000;object-fit:contain}
+#camwrap{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:190px;height:142px;border-radius:14px;overflow:hidden;border:1px solid var(--glass-b);z-index:24;background:#000}
+#camwrap video,#camwrap canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);object-fit:cover}
+#camstat{position:absolute;left:6px;bottom:4px;font:600 10px Inter,sans-serif;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
+#res{position:fixed;inset:0;z-index:45;background:rgba(5,8,12,.86);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto;touch-action:auto}
+#res .box{width:min(920px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:26px;display:flex;flex-direction:column;gap:14px;touch-action:auto}
+#res h2{font:600 26px 'Bodoni Moda',Georgia,serif}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{padding:12px;border-radius:16px;background:rgba(255,255,255,.06);text-align:center}.kpi b{display:block;font:600 24px 'Bodoni Moda',Georgia,serif}.kpi span{font:600 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.stars{font-size:26px;letter-spacing:4px;color:var(--acc)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.limb{display:grid;grid-template-columns:96px 1fr 40px;gap:8px;align-items:center;font:500 12px Inter,sans-serif;color:var(--mut);margin:5px 0}
+#rp{display:block;margin:0 auto;width:auto;max-width:100%;max-height:44vh;aspect-ratio:1/1;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--glass-b)}
+#tl{width:100%;height:64px;border-radius:12px;background:rgba(255,255,255,.04)}
+#chart{width:100%;height:150px}
+.leg{display:flex;gap:14px;font:600 11px Inter,sans-serif;color:var(--mut)}.leg i{display:inline-block;width:18px;height:4px;border-radius:3px;margin-right:6px;vertical-align:middle}
+@media(max-width:860px){
+ .panel{left:10px;right:10px;width:auto;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-height:46vh}
+ #camwrap{width:104px;height:78px;right:10px;bottom:auto;top:calc(112px + env(safe-area-inset-top))}
+ #refv{width:96px;right:10px;top:calc(200px + env(safe-area-inset-top))}
+ .two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}
+ #hud .card{min-width:70px;padding:6px 10px}#hud .card b{font-size:20px}
+ #tip{bottom:calc(48vh + 8px)}
+ body.playing .panel{display:none}body.playing #tip{bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+</style></head>
+<body>
+<canvas class="full" id="gl"></canvas>
+<div class="top">
+  <a class="brand glass" href="/"><i></i>CHARM</a>
+  <nav class="nav glass"><a href="/">Home</a><a href="/studio">Studio</a><a href="/games/live.html">Live</a><a href="/games">Games</a><a href="/storyboard">Storyboard</a></nav>
+</div>
+<div class="title"><h1>Coach</h1><p>Learn any dance from a video, or train squats, push-ups and more with live feedback.</p></div>
+<div class="toast" id="toast"></div>
+<div class="lbl glass" id="lblC">COACH</div><div class="lbl glass" id="lblY">YOU</div>
+<video id="refv" playsinline></video>
+<div id="hud"><div class="card glass"><b id="hScore">0</b><span id="hSl">Accuracy</span></div><div class="card glass"><b id="hA">0</b><span id="hAl">Points</span></div><div class="card glass"><b id="hB">0:00</b><span id="hBl">Time</span></div><button class="btn ghost" id="hStop" style="align-self:center">Stop</button></div>
+<div id="tip" class="glass"></div>
+<div id="big"></div>
+
+<div class="panel glass" id="panel">
+  <div class="tabs" id="tabs"><button class="on" data-t="dance">Learn a dance</button><button data-t="fit">Fitness</button><button data-t="prog">Progress</button></div>
+  <div class="strip" id="chars"><span class="chip on"><span class="sp"></span>Loading</span></div>
+
+  <div class="pane on" id="p_dance">
+    <h3>1 · Pick a dance</h3>
+    <label class="drop" id="drop" for="vfile"><b>Upload a dance video</b><span class="note">Any video of one person dancing, full body in view. 5-60 seconds works best.</span></label>
+    <input type="file" id="vfile" accept="video/*" hidden>
+    <button class="btn ghost" id="sample">Or try a built-in sample dance</button>
+    <div id="xprog" style="display:none"><div class="note" id="xmsg">Reading the dance…</div><div class="bar"><i id="xbar"></i></div></div>
+    <div id="dready" style="display:none;flex-direction:column;gap:10px">
+      <h3>2 · Practice settings</h3>
+      <div class="note" id="dinfo"></div>
+      <div class="row" id="spd"><button class="chip" data-s="0.5">0.5×</button><button class="chip" data-s="0.75">0.75×</button><button class="chip on" data-s="1">1×</button></div>
+      <div class="sl"><span>From</span><input type="range" id="segA" min="0" max="100" value="0"><output id="segAo">0s</output></div>
+      <div class="sl"><span>To</span><input type="range" id="segB" min="0" max="100" value="100"><output id="segBo">0s</output></div>
+      <div class="row"><button class="btn ghost" id="prev">Watch it</button><button class="btn" id="startD">Start practice</button></div>
+      <div class="note">Stand where the camera sees your whole body. Dance like looking in a mirror: your right arm copies the avatar's arm on the same side of the screen.</div>
+    </div>
+  </div>
+
+  <div class="pane" id="p_fit">
+    <h3>Pick an exercise</h3>
+    <div class="grid2" id="exs"></div>
+    <div class="note" id="exHint"></div>
+    <div class="sl"><span>Target reps</span><input type="range" id="target" min="3" max="30" value="10"><output id="targetO">10</output></div>
+    <button class="btn" id="startF">Start set</button>
+  </div>
+
+  <div class="pane" id="p_prog">
+    <h3>Your progress</h3>
+    <div class="row" style="flex-wrap:wrap" id="pfilter"></div>
+    <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><b id="kS">0</b><span>Sessions</span></div><div class="kpi"><b id="kR">0</b><span>Total reps</span></div><div class="kpi"><b id="kB">0</b><span>Best score</span></div><div class="kpi"><b id="kI">-</b><span>Improvement</span></div></div>
+    <svg id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+    <div class="note" id="plist"></div>
+    <button class="btn ghost" id="clearH">Clear history</button>
+  </div>
+</div>
+
+<div id="res"><div class="box glass" id="resBox"></div></div>
+
+<script type="module">
+import { THREE, fetchCharacters, loadAvatarCopy, Input } from '/games/charm_games.js';
+import { LIMBS, dirsFromWL, scoreDirs, tipFor, legBob, Counter, EXERCISES, DEMO, extractMotion, motionAt, drawSkeleton, USER_SIDE } from '/games/charm_motion.js';
+const $ = (id) => document.getElementById(id);
+const glc = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const gc = document.createElement('canvas'); gc.width = 4; gc.height = 256; const gx = gc.getContext('2d'); const gr = gx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#0b0f16'); gr.addColorStop(1, '#273245'); gx.fillStyle = gr; gx.fillRect(0, 0, 4, 256);
+const bgT = new THREE.CanvasTexture(gc); bgT.colorSpace = THREE.SRGBColorSpace; scene.background = bgT;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.2));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 5, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x75c5de, 1.3); rim.position.set(-3, 3, -3); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(3.4, 64), new THREE.MeshLambertMaterial({ color: 0x2a3242 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const ring = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.4, 64), new THREE.MeshBasicMaterial({ color: 0x75c5de, transparent: true, opacity: 0.4 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.003; scene.add(ring);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50); camera.position.set(0, 1.2, 6.2); camera.lookAt(0, 0.95, 0);
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.85 ? 52 : 36; camera.updateProjectionMatrix(); camera.lookAt(0, camera.aspect < 0.85 ? 0.75 : 0.95, 0); }
+addEventListener('resize', resize); resize();
+function toast(m, ms = 2400) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* ---------------- state ---------------- */
+const S = { tab: 'dance', list: [], idx: 0, coach: null, you: null, motion: null, speed: 1, mode: 'idle', ex: 'squat', input: null,
+  userD: null, segA: 0, segB: 1, t0: 0, tau: 0, rec: [], total: 0, streak: 0, best: 0, scoreS: 0, tipT: 0, lagHist: [], counter: null, setStart: 0, repLog: [], demoT: 0, vurl: null };
+const you0 = new THREE.Vector3();
+
+/* ---------------- characters ---------------- */
+async function pick(i) {
+  S.idx = i; const c = S.list[i]; document.querySelectorAll('#chars .chip').forEach((b, k) => b.classList.toggle('on', k === i));
+  const my = (S.tok = (S.tok || 0) + 1);
+  try {
+    const [a, b] = await Promise.all([loadAvatarCopy(c.preview_glb), loadAvatarCopy(c.preview_glb)]); if (my !== S.tok) return;
+    for (const old of [S.coach, S.you]) if (old) scene.remove(old.root);
+    S.coach = a; S.you = b; for (const av of [a, b]) { scene.add(av.root); av.root.rotation.set(0, Math.PI, 0); }
+    layout();
+  } catch (e) { console.error(e); toast('Could not load ' + c.name); }
+}
+function layout() {
+  const solo = S.tab === 'fit' && !EXERCISES[S.ex].demo || S.tab === 'prog';
+  if (S.coach) { S.coach.root.visible = !solo; S.coach.root.position.set(solo ? 0 : -0.95, 0, 0); }
+  if (S.you) S.you.root.position.set(solo ? 0 : 0.95, 0, 0);
+  $('lblC').style.display = $('lblY').style.display = 'none';
+}
+(async () => {
+  S.list = await fetchCharacters(); const box = $('chars'); box.innerHTML = '';
+  if (!S.list.length) { box.innerHTML = '<span class="chip">No characters - open through the CHARM server</span>'; return; }
+  S.list.forEach((c, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = c.name; b.onclick = () => pick(i); box.appendChild(b); });
+  pick(0);
+})();
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => {
+  if (S.mode === 'count' || S.mode === 'play') return;
+  S.tab = b.dataset.t; document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  for (const t of ['dance', 'fit', 'prog']) $('p_' + t).classList.toggle('on', t === S.tab);
+  if (S.tab === 'prog') drawProgress(); layout();
+});
+const exs = $('exs');
+for (const [k, e] of Object.entries(EXERCISES)) { const b = document.createElement('button'); b.className = 'ex' + (k === S.ex ? ' on' : ''); b.innerHTML = `${e.name}<small>${e.demo ? 'with demo' : 'side view'}</small>`; b.onclick = () => { S.ex = k; document.querySelectorAll('.ex').forEach((x) => x.classList.toggle('on', x === b)); $('exHint').textContent = e.hint; layout(); }; exs.appendChild(b); }
+$('exHint').textContent = EXERCISES[S.ex].hint;
+$('target').oninput = (e) => $('targetO').textContent = e.target.value;
+document.querySelectorAll('#spd .chip').forEach((b) => b.onclick = () => { S.speed = +b.dataset.s; document.querySelectorAll('#spd .chip').forEach((x) => x.classList.toggle('on', x === b)); });
+
+/* ---------------- camera + pose (reuses the same tracker as Live) ---------------- */
+async function ensureCam() {
+  if (S.input && S.input.cam.ready) return true;
+  S.input = S.input || new Input(); const ok = await S.input.enableWebcam();
+  if (!ok) { toast('Camera is needed for practice. Allow camera access and try again.', 3500); return false; }
+  return true;
+}
+function userPose() {
+  const c = S.input && S.input.cam; if (!c || !c.on || !c.visible || !c.wl) return null;
+  const d = dirsFromWL(c.wl); if (!d) return null;
+  if (S.userD) for (const k of LIMBS) { if (d[k] && S.userD[k]) for (let j = 0; j < 3; j++) d[k][j] = S.userD[k][j] * 0.4 + d[k][j] * 0.6; }
+  S.userD = d; return d;
+}
+
+/* ---------------- dance: read a video ---------------- */
+$('vfile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  const v = $('refv'); if (S.vurl) URL.revokeObjectURL(S.vurl); S.vurl = URL.createObjectURL(f); v.src = S.vurl; v.muted = true;
+  try { await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('unsupported video')); }); } catch (er) { toast('Could not open that video'); return; }
+  if (!(v.duration > 1)) { toast('Video is too short'); return; }
+  $('xprog').style.display = ''; $('dready').style.display = 'none'; $('xbar').style.width = '0';
+  try {
+    S.motion = await extractMotion(v, (p) => { $('xbar').style.width = (p * 100).toFixed(0) + '%'; $('xmsg').textContent = 'Reading the dance… ' + (p * 100).toFixed(0) + '%'; }, { name: f.name, maxSeconds: 60 });
+  } catch (er) { console.error(er); $('xmsg').textContent = 'Could not read the dance (' + (er.message || er) + ')'; return; }
+  motionReady();
+};
+$('sample').onclick = () => {
+  if (!S.coach) return; const fps = 12, frames = [], dur = 14;
+  for (let i = 0; i < fps * dur; i++) { const t = i / fps, p = S.coach._dance(t * 0.9).dirs, d = {}; for (const k of LIMBS) d[k] = p[k].slice(); frames.push({ t, d, p: null }); }
+  S.motion = { fps, dur, frames, missing: 0, name: 'Sample dance', sample: true }; $('refv').removeAttribute('src'); motionReady();
+};
+function motionReady() {
+  const m = S.motion; $('xprog').style.display = 'none'; $('dready').style.display = 'flex';
+  const found = m.frames.length - m.missing;
+  $('dinfo').textContent = `${m.name} · ${m.dur.toFixed(1)}s · body found in ${found} of ${m.frames.length} frames` + (found < m.frames.length * 0.6 ? ' - the dancer was often out of view, results may be rough' : '');
+  for (const [id, o, v] of [['segA', 'segAo', 0], ['segB', 'segBo', 100]]) { $(id).value = v; $(o).textContent = (m.dur * v / 100).toFixed(0) + 's'; }
+  toast('Dance ready - press Start practice');
+}
+for (const [id, o] of [['segA', 'segAo'], ['segB', 'segBo']]) $(id).oninput = () => { let a = +$('segA').value, b = +$('segB').value; if (b - a < 8) { if (id === 'segA') { a = b - 8; $('segA').value = Math.max(0, a); } else { b = a + 8; $('segB').value = Math.min(100, b); } } $('segAo').textContent = (S.motion.dur * +$('segA').value / 100).toFixed(0) + 's'; $('segBo').textContent = (S.motion.dur * +$('segB').value / 100).toFixed(0) + 's'; };
+
+/* ---------------- session control ---------------- */
+function showHud(on, labels) { $('hud').style.display = on ? 'flex' : 'none'; document.body.classList.toggle('playing', on); if (labels) { $('hAl').textContent = labels[0]; $('hBl').textContent = labels[1]; $('hSl').textContent = labels[2] || 'Accuracy'; } }
+function big(t) { const b = $('big'); b.style.display = t ? 'flex' : 'none'; b.textContent = t || ''; }
+function setTip(t) { const e = $('tip'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
+async function countdown() { for (const n of [3, 2, 1]) { big(n); await new Promise((r) => setTimeout(r, 900)); if (S.mode !== 'count') return false; } big('Go'); setTimeout(() => big(''), 500); return true; }
+
+let prevMode = false;
+$('prev').onclick = () => {
+  if (!S.motion || S.mode !== 'idle') return; const v = $('refv'); S.mode = 'preview'; S.t0 = performance.now(); S.tau = S.motion.dur * +$('segA').value / 100;
+  S.segA = S.tau; S.segB = S.motion.dur * +$('segB').value / 100; showHud(false);
+  if (v.src) { v.style.display = 'block'; v.muted = false; v.currentTime = S.segA; v.playbackRate = S.speed; v.play().catch(() => { v.muted = true; v.play(); }); }
+};
+$('startD').onclick = async () => {
+  if (!S.motion || (S.mode !== 'idle' && S.mode !== 'preview')) return; stopRef();
+  if (!(await ensureCam())) return;
+  S.mode = 'count'; S.segA = S.motion.dur * +$('segA').value / 100; S.segB = S.motion.dur * +$('segB').value / 100; showHud(true, ['Points', 'Streak']); setTip('Get in position - full body in view');
+  S.rec = []; S.total = 0; S.streak = 0; S.best = 0; S.scoreS = 0; S.lagHist = []; S.limbAcc = {}; S.kind = 'dance';
+  if (!(await countdown())) return;
+  const v = $('refv'); if (S.motion.sample === undefined && v.src) { v.style.display = 'block'; v.muted = false; v.currentTime = S.segA; v.playbackRate = S.speed; v.play().catch(() => { v.muted = true; v.play(); }); }
+  S.t0 = performance.now(); S.tau = S.segA; S.mode = 'play'; setTip('');
+};
+function stopRef() { const v = $('refv'); v.pause(); v.style.display = 'none'; }
+$('startF').onclick = async () => {
+  if (S.mode !== 'idle') return; if (!(await ensureCam())) return;
+  S.mode = 'count'; S.kind = S.ex; S.counter = new Counter(S.ex); S.repLog = []; S.target = +$('target').value; S.demoT = 0; S.scoreS = 0; S.flog = [];
+  showHud(true, ['Reps', 'Target', 'Depth']); setTip(EXERCISES[S.ex].hint);
+  if (!(await countdown())) return; S.setStart = performance.now(); S.mode = 'play'; setTip('');
+};
+$('hStop').onclick = () => { if (S.mode === 'count') { S.mode = 'idle'; showHud(false); big(''); setTip(''); stopRef(); } else endSession(true); };
+function endSession(manual) {
+  if (S.mode !== 'play') { S.mode = 'idle'; showHud(false); big(''); setTip(''); stopRef(); return; }
+  S.mode = 'idle'; showHud(false); setTip(''); stopRef();
+  if (S.kind === 'dance') finishDance(); else finishFit();
+}
+
+/* ---------------- main loop ---------------- */
+const clock = new THREE.Clock(); let lastTip = '', tipAge = 0;
+function project(el, av, dy) { if (!av || !av.root.visible) { el.style.display = 'none'; return; } const p = new THREE.Vector3(av.root.position.x, dy, 0).project(camera); el.style.display = 'block'; el.style.left = ((p.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - p.y) / 2 * innerHeight) + 'px'; }
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta()), now = performance.now();
+  if (S.input) S.input.updateCam(dt);
+  const ud = userPose();
+  // you
+  if (S.you) { if (ud) S.you.animate(dt, 'idle', { dirsOverride: ud, bobOverride: legBob(Object.assign({}, ud)), smooth: 22 }); else S.you.animate(dt, 'idle'); }
+  // coach
+  let refD = null;
+  if (S.coach && S.coach.root.visible) {
+    if (S.mode === 'preview' || S.mode === 'play') {
+      if (S.tab === 'dance') {
+        S.tau = S.segA + (now - S.t0) / 1000 * S.speed; refD = motionAt(S.motion, S.tau);
+        S.coach.animate(dt, 'idle', { dirsOverride: refD, bobOverride: legBob(refD), smooth: 22 });
+        if (S.tau >= S.segB) { if (S.mode === 'play') endSession(); else { S.t0 = now; S.tau = S.segA; const v = $('refv'); if (v.src) v.currentTime = S.segA; } }
+      }
+    }
+    if (S.tab === 'fit') {
+      S.demoT += dt; const per = { squat: 3.2, lunge: 3.6, jack: 1.1, press: 2.6 }[S.ex] || 3; const dd = DEMO[S.ex] ? DEMO[S.ex]((S.demoT / per) % 1) : null;
+      if (dd) { refD = dd; S.coach.animate(dt, 'idle', { dirsOverride: dd, bobOverride: legBob(dd), smooth: 22 }); } else S.coach.animate(dt, 'idle');
+    } else if (S.tab !== 'dance' || (S.mode !== 'preview' && S.mode !== 'play')) S.coach.animate(dt, 'idle');
+  }
+  // scoring
+  if (S.mode === 'play' && S.kind === 'dance') scoreDance(dt, ud, now);
+  if (S.mode === 'play' && S.kind !== 'dance') fitStep(dt, now);
+  if (S.mode === 'play' || S.mode === 'count') {
+    if (S.mode === 'play' && !ud) setTip('I can’t see you - step back so your whole body is in view');
+  }
+  project($('lblC'), S.coach, 2.0); project($('lblY'), S.you, 2.0);
+  if (S.tab !== 'prog' && S.coach && S.coach.root.visible) { $('lblC').textContent = 'COACH'; }
+  renderer.render(scene, camera);
+});
+
+/* ---------------- dance scoring ---------------- */
+const LAGS = [0, 0.12, 0.24, 0.36, 0.5, -0.12];
+function scoreDance(dt, ud, now) {
+  if (!ud) { S.scoreS *= 1 - dt; $('hScore').textContent = Math.round(S.scoreS * 100); return; }
+  let best = null, bl = 0;
+  for (const lag of LAGS) { const r = motionAt(S.motion, Math.max(S.segA, S.tau - lag)); const sc = scoreDirs(ud, r); if (sc && (!best || sc.score > best.score + 0.015)) { best = sc; bl = lag; best.ref = r; } }
+  if (!best) return;
+  S.scoreS += (best.score - S.scoreS) * Math.min(1, dt * 6);
+  S.total += best.score * dt * 60 * S.speed; S.lagHist.push(bl);
+  if (best.score >= 0.7) { S.streak += dt; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+  for (const k of Object.keys(best.limbs)) { const a = S.limbAcc[k] || (S.limbAcc[k] = { s: 0, n: 0 }); a.s += best.limbs[k].s; a.n++; }
+  S.rec.push({ t: S.tau, u: JSON.parse(JSON.stringify(ud)), r: best.ref, s: best.score });
+  $('hScore').textContent = Math.round(S.scoreS * 100); $('hA').textContent = Math.round(S.total); $('hB').textContent = S.streak.toFixed(0) + 's';
+  tipAge += dt; if (tipAge > 0.8) { tipAge = 0; const tip = best.score < 0.62 ? tipFor(ud, best.ref, best.limbs) : (best.score > 0.85 ? 'Nice - keep it up' : ''); setTip(tip); }
+  const left = Math.max(0, S.segB - S.tau); if (left < 1) setTip('Last moves!');
+}
+function limbBars() {
+  const groups = [['Right arm', ['lArm', 'lFore']], ['Left arm', ['rArm', 'rFore']], ['Right leg', ['lUp', 'lLeg']], ['Left leg', ['rUp', 'rLeg']]], out = [];
+  for (const [nm, ks] of groups) { let s = 0, n = 0; for (const k of ks) { const a = S.limbAcc[k]; if (a && a.n) { s += a.s / a.n; n++; } } out.push([nm, n ? s / n : null]); }
+  return out;
+}
+function stars(p) { const n = p >= 85 ? 3 : p >= 65 ? 2 : p >= 40 ? 1 : 0; return '★'.repeat(n) + '☆'.repeat(3 - n); }
+function finishDance() {
+  const n = S.rec.length; if (n < 10) { toast('Not enough of you was visible to score this. Try again with your whole body in view.', 3500); return; }
+  const avg = S.rec.reduce((p, r) => p + r.s, 0) / n * 100, lag = S.lagHist.reduce((p, c) => p + c, 0) / Math.max(1, S.lagHist.length);
+  const timing = Math.abs(lag) < 0.1 ? 'On the beat' : lag > 0 ? `About ${lag.toFixed(1)}s behind` : `About ${(-lag).toFixed(1)}s ahead`;
+  saveHist({ kind: 'dance', name: S.motion.name.replace(/\.[^.]+$/, ''), score: Math.round(avg), reps: 0, dur: Math.round(S.segB - S.segA) });
+  const bars = limbBars().map(([nm, v]) => `<div class="limb"><span>${nm}</span><div class="bar"><i style="width:${v === null ? 0 : Math.round(v * 100)}%"></i></div><span>${v === null ? '-' : Math.round(v * 100)}</span></div>`).join('');
+  $('resBox').innerHTML = `<h2>${S.motion.name.replace(/\.[^.]+$/, '')}</h2><div class="stars">${stars(avg)}</div>
+   <div class="kpis"><div class="kpi"><b>${Math.round(avg)}%</b><span>Accuracy</span></div><div class="kpi"><b>${Math.round(S.total)}</b><span>Points</span></div><div class="kpi"><b>${S.best.toFixed(0)}s</b><span>Best streak</span></div><div class="kpi"><b style="font-size:16px;line-height:2">${timing}</b><span>Timing</span></div></div>
+   <div class="two"><div><div class="leg"><span><i style="background:#75c5de"></i>Reference</span><span><i style="background:#fff"></i>You</span></div><canvas id="rp" width="420" height="420"></canvas>
+   <canvas id="tl" width="420" height="64" style="margin-top:8px"></canvas><div class="row" style="margin-top:8px"><button class="btn ghost" id="rpPlay">Pause</button><input type="range" id="rpSl" min="0" max="${n - 1}" value="0" style="flex:1"></div></div>
+   <div><h3 style="font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:6px">Where you matched</h3>${bars}<div class="note" style="margin-top:10px">The line under the picture shows your accuracy over the dance. Dips are the moves to practise.</div></div></div>
+   <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="rClose">Close</button><button class="btn" id="rAgain">Practice again</button></div>`;
+  openRes(); replay(S.rec);
+}
+function openRes() { $('res').style.display = 'flex'; $('rClose').onclick = closeRes; $('rAgain').onclick = () => { closeRes(); (S.kind === 'dance' ? $('startD') : $('startF')).click(); }; }
+function closeRes() { $('res').style.display = 'none'; S.replayStop && S.replayStop(); }
+function replay(rec) {
+  const cv = $('rp'), ctx = cv.getContext('2d'), tl = $('tl'), tx = tl.getContext('2d'); let i = 0, playing = true, last = performance.now(), stop = false;
+  S.replayStop = () => { stop = true; };
+  // timeline
+  tx.clearRect(0, 0, 420, 64); tx.strokeStyle = 'rgba(255,255,255,.12)'; tx.beginPath(); tx.moveTo(0, 32); tx.lineTo(420, 32); tx.stroke();
+  tx.beginPath(); rec.forEach((r, k) => { const x = k / (rec.length - 1) * 420, y = 60 - r.s * 56; k ? tx.lineTo(x, y) : tx.moveTo(x, y); }); tx.strokeStyle = '#75c5de'; tx.lineWidth = 2; tx.stroke();
+  const sl = $('rpSl'); sl.oninput = () => { i = +sl.value; playing = false; $('rpPlay').textContent = 'Play'; draw(); };
+  $('rpPlay').onclick = () => { playing = !playing; $('rpPlay').textContent = playing ? 'Pause' : 'Play'; };
+  function draw() {
+    const r = rec[Math.min(i, rec.length - 1)]; ctx.clearRect(0, 0, 420, 420);
+    ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(0, 404, 420, 2);
+    drawSkeleton(ctx, r.r, 210, 214, 215, 'rgba(117,197,222,.95)', 7); drawSkeleton(ctx, r.u, 210, 214, 215, 'rgba(255,255,255,.92)', 4);
+    ctx.fillStyle = '#fff'; ctx.font = '600 13px Inter'; ctx.fillText(Math.round(r.s * 100) + '%', 12, 22);
+    sl.value = i; tx.save(); tx.putImageData(tl._base || tx.getImageData(0, 0, 420, 64), 0, 0); tx.restore();
+  }
+  tl._base = tx.getImageData(0, 0, 420, 64);
+  (function tick(t) { if (stop) return; if (playing) { const adv = Math.max(1, Math.round((t - last) / (1000 / 30))); if (t - last > 1000 / 30) { i = (i + adv) % rec.length; last = t; } } else last = t; draw(); const m = tl.getContext('2d'); m.fillStyle = '#fff'; m.fillRect(i / rec.length * 420, 0, 2, 64); requestAnimationFrame(tick); })(performance.now());
+}
+
+/* ---------------- fitness ---------------- */
+function fitStep(dt, now) {
+  const c = S.input.cam, el = (now - S.setStart) / 1000;
+  if (c.on && c.visible && c.wl) {
+    const o = S.counter.update(c.wl); S.scoreS += (o.level - S.scoreS) * Math.min(1, dt * 8);
+    $('hScore').textContent = Math.round(S.scoreS * 100); $('hA').textContent = o.reps; $('hB').textContent = S.target;
+    if (o.repDone) { S.repLog.push(o.repDone); }
+    setTip(o.msg || EXERCISES[S.kind].hint.split('.')[0]);
+    if (o.reps >= S.target) endSession();
+  }
+}
+function finishFit() {
+  const c = S.counter, n = c.reps; if (!n) { toast('No reps counted. Check the camera view and try again.', 3000); return; }
+  const avg = c.scores.reduce((p, x) => p + x, 0) / n, secs = Math.round((performance.now() - S.setStart) / 1000);
+  saveHist({ kind: S.kind, name: EXERCISES[S.kind].name, score: Math.round(avg), reps: n, dur: secs });
+  const rows = c.scores.map((s, i) => `<div class="limb"><span>Rep ${i + 1}</span><div class="bar"><i style="width:${s}%"></i></div><span>${s}</span></div>`).join('');
+  $('resBox').innerHTML = `<h2>${EXERCISES[S.kind].name}</h2><div class="stars">${stars(avg)}</div>
+   <div class="kpis"><div class="kpi"><b>${n}</b><span>Reps</span></div><div class="kpi"><b>${Math.round(avg)}</b><span>Form score</span></div><div class="kpi"><b>${secs}s</b><span>Time</span></div><div class="kpi"><b style="font-size:15px;line-height:2">${c.msg || 'Nice set'}</b><span>Last note</span></div></div>
+   <div><h3 style="font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:6px">Form for each rep</h3>${rows}</div>
+   <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="rClose">Close</button><button class="btn" id="rAgain">Another set</button></div>`;
+  openRes();
+}
+
+/* ---------------- progress ---------------- */
+function hist() { try { return JSON.parse(localStorage.getItem('charm.coach.hist') || '[]'); } catch (e) { return []; } }
+function saveHist(r) { const h = hist(); r.ts = Date.now(); h.push(r); try { localStorage.setItem('charm.coach.hist', JSON.stringify(h.slice(-200))); } catch (e) {} }
+let pf = 'all';
+function drawProgress() {
+  const all = hist(), names = ['all', ...new Set(all.map((r) => r.name))];
+  const f = $('pfilter'); f.innerHTML = ''; names.forEach((n) => { const b = document.createElement('button'); b.className = 'chip' + (n === pf ? ' on' : ''); b.textContent = n === 'all' ? 'All' : n; b.onclick = () => { pf = n; drawProgress(); }; f.appendChild(b); });
+  const h = pf === 'all' ? all : all.filter((r) => r.name === pf);
+  $('kS').textContent = h.length; $('kR').textContent = h.reduce((p, r) => p + (r.reps || 0), 0); $('kB').textContent = h.length ? Math.max(...h.map((r) => r.score)) : 0;
+  let imp = '-'; if (h.length >= 4) { const a = h.slice(0, 2).reduce((p, r) => p + r.score, 0) / 2, b = h.slice(-2).reduce((p, r) => p + r.score, 0) / 2; imp = (b - a >= 0 ? '+' : '') + Math.round(b - a); } $('kI').textContent = imp;
+  const svg = $('chart'); const pts = h.slice(-20);
+  if (pts.length < 2) svg.innerHTML = `<text x="160" y="80" fill="#9fb0c5" font-size="11" text-anchor="middle" font-family="Inter">Finish two sessions to see your trend</text>`;
+  else { const xs = (i) => 14 + i / (pts.length - 1) * 292, ys = (s) => 138 - s / 100 * 124; svg.innerHTML = [25, 50, 75, 100].map((g) => `<line x1="14" x2="306" y1="${ys(g)}" y2="${ys(g)}" stroke="rgba(255,255,255,.08)"/>`).join('') + `<polyline fill="none" stroke="#75c5de" stroke-width="2.5" points="${pts.map((r, i) => xs(i) + ',' + ys(r.score)).join(' ')}"/>` + pts.map((r, i) => `<circle cx="${xs(i)}" cy="${ys(r.score)}" r="3.5" fill="#fff"/>`).join(''); }
+  $('plist').innerHTML = h.slice(-6).reverse().map((r) => `${new Date(r.ts).toLocaleDateString()} · ${r.name} · <b style="color:#fff">${r.score}</b>${r.reps ? ' · ' + r.reps + ' reps' : ''}`).join('<br>') || 'No sessions yet.';
+}
+$('clearH').onclick = () => { if (confirm('Delete all saved sessions on this device?')) { localStorage.removeItem('charm.coach.hist'); drawProgress(); } };
+window.__coach = { S, scoreDirs, dirsFromWL, Counter, extractMotion, motionAt, finishDance, finishFit, hist };
+</script>
+</body></html>

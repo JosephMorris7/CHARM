@@ -128,6 +128,12 @@ export async function loadAvatar(url, onProgress) {
   return av;
 }
 
+/** a fresh, un-shared copy of a character (needed when two people / a coach and a player use the same model) */
+export async function loadAvatarCopy(url, onProgress) {
+  const gltf = await new Promise((res, rej) => gltfLoader.load(url, res, onProgress, rej));
+  return new Avatar(gltf.scene);
+}
+
 /* ============================================================================================== */
 /*  Avatar - posing a Mixamo skeleton by limb DIRECTIONS                                           */
 /* ============================================================================================== */
@@ -307,7 +313,7 @@ export class Avatar {
     this._setupRest();
     this.root.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
     this.procFace = false;
-    if (this.rigged && this.bones.head && !this.morphNames.has('jawOpen')) {
+    if (this.rigged && this.bones.head && !this.morphNames.has('jawOpen') && !(scene.userData && scene.userData.customFace)) {
       try { this.procFace = buildFaceMorphs(this); } catch (e) { console.warn('face morph build failed', e); }
       if (this.procFace) { this.morphMeshes = []; this.morphNames = new Set();
         this.root.traverse((o) => { if (o.isMesh && o.morphTargetDictionary) { this.morphMeshes.push(o); Object.keys(o.morphTargetDictionary).forEach((n) => this.morphNames.add(n)); } }); }
@@ -319,7 +325,7 @@ export class Avatar {
     // size & feet
     const box = new THREE.Box3().setFromObject(this.model);
     const size = box.getSize(new THREE.Vector3());
-    this.scale = 1.78 / Math.max(size.y, 1e-4);
+    this.scale = 1.78 / Math.max((this.model.userData && this.model.userData.refHeight) || size.y, 1e-4);
     if (!this.rigged) {
       this.inner.scale.setScalar(this.scale);
       this.inner.position.y = -box.min.y * this.scale;
@@ -514,6 +520,7 @@ export class Avatar {
       default: p = this._stand(this.time);
     }
     if (o.dirsOverride) Object.assign(p.dirs, o.dirsOverride);      // e.g. webcam-mirrored arms
+    if (o.bobOverride !== undefined) p.bob = o.bobOverride;
     this.setDirs(p.dirs, 1 - Math.exp(-dt * (o.smooth || 20)));
     // body-level motion (also the only animation for non-Mixamo characters)
     const off = (this.bobTarget = p.bob);

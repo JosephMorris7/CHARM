@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>CHARM AR - place a character in your room</title>
+<meta name="theme-color" content="#07090d">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bodoni+Moda:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/CHARM/games/feature.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+#bar2{display:flex;gap:8px;flex-wrap:wrap}
+.sheet .grow{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ret{position:fixed;z-index:24;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px dashed rgba(117,197,222,.8);border-radius:50%;pointer-events:none;display:none}
+#start{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(60% 50% at 50% 30%,rgba(63,159,196,.25),transparent 70%),rgba(7,9,13,.92)}
+#start h1{font:600 clamp(28px,6vw,46px) 'Bodoni Moda',Georgia,serif}
+#start p{color:var(--mut);max-width:430px;line-height:1.6;font-size:14.5px}
+#start .row{flex-wrap:wrap;justify-content:center}
+#hide{position:fixed;z-index:26;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:none}
+body.min .sheet{display:none}body.min #hide{display:block}body.shoot #hide{display:none!important}
+#cd{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;font:600 min(46vw,260px) 'Bodoni Moda',Georgia,serif;color:#fff;text-shadow:0 0 50px rgba(117,197,222,.9);pointer-events:none}
+#flash{position:fixed;inset:0;z-index:55;background:#fff;opacity:0;pointer-events:none}
+</style></head>
+<body>
+<video class="full" id="cam" playsinline muted style="display:none"></video>
+<canvas class="full" id="gl"></canvas>
+<div id="ret"></div>
+
+<div class="top">
+  <a class="brand glass" href="/CHARM/"><i></i>CHARM</a>
+  <nav class="nav glass"><a href="/CHARM/">Home</a><a href="/CHARM/studio.html">Studio</a><a href="/CHARM/games/live.html">Live</a><a href="/CHARM/games/games.html">Games</a><a href="/CHARM/storyboard.html">Storyboard</a></nav>
+</div>
+<div class="title"><h1>View in AR</h1><p>Place any CHARM character in your room. Drag to move, pinch to resize, twist to turn.</p></div>
+<div class="tag glass" id="tag" style="display:none"></div>
+<div class="toast" id="toast"></div>
+
+<div id="start">
+  <h1>View in AR</h1>
+  <p>Point your phone at the floor and stand a CHARM character in your room. You can pick the character, make it dance or fight, then take a photo or record a clip.</p>
+  <div class="row">
+    <button class="btn" id="goCam">Open camera</button>
+    <button class="btn ghost" id="goXR" style="display:none">AR with surface detection</button>
+    <button class="btn ghost" id="goPrev">No camera? Preview</button>
+  </div>
+  <p id="startNote" style="font-size:12.5px"></p>
+</div>
+
+<div class="sheet glass" id="sheet">
+  <div class="strip" id="chars"><span class="chip on"><span class="sp"></span>Loading characters</span></div>
+  <div class="strip" id="acts">
+    <button class="chip on" data-a="idle">Idle</button><button class="chip" data-a="wave">Wave</button><button class="chip" data-a="walk">Walk</button><button class="chip" data-a="run">Run</button><button class="chip" data-a="dance">Dance</button><button class="chip" data-a="flex">Flex</button><button class="chip" data-a="victory">Victory</button><button class="chip" data-a="clap">Clap</button><button class="chip" data-a="bow">Bow</button><button class="chip" data-a="buddy">Arm around you</button><button class="chip" data-a="punch">Punch</button><button class="chip" data-a="jump">Jump</button>
+  </div>
+  <div class="strip" id="scales"><button class="chip" data-s="0.12">Miniature (tabletop)</button><button class="chip" data-s="0.5">Kid size</button><button class="chip on" data-s="1">Life-size</button><button class="chip" data-s="2.2">Giant</button></div>
+  <div class="two">
+    <div><label><span>Height</span><span id="szv">178 cm</span></label><input type="range" id="sz" min="0.08" max="3" step="0.01" value="1"></div>
+    <div><label><span>Turn</span><span id="rtv">0°</span></label><input type="range" id="rt" min="-180" max="180" step="1" value="0"></div>
+  </div>
+  <div id="bar2">
+    <button class="btn grow" id="photo">Photo</button>
+    <button class="btn ghost" id="timer">Timer: off</button>
+    <button class="btn grow ghost" id="rec">Record</button>
+    <button class="btn ghost" id="face" style="display:none">My face: off</button>
+    <button class="btn ghost" id="flip">Flip camera</button>
+    <button class="btn ghost" id="mini">Hide panel</button>
+  </div>
+</div>
+<button class="btn" id="hide">Show panel</button>
+<div id="cd"></div><div id="flash"></div>
+
+<script type="module">
+import { THREE, fetchCharacters, loadAvatar } from '/CHARM/games/charm_games.js';
+import { applySavedFace, loadSavedFace, removeMask } from '/CHARM/games/charm_face.js';
+import { playAction } from '/CHARM/games/charm_motion.js';
+import { buildAvatar, loadSavedAvatar } from '/CHARM/games/charm_avatar.js';
+const $ = (id) => document.getElementById(id);
+const glc = $('gl'), vid = $('cam');
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, preserveDrawingBuffer: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 80);
+camera.position.set(0, 1.45, 0); camera.rotation.set(-0.34, 0, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a0, 1.25));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(2, 5, 2); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 14 });
+scene.add(sun); scene.add(sun.target);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.38 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.GridHelper(40, 80, 0x75c5de, 0x75c5de); grid.material.transparent = true; grid.material.opacity = 0.12; scene.add(grid);
+// holder: position (floor point), yaw and scale are applied to this
+const holder = new THREE.Group(); scene.add(holder);
+const S = { av: null, act: 'idle', size: 1, yaw: 0, camOn: false, xr: false, facing: 'environment', t0: 0, list: [], idx: 0, backdrop: true };
+holder.position.set(0, 0, -3.3);
+
+function toast(m, ms = 2200) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 66 : 58; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+/* ---------- characters ---------- */
+async function pick(i) {
+  S.idx = i; const c = S.list[i]; if (!c) return;
+  document.querySelectorAll('#chars .chip').forEach((b, k) => b.classList.toggle('on', k === i));
+  const my = (S.tok = (S.tok || 0) + 1);
+  tag('Loading ' + c.name + '…');
+  try {
+    const av = c.custom ? buildAvatar(c.cfg) : await loadAvatar(c.preview_glb); if (my !== S.tok) return;
+    if (S.av) { holder.remove(S.av.root); removeMask(S.av); }
+    S.av = av; holder.add(av.root); av.root.position.set(0, 0, 0); av.root.rotation.set(0, 0, 0);
+    av.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    apply(); tag('');
+    if (S.useFace) applySavedFace(av).then((ok) => { if (!ok) toast('This character has no skeleton, so a face cannot be attached'); }).catch((e) => console.warn('face', e));
+  } catch (e) { console.error(e); tag('Could not load ' + c.name); }
+}
+function tag(t) { const e = $('tag'); e.textContent = t; e.style.display = t ? '' : 'none'; }
+function apply() {
+  holder.scale.setScalar(S.size); holder.rotation.y = Math.PI + S.yaw;
+  $('szv').textContent = Math.round(S.size * 178) + ' cm'; document.querySelectorAll('#scales .chip').forEach((x) => x.classList.toggle('on', Math.abs(+x.dataset.s - S.size) < 0.02)); $('rtv').textContent = Math.round(S.yaw * 57.3) + '°';
+}
+(async () => {
+  S.list = await fetchCharacters();
+  const mine = loadSavedAvatar(); if (mine) S.list.unshift({ id: 'my-avatar', name: 'My avatar', custom: true, cfg: mine.cfg });
+  const box = $('chars'); box.innerHTML = '';
+  if (!S.list.length) { box.innerHTML = '<span class="chip">No characters found - open through the CHARM server</span>'; return; }
+  S.list.forEach((c, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = c.name; b.onclick = () => pick(i); box.appendChild(b); });
+  const want = new URLSearchParams(location.search).get('char'); const wi = want ? S.list.findIndex((c) => c.id === want) : (new URLSearchParams(location.search).get('avatar') && mine ? 0 : -1);
+  pick(wi >= 0 ? wi : 0);
+})();
+document.querySelectorAll('#acts .chip').forEach((b) => { b.onclick = () => { S.act = b.dataset.a; S.t0 = 0; S.walkTo = null; document.querySelectorAll('#acts .chip').forEach((x) => x.classList.toggle('on', x === b)); }; });
+$('sz').oninput = (e) => { S.size = +e.target.value; apply(); };
+document.querySelectorAll('#scales .chip').forEach((b) => b.onclick = () => { S.size = +b.dataset.s; S.walkTo = null; $('sz').value = S.size; if (!S.xr) { holder.position.z = S.size < 0.3 ? -4.2 : Math.min(-2.4, holder.position.z); holder.position.x = 0; } apply(); toast(S.size < 0.3 ? 'Miniature: point the camera at a table' : S.size >= 1.8 ? 'Giant mode' : 'Size: ' + Math.round(S.size * 178) + ' cm'); });
+$('rt').oninput = (e) => { S.yaw = e.target.value / 57.3; apply(); };
+loadSavedFace().then((d) => {
+  if (!d) return; $('face').style.display = '';
+  const set = async (on) => { S.useFace = on; $('face').textContent = 'My face: ' + (on ? 'on' : 'off'); $('face').classList.toggle('on', on);
+    if (!S.av) return; if (on) { try { if (!(await applySavedFace(S.av))) toast('This character has no skeleton, so a face cannot be attached'); } catch (e) { toast('Could not apply your face'); } } else removeMask(S.av); };
+  $('face').onclick = () => set(!S.useFace);
+  if (new URLSearchParams(location.search).get('face') === '1') { S.useFace = true; set(true); }
+}).catch(() => {});
+$('mini').onclick = () => document.body.classList.add('min');
+$('hide').onclick = () => document.body.classList.remove('min');
+
+/* ---------- camera (works on every phone browser) ---------- */
+async function openCam(facing) {
+  if (vid.srcObject) vid.srcObject.getTracks().forEach((t) => t.stop());
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  vid.srcObject = stream; vid.style.display = 'block'; await vid.play();
+  S.camOn = true; S.facing = facing; S.backdrop = false; grid.visible = false;
+  vid.style.transform = facing === 'user' ? 'scaleX(-1)' : '';
+}
+$('goCam').onclick = async () => {
+  try { await openCam('environment'); $('start').style.display = 'none'; toast('Drag the character onto the floor'); }
+  catch (e) { console.error(e); $('startNote').textContent = 'Camera is not available (' + (e.message || e) + '). Allow camera access, or use Preview.'; }
+};
+$('goPrev').onclick = () => { $('start').style.display = 'none'; S.camOn = false; toast('Preview mode - no camera'); };
+$('flip').onclick = async () => { try { await openCam(S.facing === 'environment' ? 'user' : 'environment'); } catch (e) { toast('Could not switch camera'); } };
+
+/* ---------- gestures: drag = move on the floor, pinch = size, twist = turn ---------- */
+const ptrs = new Map(); let g0 = null;
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+function floorAt(x, y) {
+  ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
+  return ray.ray.intersectPlane(plane, hit) ? hit : null;
+}
+glc.addEventListener('pointerdown', (e) => {
+  S.down = { x: e.clientX, y: e.clientY, t: performance.now() };
+  glc.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; g0 = { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), size: S.size, yaw: S.yaw }; }
+  if (ptrs.size === 1) { const p = floorAt(e.clientX, e.clientY); S.grab = p ? { dx: holder.position.x - p.x, dz: holder.position.z - p.z } : { dx: 0, dz: 0 }; }
+});
+glc.addEventListener('pointermove', (e) => {
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2 && g0) {
+    const [a, b] = [...ptrs.values()];
+    S.size = Math.min(3, Math.max(0.08, g0.size * Math.hypot(a.x - b.x, a.y - b.y) / g0.d));
+    S.yaw = g0.yaw - (Math.atan2(b.y - a.y, b.x - a.x) - g0.ang);
+    $('sz').value = S.size; $('rt').value = Math.max(-180, Math.min(180, S.yaw * 57.3)); apply();
+  } else if (ptrs.size === 1) {
+    const p = floorAt(e.clientX, e.clientY); if (!p) return;
+    holder.position.x = Math.max(-8, Math.min(8, p.x + S.grab.dx)); holder.position.z = Math.max(-14, Math.min(-0.7, p.z + S.grab.dz));
+  }
+});
+const up = (e) => { ptrs.delete(e.pointerId); g0 = null; };
+glc.addEventListener('pointerup', (e) => {
+  const p0 = ptrs.get(e.pointerId); const wasOne = ptrs.size === 1 && !g0;
+  if (wasOne && S.down && Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y) < 10 && performance.now() - S.down.t < 350 && !S.xr) { const p = floorAt(e.clientX, e.clientY); if (p) { S.walkTo = { x: Math.max(-8, Math.min(8, p.x)), z: Math.max(-14, Math.min(-0.7, p.z)) }; if (S.act === 'idle') toast('Walking there…', 1200); } }
+  up(e); });
+glc.addEventListener('pointerup', () => {}); glc.addEventListener('pointercancel', up);
+glc.addEventListener('wheel', (e) => { S.size = Math.min(3, Math.max(0.08, S.size * (e.deltaY < 0 ? 1.06 : 0.94))); $('sz').value = S.size; apply(); }, { passive: true });
+
+/* ---------- WebXR (real surface detection on supported Android Chrome) ---------- */
+const xrBtn = $('goXR');
+if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-ar').then((ok) => { if (ok) xrBtn.style.display = ''; }).catch(() => {});
+const reticle = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x75c5de }));
+reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+let xrSession = null, hitSrc = null, xrPlaced = false;
+xrBtn.onclick = async () => {
+  try {
+    const session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: { root: document.body } });
+    renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local'); await renderer.xr.setSession(session);
+    xrSession = session; S.xr = true; xrPlaced = false; $('start').style.display = 'none'; grid.visible = false;
+    const vs = await session.requestReferenceSpace('viewer'); hitSrc = await session.requestHitTestSource({ space: vs });
+    holder.visible = false; toast('Move the phone slowly, then tap the floor to place');
+    session.addEventListener('select', () => { if (reticle.visible) { reticle.matrix.decompose(holder.position, new THREE.Quaternion(), new THREE.Vector3()); holder.visible = true; xrPlaced = true; } });
+    session.addEventListener('end', () => { S.xr = false; xrSession = null; hitSrc = null; renderer.xr.enabled = false; reticle.visible = false; holder.visible = true; holder.position.set(0, 0, -3.3); $('start').style.display = 'flex'; });
+  } catch (e) { console.error(e); $('startNote').textContent = 'AR session could not start (' + (e.message || e) + '). Use Open camera instead.'; }
+};
+function xrFrame(frame) {
+  if (!hitSrc) return;
+  const hits = frame.getHitTestResults(hitSrc);
+  if (hits.length) { const pose = hits[0].getPose(renderer.xr.getReferenceSpace()); reticle.visible = true; reticle.matrix.fromArray(pose.transform.matrix); } else reticle.visible = false;
+}
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock(); let cap = null;
+const lerpAng = (a, b, k) => { let d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * k; };
+function updateAv(dt) {
+  const av = S.av; if (!av) return; S.t0 += dt; let act = S.act, extra = {};
+  if (S.walkTo) {
+    const dx = S.walkTo.x - holder.position.x, dz = S.walkTo.z - holder.position.z, d = Math.hypot(dx, dz);
+    if (d < 0.06 + 0.05 * S.size) { S.walkTo = null; holder.rotation.y = Math.PI + S.yaw; }
+    else { const sp = 1.2 * Math.max(0.25, S.size) * (S.act === 'run' ? 2 : 1), step = Math.min(d, sp * dt); holder.position.x += dx / d * step; holder.position.z += dz / d * step; holder.rotation.y = lerpAng(holder.rotation.y, Math.atan2(-dx, -dz), Math.min(1, dt * 8)); act = S.act === 'run' ? 'run' : 'walk'; extra = { rate: 6 }; }
+  }
+  playAction(av, act, dt, S.t0, extra);
+}
+renderer.setAnimationLoop((t, frame) => {
+  const dt = Math.min(0.05, clock.getDelta());
+  updateAv(dt);
+  if (S.av && !S.xr) { const hy = 0; S.av.root.position.y = hy; }
+  sun.position.set(holder.position.x + 2, 5, holder.position.z + 2); sun.target.position.copy(holder.position);
+  if (frame && S.xr) xrFrame(frame);
+  renderer.render(scene, camera);
+  if (cap) cap();
+});
+
+/* ---------- photo + video: composite the camera feed and the 3D layer ---------- */
+const comp = document.createElement('canvas'), cg = comp.getContext('2d');
+function composite() {
+  const W = innerWidth * Math.min(devicePixelRatio, 2), H = innerHeight * Math.min(devicePixelRatio, 2);
+  if (comp.width !== W) { comp.width = W; comp.height = H; }
+  cg.fillStyle = '#0b0f16'; cg.fillRect(0, 0, W, H);
+  if (S.camOn && vid.videoWidth) {
+    const vr = vid.videoWidth / vid.videoHeight, cr = W / H; let sw = vid.videoWidth, sh = vid.videoHeight, sx = 0, sy = 0;
+    if (vr > cr) { sw = vid.videoHeight * cr; sx = (vid.videoWidth - sw) / 2; } else { sh = vid.videoWidth / cr; sy = (vid.videoHeight - sh) / 2; }
+    cg.save(); if (S.facing === 'user') { cg.translate(W, 0); cg.scale(-1, 1); } cg.drawImage(vid, sx, sy, sw, sh, 0, 0, W, H); cg.restore();
+  } else if (S.backdrop) { const g = cg.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b0f16'); g.addColorStop(1, '#2a3446'); cg.fillStyle = g; cg.fillRect(0, 0, W, H); }
+  cg.drawImage(glc, 0, 0, W, H);
+  cg.font = '600 ' + Math.round(H * 0.018) + 'px Inter,sans-serif'; cg.fillStyle = 'rgba(255,255,255,.75)'; cg.textAlign = 'right'; cg.fillText('CHARM', W - H * 0.02, H - H * 0.02);
+}
+function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+S.timer = 0;
+$('timer').onclick = () => { S.timer = S.timer === 0 ? 3 : S.timer === 3 ? 10 : 0; $('timer').textContent = 'Timer: ' + (S.timer ? S.timer + 's' : 'off'); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+$('photo').onclick = async () => {
+  if (S.shooting) return; S.shooting = true;
+  if (S.timer) { document.body.classList.add('shoot'); const wasMin = document.body.classList.contains('min'); document.body.classList.add('min');
+    const cd = $('cd'); for (let i = S.timer; i > 0; i--) { cd.textContent = i; cd.style.display = 'flex'; await sleep(1000); } cd.style.display = 'none';
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await new Promise((res) => { cap = () => { cap = null; composite(); comp.toBlob((bl) => { save(bl, 'charm-ar-' + Date.now() + '.png'); res(); }, 'image/png'); }; });
+    document.body.classList.remove('shoot'); if (!wasMin) document.body.classList.remove('min');
+  } else await new Promise((res) => { cap = () => { cap = null; composite(); comp.toBlob((bl) => { save(bl, 'charm-ar-' + Date.now() + '.png'); res(); }, 'image/png'); }; });
+  const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 0.85; requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
+  toast('Photo saved'); S.shooting = false;
+};
+let rec = null, chunks = [];
+$('rec').onclick = () => {
+  if (rec) { rec.stop(); return; }
+  if (!window.MediaRecorder) { toast('Recording is not supported in this browser'); return; }
+  composite(); const stream = comp.captureStream(30);
+  const mime = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+  rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5e6 } : undefined); chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { cap = null; const type = rec.mimeType || 'video/webm'; save(new Blob(chunks, { type }), 'charm-ar-' + Date.now() + (type.includes('mp4') ? '.mp4' : '.webm')); rec = null; $('rec').textContent = 'Record'; $('rec').classList.remove('rec'); toast('Clip saved'); };
+  cap = composite; rec.start(); $('rec').textContent = 'Stop & save'; $('rec').classList.add('rec');
+};
+window.__ar = { S, holder, camera, scene, renderer, comp, composite };
+</script>
+</body></html>

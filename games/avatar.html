@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>CHARM Avatar Creator - make a character that looks like you</title>
+<meta name="theme-color" content="#07090d">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bodoni+Moda:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/feature.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+html,body{touch-action:auto}canvas.full{touch-action:none}
+.panel{position:fixed;z-index:25;left:12px;top:calc(110px + env(safe-area-inset-top));width:352px;max-height:calc(100% - 128px - env(safe-area-inset-top));overflow:auto;padding:14px;border-radius:24px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:3px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:600 12px Inter,sans-serif;padding:9px 11px;border-radius:999px;cursor:pointer;transition:.2s;white-space:nowrap}
+.tabs button.on{background:rgba(117,197,222,.2);color:#fff}
+.pane{display:none;flex-direction:column;gap:12px}.pane.on{display:flex}
+.grp{display:flex;flex-direction:column;gap:7px}
+.grp>b{font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.pane p,.note{font:500 12.5px/1.5 Inter,sans-serif;color:var(--mut)}
+.sw{display:flex;flex-wrap:wrap;gap:7px}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.18);cursor:pointer;padding:0;transition:.15s}
+.sw button.on{border-color:#fff;transform:scale(1.14);box-shadow:0 0 0 2px rgba(117,197,222,.7)}
+.sw input[type=color]{width:28px;height:28px;border-radius:50%;border:2px dashed rgba(255,255,255,.4);padding:0;background:none;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.sl{display:grid;grid-template-columns:86px 1fr 40px;gap:8px;align-items:center;font:500 12px Inter,sans-serif;color:var(--mut)}.sl output{text-align:right;color:var(--ink)}
+.preset{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset button{padding:14px 10px;border-radius:16px;border:1px solid var(--glass-b);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;font:600 13px Inter,sans-serif;text-align:left;transition:.2s}
+.preset button small{display:block;font-weight:500;color:var(--mut);font-size:11px;margin-top:3px}
+.preset button:hover{border-color:var(--acc);background:rgba(117,197,222,.12)}
+.det{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.det i{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.4);vertical-align:middle;margin-right:5px}
+#prev{width:76px;height:76px;border-radius:16px;object-fit:cover;border:1px solid var(--glass-b);display:none}
+#status{font:500 12.5px/1.45 Inter,sans-serif;color:var(--mut)}#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+.vw{position:fixed;z-index:24;right:14px;top:calc(110px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.vw .row{padding:5px;border-radius:999px}
+#camModal{position:fixed;inset:0;z-index:50;background:rgba(5,8,12,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#camModal video{max-width:min(92vw,560px);max-height:66vh;border-radius:22px;transform:scaleX(-1);background:#000}
+#trk{position:fixed;z-index:24;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:150px;height:112px;border-radius:14px;overflow:hidden;border:1px solid var(--glass-b);display:none;background:#000}
+#trk video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#trk span{position:absolute;left:6px;bottom:4px;font:600 10px Inter,sans-serif;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
+#camwrap{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:190px;height:142px;border-radius:14px;overflow:hidden;border:1px solid var(--glass-b);z-index:24;background:#000}
+#camwrap video,#camwrap canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);object-fit:cover}
+#camstat{position:absolute;left:6px;bottom:4px;font:600 10px Inter,sans-serif;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
+@media(max-width:860px){
+ .panel{left:10px;right:10px;width:auto;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-height:44vh;border-radius:22px}
+ .vw{top:calc(70px + env(safe-area-inset-top))}
+ #trk{width:96px;height:72px;right:10px;bottom:auto;top:calc(168px + env(safe-area-inset-top))}
+ #camwrap{width:104px;height:78px;right:10px;bottom:auto;top:calc(168px + env(safe-area-inset-top))}
+}
+</style></head>
+<body>
+<canvas class="full" id="gl"></canvas>
+<div class="top">
+  <a class="brand glass" href="/"><i></i>CHARM</a>
+  <nav class="nav glass"><a href="/">Home</a><a href="/studio">Studio</a><a href="/games/live.html">Live</a><a href="/games">Games</a><a href="/storyboard">Storyboard</a></nav>
+</div>
+<div class="title"><h1>Avatar Creator</h1><p>Make a character that looks like you. Start from a selfie or build from scratch.</p></div>
+<div class="toast" id="toast"></div>
+
+<div class="vw">
+  <div class="row glass"><button class="chip on" data-v="face">Face</button><button class="chip" data-v="body">Full body</button></div>
+  <div class="row glass"><button class="chip" id="rand">Random</button><button class="chip" id="save">Save</button><button class="chip" id="png">Picture</button></div>
+  <a class="chip glass" id="toAR" href="/games/ar.html?avatar=1" style="display:none;text-align:center">View in AR</a>
+</div>
+<div id="trk"><video id="tv" playsinline muted></video><span id="tstat">starting…</span></div>
+
+<div class="panel glass" id="panel">
+  <div class="tabs" id="tabs"><button class="on" data-t="face">Face</button><button data-t="hair">Hair</button><button data-t="outfit">Outfit</button><button data-t="extras">Extras</button><button data-t="style">Style</button><button data-t="anim">Animate</button></div>
+
+  <div class="pane on" id="p_face">
+    <div class="grp"><b>Start from a selfie</b>
+      <div class="row"><img id="prev" alt=""><div style="display:flex;flex-direction:column;gap:8px;flex:1"><div class="row"><button class="btn" id="up">Upload photo</button><button class="btn ghost" id="shot">Selfie</button></div><div id="status">A clear, front-facing photo works best.</div></div></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="det" id="det" style="display:none"></div>
+      <div id="photoBox" style="display:none;flex-direction:column;gap:8px">
+        <div class="chips"><button class="chip" id="photoOn">Use my real face on the avatar</button></div>
+        <div class="sl"><span>Cartoon look</span><input type="range" id="cart" min="0" max="1" step="0.05" value="0.55"><output>0.55</output></div>
+      </div>
+    </div>
+    <div class="grp"><b>Skin tone</b><div class="sw" id="sw_skin"></div></div>
+    <div class="grp"><b>Skin texture</b><div class="chips" id="ch_skinTex"></div></div>
+    <div class="grp"><b>Eye colour</b><div class="sw" id="sw_eye"></div></div>
+    <div class="grp"><b>Face shape</b>
+      <div class="sl"><span>Face width</span><input type="range" data-k="faceWidth" min="0.85" max="1.2" step="0.01"><output></output></div>
+      <div class="sl"><span>Eye size</span><input type="range" data-k="eyeSize" min="0.8" max="1.5" step="0.01"><output></output></div>
+      <div class="sl"><span>Mouth width</span><input type="range" data-k="mouthWidth" min="0.75" max="1.3" step="0.01"><output></output></div>
+    </div>
+    <div class="grp"><b>Ears</b><div class="chips" id="ch_ears"></div></div>
+  </div>
+
+  <div class="pane" id="p_hair">
+    <div class="grp"><b>Hairstyle</b><div class="chips" id="ch_hair"></div></div>
+    <div class="grp"><b>Hair colour</b><div class="sw" id="sw_hairColor"></div></div>
+  </div>
+
+  <div class="pane" id="p_outfit">
+    <div class="grp"><b>Top</b><div class="chips" id="ch_top"></div></div>
+    <div class="grp"><b>Top colour</b><div class="sw" id="sw_topColor"></div></div>
+    <div class="grp"><b>Pattern</b><div class="chips" id="ch_topPattern"></div></div>
+    <div class="grp"><b>Bottom</b><div class="chips" id="ch_bottom"></div></div>
+    <div class="grp"><b>Bottom colour</b><div class="sw" id="sw_bottomColor"></div></div>
+    <div class="grp"><b>Shoes</b><div class="chips" id="ch_shoes"></div></div>
+    <div class="grp"><b>Shoe colour</b><div class="sw" id="sw_shoeColor"></div></div>
+  </div>
+
+  <div class="pane" id="p_extras">
+    <div class="grp"><b>Glasses</b><div class="chips" id="ch_glasses"></div></div>
+    <div class="grp"><b>Hat</b><div class="chips" id="ch_hat"></div></div>
+    <div class="grp"><b>Hat / mask / glove colour</b><div class="sw" id="sw_hatColor"></div><div class="sw" id="sw_maskColor"></div></div>
+    <div class="grp"><b>Mask</b><div class="chips" id="ch_mask"></div></div>
+    <div class="grp"><b>Cape</b><div class="chips" id="ch_cape"></div><div class="sw" id="sw_capeColor"></div></div>
+    <div class="grp"><b>More</b><div class="chips" id="tg"></div></div>
+  </div>
+
+  <div class="pane" id="p_style">
+    <div class="grp"><b>One-tap styles</b>
+      <div class="preset"><button data-p="casual">Everyday<small>hoodie and jeans</small></button><button data-p="hero">Superhero<small>suit, mask, cape</small></button><button data-p="cartoon">Cartoon<small>big head, outlines</small></button><button data-p="fantasy">Fantasy<small>robe, crown, elf ears</small></button></div>
+      <div class="note" id="presetNote">If you added a selfie, styles keep your skin, eyes and hair colour so the character still looks like you.</div>
+    </div>
+    <div class="grp"><b>Proportions</b>
+      <div class="sl"><span>Head size</span><input type="range" data-k="headScale" min="0.85" max="1.5" step="0.01"><output></output></div>
+      <div class="sl"><span>Body build</span><input type="range" data-k="build" min="0.8" max="1.25" step="0.01"><output></output></div>
+    </div>
+    <div class="grp"><b>Look</b><div class="chips" id="ch_outline"></div></div>
+  </div>
+
+  <div class="pane" id="p_anim">
+    <div class="grp"><b>Make it move</b><div class="chips" id="acts"></div></div>
+    <div class="grp"><b>Expression</b><div class="chips" id="exprs"></div></div>
+    <div class="grp"><b>Control it with your camera</b>
+      <div class="chips"><button class="chip" id="tFace">Mirror my face</button><button class="chip" id="tBody">Mirror my body</button></div>
+      <div class="note">Your expressions (blink, smile, mouth, eyebrows) and head turns drive the avatar. Body mode copies your arms and legs - step back so the camera sees you.</div>
+    </div>
+  </div>
+</div>
+
+<div id="camModal"><video id="cv" playsinline muted></video><div class="row"><button class="btn" id="snap">Capture</button><button class="btn ghost" id="snapX">Cancel</button></div></div>
+
+<script type="module">
+import { THREE, Input } from '/games/charm_games.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as A from '/games/charm_avatar.js';
+import { detectFace, buildMask, removeMask, createFaceTracker } from '/games/charm_face.js';
+import { playAction, dirsFromWL, legBob, LIMBS } from '/games/charm_motion.js';
+const $ = (id) => document.getElementById(id);
+const glc = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const gc = document.createElement('canvas'); gc.width = 4; gc.height = 256; const gx = gc.getContext('2d'); const gr = gx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#0b0f16'); gr.addColorStop(1, '#2a3446'); gx.fillStyle = gr; gx.fillRect(0, 0, 4, 256);
+const bgT = new THREE.CanvasTexture(gc); bgT.colorSpace = THREE.SRGBColorSpace; scene.background = bgT;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.25));
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(2, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x75c5de, 1.5); rim.position.set(-3, 3, -3); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.5, 48), new THREE.MeshLambertMaterial({ color: 0x3b4252 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.004; scene.add(floor);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.03, 50);
+const ctl = new OrbitControls(camera, glc); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 0.4; ctl.maxDistance = 7;
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+function toast(m, ms = 2400) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* ---------------- state ---------------- */
+const saved = A.loadSavedAvatar();
+const S = { cfg: Object.assign({}, A.DEFAULT, saved ? saved.cfg : {}), av: null, view: 'face', act: 'idle', expr: null, face: null, photoOn: false, cart: 0.55, personal: !!(saved && saved.personal), t: 0, blinkT: 2, track: null, tracking: false, bodyOn: false, input: null };
+const hp = new THREE.Vector3();
+function headPos(v) { S.av.root.updateMatrixWorld(true); const h = S.av.bones.head; if (h) h.getWorldPosition(v); else v.set(0, 1.6, 0); return v; }
+function frameView(snap) {
+  if (!S.av) return; const wide = camera.aspect < 0.9; headPos(hp);
+  const tgt = S.view === 'face' ? V3(hp.x, hp.y + 0.02, hp.z) : V3(0, 0.92, 0), dist = S.view === 'face' ? (wide ? 3.1 : 2.3) : (wide ? 5.4 : 3.8);
+  if (snap) { ctl.target.copy(tgt); camera.position.set(tgt.x, tgt.y + (S.view === 'face' ? 0.02 : 0.45), tgt.z + dist); }
+}
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+document.querySelectorAll('.vw [data-v]').forEach((b) => b.onclick = () => { S.view = b.dataset.v; document.querySelectorAll('.vw [data-v]').forEach((x) => x.classList.toggle('on', x === b)); frameView(true); });
+
+let rb = 0;
+function rebuild(keepView = true) {
+  cancelAnimationFrame(rb); rb = requestAnimationFrame(() => {
+    const old = S.av; if (old) { scene.remove(old.root); removeMask(old); }
+    const av = A.buildAvatar(S.cfg); S.av = av; scene.add(av.root); av.root.rotation.set(0, Math.PI, 0);
+    av.animate(0.016, 'idle'); av.root.updateMatrixWorld(true);
+    applyPhoto(); if (!old || !keepView) frameView(true);
+  });
+}
+function set(k, v) { S.cfg[k] = v; if (['skin', 'hairColor', 'eye'].includes(k)) S.personal = S.personal; rebuild(); syncUI(); }
+
+/* ---------------- UI builders ---------------- */
+function swatches(id, key, colors) {
+  const box = $('sw_' + key); box.innerHTML = '';
+  colors.forEach((c) => { const b = document.createElement('button'); b.style.background = c; b.dataset.c = c; b.onclick = () => set(key, c); box.appendChild(b); });
+  const inp = document.createElement('input'); inp.type = 'color'; inp.value = S.cfg[key] && S.cfg[key][0] === '#' ? S.cfg[key] : '#ffffff'; inp.oninput = () => set(key, inp.value); box.appendChild(inp);
+}
+function chips(key, values, label) {
+  const box = $('ch_' + key); box.innerHTML = '';
+  values.forEach((v) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = label ? label(v) : (v === 'none' ? 'None' : v[0].toUpperCase() + v.slice(1)); b.dataset.v = v; b.onclick = () => set(key, v); box.appendChild(b); });
+}
+const NICE = { tshirt: 'T-shirt', longsleeve: 'Long sleeve', suit: 'Suit', jeans: 'Jeans', topPattern: '' };
+swatches('', 'skin', A.SKIN_TONES); swatches('', 'eye', ['#2b1b12', '#5a3a1f', '#3a6b3a', '#2b6be0', '#7aa7d9', '#8a8f99', '#a8672a', '#7a45d1']);
+swatches('', 'hairColor', A.HAIR_COLORS); swatches('', 'topColor', A.CLOTH_COLORS); swatches('', 'bottomColor', A.CLOTH_COLORS); swatches('', 'shoeColor', A.CLOTH_COLORS);
+swatches('', 'hatColor', A.CLOTH_COLORS); swatches('', 'maskColor', A.CLOTH_COLORS); swatches('', 'capeColor', A.CLOTH_COLORS);
+chips('skinTex', A.SKIN_TEX, (v) => ({ smooth: 'Smooth', freckles: 'Freckles', stone: 'Stone', scales: 'Scales', metal: 'Metal', circuit: 'Circuit' }[v])); chips('ears', A.EARS);
+chips('hair', A.HAIR_STYLES); chips('top', A.TOPS, (v) => NICE[v] || v[0].toUpperCase() + v.slice(1)); chips('topPattern', A.PATTERNS); chips('bottom', A.BOTTOMS, (v) => NICE[v] || v[0].toUpperCase() + v.slice(1));
+chips('shoes', A.SHOES); chips('glasses', A.GLASSES); chips('hat', A.HATS); chips('mask', A.MASKS);
+{ const b = $('ch_cape'); b.innerHTML = ''; for (const [t, v] of [['No cape', false], ['Cape', true]]) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = t; c.dataset.v = String(v); c.onclick = () => set('cape', v); b.appendChild(c); } }
+{ const b = $('ch_outline'); b.innerHTML = ''; for (const [t, v] of [['Soft shading', false], ['Cartoon outline', true]]) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = t; c.dataset.v = String(v); c.onclick = () => set('outline', v); b.appendChild(c); } }
+{ const b = $('tg'); for (const [t, k] of [['Earrings', 'earrings'], ['Necklace', 'necklace'], ['Gloves', 'gloves'], ['Chest emblem', 'emblem'], ['Belt', 'belt']]) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = t; c.dataset.k = k; c.onclick = () => set(k, !S.cfg[k]); b.appendChild(c); } }
+document.querySelectorAll('input[type=range][data-k]').forEach((r) => { r.oninput = () => { S.cfg[r.dataset.k] = +r.value; r.nextElementSibling.textContent = (+r.value).toFixed(2); rebuild(); }; });
+function syncUI() {
+  for (const k of ['skin', 'eye', 'hairColor', 'topColor', 'bottomColor', 'shoeColor', 'hatColor', 'maskColor', 'capeColor']) { const box = $('sw_' + k); if (!box) continue; box.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(S.cfg[k]).toLowerCase())); const inp = box.querySelector('input'); if (inp && /^#[0-9a-f]{6}$/i.test(S.cfg[k])) inp.value = S.cfg[k]; }
+  for (const k of ['skinTex', 'ears', 'hair', 'top', 'topPattern', 'bottom', 'shoes', 'glasses', 'hat', 'mask', 'cape', 'outline']) { const box = $('ch_' + k); if (box) box.querySelectorAll('.chip').forEach((b) => b.classList.toggle('on', b.dataset.v === String(S.cfg[k]))); }
+  document.querySelectorAll('#tg .chip').forEach((b) => b.classList.toggle('on', !!S.cfg[b.dataset.k]));
+  document.querySelectorAll('input[type=range][data-k]').forEach((r) => { r.value = S.cfg[r.dataset.k]; r.nextElementSibling.textContent = (+S.cfg[r.dataset.k]).toFixed(2); });
+}
+document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p_' + b.dataset.t)); if (['outfit', 'extras', 'style', 'anim'].includes(b.dataset.t) && S.view === 'face') { S.view = 'body'; document.querySelectorAll('.vw [data-v]').forEach((x) => x.classList.toggle('on', x.dataset.v === 'body')); frameView(true); } else if (b.dataset.t === 'face' || b.dataset.t === 'hair') { S.view = 'face'; document.querySelectorAll('.vw [data-v]').forEach((x) => x.classList.toggle('on', x.dataset.v === 'face')); frameView(true); } });
+
+/* presets: keep the person's look when a selfie was used */
+const IDENT = ['skin', 'eye', 'faceWidth', 'eyeSize', 'mouthWidth', 'hairColor'];
+document.querySelectorAll('.preset button').forEach((b) => b.onclick = () => {
+  const p = Object.assign({}, A.PRESETS[b.dataset.p]); if (S.personal) for (const k of IDENT) p[k] = S.cfg[k];
+  if (S.personal && S.cfg.hair === 'none') p.hair = 'none'; if (S.personal && p.hair !== 'none' && S.cfg.hair !== 'none' && ['hero', 'casual'].includes(b.dataset.p)) p.hair = S.cfg.hair;
+  p.skinTex = S.cfg.skinTex; S.cfg = Object.assign({}, A.DEFAULT, p); rebuild(); syncUI(); toast(S.personal ? 'Style applied - still looks like you' : 'Style applied');
+});
+$('rand').onclick = () => { const r = (a) => a[Math.floor(Math.random() * a.length)]; Object.assign(S.cfg, { skin: r(A.SKIN_TONES.slice(0, 7)), hair: r(A.HAIR_STYLES), hairColor: r(A.HAIR_COLORS), top: r(A.TOPS), topColor: r(A.CLOTH_COLORS), topPattern: r(A.PATTERNS), bottom: r(A.BOTTOMS), bottomColor: r(A.CLOTH_COLORS), shoes: r(A.SHOES), shoeColor: r(A.CLOTH_COLORS), glasses: r(['none', 'none', 'round', 'square', 'shades']), hat: r(['none', 'none', 'none', 'cap', 'beanie', 'headband']), eye: r(['#2b1b12', '#5a3a1f', '#2b6be0', '#3a6b3a']) }); S.personal = false; rebuild(); syncUI(); };
+
+/* ---------------- selfie -> stylised avatar ---------------- */
+function setStatus(t, k) { const e = $('status'); e.textContent = t; e.className = k || ''; }
+async function useBitmap(src) {
+  const sc = Math.min(1, 1024 / Math.max(src.width, src.height)), cv = document.createElement('canvas'); cv.width = Math.round(src.width * sc); cv.height = Math.round(src.height * sc); cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+  const pv = $('prev'); pv.src = cv.toDataURL('image/jpeg', 0.8); pv.style.display = 'block';
+  setStatus('Reading your face…'); let d = null;
+  try { d = await detectFace(cv); } catch (e) { console.error(e); setStatus('Face finder could not load (' + (e.message || e) + '). Check your connection.', 'bad'); return; }
+  if (!d) { setStatus('No face found. Try a brighter, front-facing photo.', 'bad'); return; }
+  d.img = cv; S.face = d; window.__face = d;
+  const st = A.stylizeFromPhoto(cv, d.lm); window.__st = st;
+  S.cfg.skin = st.skin; S.cfg.eye = st.eye; S.cfg.faceWidth = st.faceWidth; S.cfg.eyeSize = st.eyeSize; S.cfg.mouthWidth = st.mouthWidth; S.cfg.hairColor = st.hairColor;
+  if (st.hair === 'none') S.cfg.hair = 'none'; else if (S.cfg.hair === 'none') S.cfg.hair = 'short';
+  S.personal = true; rebuild(); syncUI();
+  $('det').style.display = 'flex'; $('det').innerHTML = `<span><i style="background:${st.skin}"></i>Skin</span><span><i style="background:${st.hairColor}"></i>Hair</span><span><i style="background:${st.eye}"></i>Eyes</span>`;
+  $('photoBox').style.display = 'flex'; setStatus('Done. Your skin, hair and eye colour and face shape were copied onto the avatar. Pick hair, clothes and a style next.', 'ok');
+}
+$('up').onclick = () => $('file').click();
+$('file').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { await useBitmap(await createImageBitmap(f, { imageOrientation: 'from-image' })); } catch (er) { console.error(er); setStatus('Could not read that image.', 'bad'); } e.target.value = ''; };
+let camStream = null;
+$('shot').onclick = async () => { try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } }, audio: false }); $('cv').srcObject = camStream; $('camModal').style.display = 'flex'; await $('cv').play(); } catch (e) { toast('Camera not available - use Upload photo'); } };
+const closeCam = () => { if (camStream) camStream.getTracks().forEach((t) => t.stop()); camStream = null; $('camModal').style.display = 'none'; };
+$('snapX').onclick = closeCam;
+$('snap').onclick = async () => { const v = $('cv'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); closeCam(); await useBitmap(c); };
+function applyPhoto() {
+  if (!S.av) return;
+  if (S.photoOn && S.face && S.av.bones.head) { S.av.setFaceVisible(false); S.av.animate(0.001, 'idle'); S.av.root.updateMatrixWorld(true); buildMask(S.av, { img: A.cartoonize(S.face.img, S.cart), lm: S.face.lm, w: S.face.img.width, h: S.face.img.height }, { size: 1.0, up: 0, depth: 0.8, feather: 4, bright: 1 }); }
+  $('photoOn').classList.toggle('on', S.photoOn);
+}
+$('photoOn').onclick = () => { S.photoOn = !S.photoOn; S.av.setFaceVisible(!S.photoOn); if (!S.photoOn) removeMask(S.av); applyPhoto(); toast(S.photoOn ? 'Your photo is on the face (expressions pause in this mode)' : 'Back to the stylised face'); };
+$('cart').oninput = (e) => { S.cart = +e.target.value; e.target.nextElementSibling.textContent = S.cart.toFixed(2); clearTimeout(S._ct); S._ct = setTimeout(applyPhoto, 120); };
+
+/* ---------------- animation + expressions ---------------- */
+const ACTS = [['idle', 'Idle'], ['walk', 'Walk'], ['run', 'Run'], ['dance', 'Dance'], ['wave', 'Wave'], ['flex', 'Flex'], ['victory', 'Victory'], ['clap', 'Clap'], ['bow', 'Bow'], ['punch', 'Punch'], ['jump', 'Jump']];
+ACTS.forEach(([k, t]) => { const b = document.createElement('button'); b.className = 'chip' + (k === 'idle' ? ' on' : ''); b.textContent = t; b.onclick = () => { S.act = k; S.t = 0; document.querySelectorAll('#acts .chip').forEach((x) => x.classList.toggle('on', x === b)); if (k !== 'idle' && S.view === 'face') document.querySelector('.vw [data-v=body]').click(); }; $('acts').appendChild(b); });
+const EXPR = { Neutral: {}, Happy: { mouthSmileLeft: 0.9, mouthSmileRight: 0.9, eyeSquintLeft: 0.4, eyeSquintRight: 0.4, browOuterUpLeft: 0.2, browOuterUpRight: 0.2 }, Laugh: { mouthSmileLeft: 1, mouthSmileRight: 1, jawOpen: 0.7, eyeSquintLeft: 0.7, eyeSquintRight: 0.7 }, Surprised: { jawOpen: 0.75, browInnerUp: 0.9, eyeWideLeft: 0.9, eyeWideRight: 0.9, browOuterUpLeft: 0.7, browOuterUpRight: 0.7 }, Sad: { mouthFrownLeft: 0.8, mouthFrownRight: 0.8, browInnerUp: 0.8 }, Angry: { browDownLeft: 0.9, browDownRight: 0.9, mouthFrownLeft: 0.5, mouthFrownRight: 0.5, eyeSquintLeft: 0.4, eyeSquintRight: 0.4 }, Wink: { eyeBlinkLeft: 1, mouthSmileLeft: 0.6, mouthSmileRight: 0.6 } };
+Object.keys(EXPR).forEach((k) => { const b = document.createElement('button'); b.className = 'chip' + (k === 'Neutral' ? ' on' : ''); b.textContent = k; b.onclick = () => { S.expr = k === 'Neutral' ? null : EXPR[k]; S.exprKey = k; document.querySelectorAll('#exprs .chip').forEach((x) => x.classList.toggle('on', x === b)); if (S.photoOn) toast('Switch off "real face" to see expressions'); }; $('exprs').appendChild(b); });
+
+/* face tracking */
+$('tFace').onclick = async () => {
+  if (S.tracking) { S.tracking = false; $('trk').style.display = 'none'; $('tFace').classList.remove('on'); const v = $('tv'); if (v.srcObject && !S.bodyOn) v.srcObject.getTracks().forEach((t) => t.stop()); return; }
+  try {
+    $('tFace').textContent = 'Starting…'; $('trk').style.display = 'block';
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false }); const v = $('tv'); v.srcObject = stream; await v.play();
+    S.track = S.track || await createFaceTracker(); S.tracking = true; $('tFace').classList.add('on'); $('tFace').textContent = 'Mirror my face'; if (S.photoOn) { S.photoOn = false; removeMask(S.av); S.av.setFaceVisible(true); applyPhoto(); }
+    if (S.view !== 'face') document.querySelector('.vw [data-v=face]').click();
+  } catch (e) { console.error(e); $('trk').style.display = 'none'; $('tFace').textContent = 'Mirror my face'; toast('Could not start the camera or face tracker'); }
+};
+$('tBody').onclick = async () => {
+  if (S.bodyOn) { S.bodyOn = false; $('tBody').classList.remove('on'); const w = document.getElementById('camwrap'); if (w) w.style.display = 'none'; return; }
+  S.input = S.input || new Input(); $('tBody').textContent = 'Starting…'; const ok = await S.input.enableWebcam(); $('tBody').textContent = 'Mirror my body';
+  if (!ok) { toast('Camera is needed for body mirroring'); return; } S.bodyOn = true; $('tBody').classList.add('on'); const w = document.getElementById('camwrap'); if (w) w.style.display = ''; document.querySelector('.vw [data-v=body]').click();
+};
+
+/* ---------------- save / picture ---------------- */
+$('save').onclick = () => { try { A.saveAvatar(S.cfg, { personal: S.personal }); if (S.face) { import('/games/charm_face.js').then((m) => m.saveFace(S.face, {})); } toast('Saved. It will appear as "My avatar" in AR.'); $('toAR').style.display = ''; } catch (e) { toast('Could not save (storage blocked)'); } };
+$('png').onclick = () => { renderer.render(scene, camera); const a = document.createElement('a'); a.href = glc.toDataURL('image/png'); a.download = 'charm-avatar-' + Date.now() + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+if (saved) $('toAR').style.display = '';
+
+/* ---------------- loop ---------------- */
+const clock = new THREE.Clock(); let tfail = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta()); S.t += dt; const av = S.av; if (!av) return;
+  if (S.input && S.bodyOn) { S.input.updateCam(dt); const c = S.input.cam; if (c.on && c.visible && c.wl) { const d = dirsFromWL(c.wl); if (d) av.animate(dt, 'idle', { dirsOverride: d, bobOverride: legBob(d), smooth: 22 }); else av.animate(dt, 'idle'); } else av.animate(dt, 'idle'); }
+  else playAction(av, S.act, dt, S.t);
+  // face: tracking > chosen expression > idle blink
+  if (S.tracking && S.track) {
+    const r = S.track.detect($('tv')); $('tstat').textContent = r && r.lost ? 'no face' : 'tracking';
+    if (r && r.scores) { av.applyFace(r.scores, true, 0.55); if (!S.photoOn) av.setHeadPose(-r.yaw * 0.9, r.pitch * 0.9, -r.roll * 0.9); }
+  } else if (!S.photoOn) {
+    S.blinkT -= dt; const base = S.expr || {}; const sc = Object.assign({}, base); if (S.blinkT < 0.12 && !('eyeBlinkLeft' in base)) { sc.eyeBlinkLeft = 1; sc.eyeBlinkRight = 1; } if (S.blinkT < 0) S.blinkT = 2.5 + Math.random() * 3;
+    const full = { eyeBlinkLeft: 0, eyeBlinkRight: 0, eyeSquintLeft: 0, eyeSquintRight: 0, eyeWideLeft: 0, eyeWideRight: 0, mouthSmileLeft: 0, mouthSmileRight: 0, mouthFrownLeft: 0, mouthFrownRight: 0, jawOpen: 0, browInnerUp: 0, browDownLeft: 0, browDownRight: 0, browOuterUpLeft: 0, browOuterUpRight: 0, mouthPucker: 0, mouthStretchLeft: 0, mouthStretchRight: 0 };
+    av.applyFace(Object.assign(full, sc), false, 0.3); av.setHeadPose(Math.sin(S.t * 0.6) * 0.06, 0, 0);
+  }
+  if (S.view === 'face' && av.bones.head) { headPos(hp); ctl.target.y += ((hp.y + 0.02) - ctl.target.y) * 0.12; }
+  ctl.update(); renderer.render(scene, camera);
+});
+syncUI(); rebuild(false);
+setTimeout(() => frameView(true), 200);
+window.__av = { S, A, rebuild, set, scene, camera, renderer, ctl };
+</script>
+</body></html>
