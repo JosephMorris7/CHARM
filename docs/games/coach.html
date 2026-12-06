@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>CHARM Coach - learn any dance, train with feedback</title>
+<title>CHARM Coach - fitness trainer with live feedback</title>
 <meta name="theme-color" content="#07090d">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bodoni+Moda:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/CHARM/games/feature.css">
@@ -67,36 +67,18 @@ html,body{touch-action:auto}canvas.full{touch-action:none}
   <a class="brand glass" href="/CHARM/"><i></i>CHARM</a>
   <nav class="nav glass"><a href="/CHARM/">Home</a><a href="/CHARM/studio.html">Studio</a><a href="/CHARM/games/live.html">Live</a><a href="/CHARM/games/games.html">Games</a><a href="/CHARM/storyboard.html">Storyboard</a></nav>
 </div>
-<div class="title"><h1>Coach</h1><p>Learn any dance from a video, or train squats, push-ups and more with live feedback.</p></div>
+<div class="title"><h1>Coach</h1><p>Train squats, push-ups, lunges and more with live rep counting and form feedback.</p></div>
 <div class="toast" id="toast"></div>
 <div class="lbl glass" id="lblC">COACH</div><div class="lbl glass" id="lblY">YOU</div>
-<video id="refv" playsinline></video>
 <div id="hud"><div class="card glass"><b id="hScore">0</b><span id="hSl">Accuracy</span></div><div class="card glass"><b id="hA">0</b><span id="hAl">Points</span></div><div class="card glass"><b id="hB">0:00</b><span id="hBl">Time</span></div><button class="btn ghost" id="hStop" style="align-self:center">Stop</button></div>
 <div id="tip" class="glass"></div>
 <div id="big"></div>
 
 <div class="panel glass" id="panel">
-  <div class="tabs" id="tabs"><button class="on" data-t="dance">Learn a dance</button><button data-t="fit">Fitness</button><button data-t="prog">Progress</button></div>
+  <div class="tabs" id="tabs"><button class="on" data-t="fit">Fitness</button><button data-t="prog">Progress</button></div>
   <div class="strip" id="chars"><span class="chip on"><span class="sp"></span>Loading</span></div>
 
-  <div class="pane on" id="p_dance">
-    <h3>1 · Pick a dance</h3>
-    <label class="drop" id="drop" for="vfile"><b>Upload a dance video</b><span class="note">Any video of one person dancing, full body in view. 5-60 seconds works best.</span></label>
-    <input type="file" id="vfile" accept="video/*" hidden>
-    <button class="btn ghost" id="sample">Or try a built-in sample dance</button>
-    <div id="xprog" style="display:none"><div class="note" id="xmsg">Reading the dance…</div><div class="bar"><i id="xbar"></i></div></div>
-    <div id="dready" style="display:none;flex-direction:column;gap:10px">
-      <h3>2 · Practice settings</h3>
-      <div class="note" id="dinfo"></div>
-      <div class="row" id="spd"><button class="chip" data-s="0.5">0.5×</button><button class="chip" data-s="0.75">0.75×</button><button class="chip on" data-s="1">1×</button></div>
-      <div class="sl"><span>From</span><input type="range" id="segA" min="0" max="100" value="0"><output id="segAo">0s</output></div>
-      <div class="sl"><span>To</span><input type="range" id="segB" min="0" max="100" value="100"><output id="segBo">0s</output></div>
-      <div class="row"><button class="btn ghost" id="prev">Watch it</button><button class="btn" id="startD">Start practice</button></div>
-      <div class="note">Stand where the camera sees your whole body. Dance like looking in a mirror: your right arm copies the avatar's arm on the same side of the screen.</div>
-    </div>
-  </div>
-
-  <div class="pane" id="p_fit">
+  <div class="pane on" id="p_fit">
     <h3>Pick an exercise</h3>
     <div class="grid2" id="exs"></div>
     <div class="note" id="exHint"></div>
@@ -137,7 +119,7 @@ addEventListener('resize', resize); resize();
 function toast(m, ms = 2400) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ---------------- state ---------------- */
-const S = { tab: 'dance', list: [], idx: 0, coach: null, you: null, motion: null, speed: 1, mode: 'idle', ex: 'squat', input: null,
+const S = { tab: 'fit', list: [], idx: 0, coach: null, you: null, motion: null, speed: 1, mode: 'idle', ex: 'squat', input: null,
   userD: null, segA: 0, segB: 1, t0: 0, tau: 0, rec: [], total: 0, streak: 0, best: 0, scoreS: 0, tipT: 0, lagHist: [], counter: null, setStart: 0, repLog: [], demoT: 0, vurl: null };
 const you0 = new THREE.Vector3();
 
@@ -169,14 +151,13 @@ function layout() {
 document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => {
   if (S.mode === 'count' || S.mode === 'play') return;
   S.tab = b.dataset.t; document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
-  for (const t of ['dance', 'fit', 'prog']) $('p_' + t).classList.toggle('on', t === S.tab);
+  for (const t of ['fit', 'prog']) $('p_' + t).classList.toggle('on', t === S.tab);
   if (S.tab === 'prog') drawProgress(); layout();
 });
 const exs = $('exs');
 for (const [k, e] of Object.entries(EXERCISES)) { const b = document.createElement('button'); b.className = 'ex' + (k === S.ex ? ' on' : ''); b.innerHTML = `${e.name}<small>${e.demo ? 'with demo' : 'side view'}</small>`; b.onclick = () => { S.ex = k; document.querySelectorAll('.ex').forEach((x) => x.classList.toggle('on', x === b)); $('exHint').textContent = e.hint; layout(); }; exs.appendChild(b); }
 $('exHint').textContent = EXERCISES[S.ex].hint;
 $('target').oninput = (e) => $('targetO').textContent = e.target.value;
-document.querySelectorAll('#spd .chip').forEach((b) => b.onclick = () => { S.speed = +b.dataset.s; document.querySelectorAll('#spd .chip').forEach((x) => x.classList.toggle('on', x === b)); });
 
 /* ---------------- camera + pose (reuses the same tracker as Live) ---------------- */
 async function ensureCam() {
@@ -192,54 +173,13 @@ function userPose() {
   S.userD = d; return d;
 }
 
-/* ---------------- dance: read a video ---------------- */
-$('vfile').onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return; e.target.value = '';
-  const v = $('refv'); if (S.vurl) URL.revokeObjectURL(S.vurl); S.vurl = URL.createObjectURL(f); v.src = S.vurl; v.muted = true;
-  try { await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('unsupported video')); }); } catch (er) { toast('Could not open that video'); return; }
-  if (!(v.duration > 1)) { toast('Video is too short'); return; }
-  $('xprog').style.display = ''; $('dready').style.display = 'none'; $('xbar').style.width = '0';
-  try {
-    S.motion = await extractMotion(v, (p) => { $('xbar').style.width = (p * 100).toFixed(0) + '%'; $('xmsg').textContent = 'Reading the dance… ' + (p * 100).toFixed(0) + '%'; }, { name: f.name, maxSeconds: 60 });
-  } catch (er) { console.error(er); $('xmsg').textContent = 'Could not read the dance (' + (er.message || er) + ')'; return; }
-  motionReady();
-};
-$('sample').onclick = () => {
-  if (!S.coach) return; const fps = 12, frames = [], dur = 14;
-  for (let i = 0; i < fps * dur; i++) { const t = i / fps, p = S.coach._dance(t * 0.9).dirs, d = {}; for (const k of LIMBS) d[k] = p[k].slice(); frames.push({ t, d, p: null }); }
-  S.motion = { fps, dur, frames, missing: 0, name: 'Sample dance', sample: true }; $('refv').removeAttribute('src'); motionReady();
-};
-function motionReady() {
-  const m = S.motion; $('xprog').style.display = 'none'; $('dready').style.display = 'flex';
-  const found = m.frames.length - m.missing;
-  $('dinfo').textContent = `${m.name} · ${m.dur.toFixed(1)}s · body found in ${found} of ${m.frames.length} frames` + (found < m.frames.length * 0.6 ? ' - the dancer was often out of view, results may be rough' : '');
-  for (const [id, o, v] of [['segA', 'segAo', 0], ['segB', 'segBo', 100]]) { $(id).value = v; $(o).textContent = (m.dur * v / 100).toFixed(0) + 's'; }
-  toast('Dance ready - press Start practice');
-}
-for (const [id, o] of [['segA', 'segAo'], ['segB', 'segBo']]) $(id).oninput = () => { let a = +$('segA').value, b = +$('segB').value; if (b - a < 8) { if (id === 'segA') { a = b - 8; $('segA').value = Math.max(0, a); } else { b = a + 8; $('segB').value = Math.min(100, b); } } $('segAo').textContent = (S.motion.dur * +$('segA').value / 100).toFixed(0) + 's'; $('segBo').textContent = (S.motion.dur * +$('segB').value / 100).toFixed(0) + 's'; };
-
 /* ---------------- session control ---------------- */
 function showHud(on, labels) { $('hud').style.display = on ? 'flex' : 'none'; document.body.classList.toggle('playing', on); if (labels) { $('hAl').textContent = labels[0]; $('hBl').textContent = labels[1]; $('hSl').textContent = labels[2] || 'Accuracy'; } }
 function big(t) { const b = $('big'); b.style.display = t ? 'flex' : 'none'; b.textContent = t || ''; }
 function setTip(t) { const e = $('tip'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
 async function countdown() { for (const n of [3, 2, 1]) { big(n); await new Promise((r) => setTimeout(r, 900)); if (S.mode !== 'count') return false; } big('Go'); setTimeout(() => big(''), 500); return true; }
 
-let prevMode = false;
-$('prev').onclick = () => {
-  if (!S.motion || S.mode !== 'idle') return; const v = $('refv'); S.mode = 'preview'; S.t0 = performance.now(); S.tau = S.motion.dur * +$('segA').value / 100;
-  S.segA = S.tau; S.segB = S.motion.dur * +$('segB').value / 100; showHud(false);
-  if (v.src) { v.style.display = 'block'; v.muted = false; v.currentTime = S.segA; v.playbackRate = S.speed; v.play().catch(() => { v.muted = true; v.play(); }); }
-};
-$('startD').onclick = async () => {
-  if (!S.motion || (S.mode !== 'idle' && S.mode !== 'preview')) return; stopRef();
-  if (!(await ensureCam())) return;
-  S.mode = 'count'; S.segA = S.motion.dur * +$('segA').value / 100; S.segB = S.motion.dur * +$('segB').value / 100; showHud(true, ['Points', 'Streak']); setTip('Get in position - full body in view');
-  S.rec = []; S.total = 0; S.streak = 0; S.best = 0; S.scoreS = 0; S.lagHist = []; S.limbAcc = {}; S.kind = 'dance';
-  if (!(await countdown())) return;
-  const v = $('refv'); if (S.motion.sample === undefined && v.src) { v.style.display = 'block'; v.muted = false; v.currentTime = S.segA; v.playbackRate = S.speed; v.play().catch(() => { v.muted = true; v.play(); }); }
-  S.t0 = performance.now(); S.tau = S.segA; S.mode = 'play'; setTip('');
-};
-function stopRef() { const v = $('refv'); v.pause(); v.style.display = 'none'; }
+function stopRef() {}
 $('startF').onclick = async () => {
   if (S.mode !== 'idle') return; if (!(await ensureCam())) return;
   S.mode = 'count'; S.kind = S.ex; S.counter = new Counter(S.ex); S.repLog = []; S.target = +$('target').value; S.demoT = 0; S.scoreS = 0; S.flog = [];
@@ -250,7 +190,7 @@ $('hStop').onclick = () => { if (S.mode === 'count') { S.mode = 'idle'; showHud(
 function endSession(manual) {
   if (S.mode !== 'play') { S.mode = 'idle'; showHud(false); big(''); setTip(''); stopRef(); return; }
   S.mode = 'idle'; showHud(false); setTip(''); stopRef();
-  if (S.kind === 'dance') finishDance(); else finishFit();
+  finishFit();
 }
 
 /* ---------------- main loop ---------------- */
@@ -265,21 +205,13 @@ renderer.setAnimationLoop(() => {
   // coach
   let refD = null;
   if (S.coach && S.coach.root.visible) {
-    if (S.mode === 'preview' || S.mode === 'play') {
-      if (S.tab === 'dance') {
-        S.tau = S.segA + (now - S.t0) / 1000 * S.speed; refD = motionAt(S.motion, S.tau);
-        S.coach.animate(dt, 'idle', { dirsOverride: refD, bobOverride: legBob(refD), smooth: 22 });
-        if (S.tau >= S.segB) { if (S.mode === 'play') endSession(); else { S.t0 = now; S.tau = S.segA; const v = $('refv'); if (v.src) v.currentTime = S.segA; } }
-      }
-    }
     if (S.tab === 'fit') {
       S.demoT += dt; const per = { squat: 3.2, lunge: 3.6, jack: 1.1, press: 2.6 }[S.ex] || 3; const dd = DEMO[S.ex] ? DEMO[S.ex]((S.demoT / per) % 1) : null;
       if (dd) { refD = dd; S.coach.animate(dt, 'idle', { dirsOverride: dd, bobOverride: legBob(dd), smooth: 22 }); } else S.coach.animate(dt, 'idle');
-    } else if (S.tab !== 'dance' || (S.mode !== 'preview' && S.mode !== 'play')) S.coach.animate(dt, 'idle');
+    } else S.coach.animate(dt, 'idle');
   }
   // scoring
-  if (S.mode === 'play' && S.kind === 'dance') scoreDance(dt, ud, now);
-  if (S.mode === 'play' && S.kind !== 'dance') fitStep(dt, now);
+  if (S.mode === 'play') fitStep(dt, now);
   if (S.mode === 'play' || S.mode === 'count') {
     if (S.mode === 'play' && !ud) setTip('I can’t see you - step back so your whole body is in view');
   }
@@ -288,63 +220,9 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 
-/* ---------------- dance scoring ---------------- */
-const LAGS = [0, 0.12, 0.24, 0.36, 0.5, -0.12];
-function scoreDance(dt, ud, now) {
-  if (!ud) { S.scoreS *= 1 - dt; $('hScore').textContent = Math.round(S.scoreS * 100); return; }
-  let best = null, bl = 0;
-  for (const lag of LAGS) { const r = motionAt(S.motion, Math.max(S.segA, S.tau - lag)); const sc = scoreDirs(ud, r); if (sc && (!best || sc.score > best.score + 0.015)) { best = sc; bl = lag; best.ref = r; } }
-  if (!best) return;
-  S.scoreS += (best.score - S.scoreS) * Math.min(1, dt * 6);
-  S.total += best.score * dt * 60 * S.speed; S.lagHist.push(bl);
-  if (best.score >= 0.7) { S.streak += dt; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
-  for (const k of Object.keys(best.limbs)) { const a = S.limbAcc[k] || (S.limbAcc[k] = { s: 0, n: 0 }); a.s += best.limbs[k].s; a.n++; }
-  S.rec.push({ t: S.tau, u: JSON.parse(JSON.stringify(ud)), r: best.ref, s: best.score });
-  $('hScore').textContent = Math.round(S.scoreS * 100); $('hA').textContent = Math.round(S.total); $('hB').textContent = S.streak.toFixed(0) + 's';
-  tipAge += dt; if (tipAge > 0.8) { tipAge = 0; const tip = best.score < 0.62 ? tipFor(ud, best.ref, best.limbs) : (best.score > 0.85 ? 'Nice - keep it up' : ''); setTip(tip); }
-  const left = Math.max(0, S.segB - S.tau); if (left < 1) setTip('Last moves!');
-}
-function limbBars() {
-  const groups = [['Right arm', ['lArm', 'lFore']], ['Left arm', ['rArm', 'rFore']], ['Right leg', ['lUp', 'lLeg']], ['Left leg', ['rUp', 'rLeg']]], out = [];
-  for (const [nm, ks] of groups) { let s = 0, n = 0; for (const k of ks) { const a = S.limbAcc[k]; if (a && a.n) { s += a.s / a.n; n++; } } out.push([nm, n ? s / n : null]); }
-  return out;
-}
 function stars(p) { const n = p >= 85 ? 3 : p >= 65 ? 2 : p >= 40 ? 1 : 0; return '★'.repeat(n) + '☆'.repeat(3 - n); }
-function finishDance() {
-  const n = S.rec.length; if (n < 10) { toast('Not enough of you was visible to score this. Try again with your whole body in view.', 3500); return; }
-  const avg = S.rec.reduce((p, r) => p + r.s, 0) / n * 100, lag = S.lagHist.reduce((p, c) => p + c, 0) / Math.max(1, S.lagHist.length);
-  const timing = Math.abs(lag) < 0.1 ? 'On the beat' : lag > 0 ? `About ${lag.toFixed(1)}s behind` : `About ${(-lag).toFixed(1)}s ahead`;
-  saveHist({ kind: 'dance', name: S.motion.name.replace(/\.[^.]+$/, ''), score: Math.round(avg), reps: 0, dur: Math.round(S.segB - S.segA) });
-  const bars = limbBars().map(([nm, v]) => `<div class="limb"><span>${nm}</span><div class="bar"><i style="width:${v === null ? 0 : Math.round(v * 100)}%"></i></div><span>${v === null ? '-' : Math.round(v * 100)}</span></div>`).join('');
-  $('resBox').innerHTML = `<h2>${S.motion.name.replace(/\.[^.]+$/, '')}</h2><div class="stars">${stars(avg)}</div>
-   <div class="kpis"><div class="kpi"><b>${Math.round(avg)}%</b><span>Accuracy</span></div><div class="kpi"><b>${Math.round(S.total)}</b><span>Points</span></div><div class="kpi"><b>${S.best.toFixed(0)}s</b><span>Best streak</span></div><div class="kpi"><b style="font-size:16px;line-height:2">${timing}</b><span>Timing</span></div></div>
-   <div class="two"><div><div class="leg"><span><i style="background:#75c5de"></i>Reference</span><span><i style="background:#fff"></i>You</span></div><canvas id="rp" width="420" height="420"></canvas>
-   <canvas id="tl" width="420" height="64" style="margin-top:8px"></canvas><div class="row" style="margin-top:8px"><button class="btn ghost" id="rpPlay">Pause</button><input type="range" id="rpSl" min="0" max="${n - 1}" value="0" style="flex:1"></div></div>
-   <div><h3 style="font:600 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:6px">Where you matched</h3>${bars}<div class="note" style="margin-top:10px">The line under the picture shows your accuracy over the dance. Dips are the moves to practise.</div></div></div>
-   <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="rClose">Close</button><button class="btn" id="rAgain">Practice again</button></div>`;
-  openRes(); replay(S.rec);
-}
-function openRes() { $('res').style.display = 'flex'; $('rClose').onclick = closeRes; $('rAgain').onclick = () => { closeRes(); (S.kind === 'dance' ? $('startD') : $('startF')).click(); }; }
-function closeRes() { $('res').style.display = 'none'; S.replayStop && S.replayStop(); }
-function replay(rec) {
-  const cv = $('rp'), ctx = cv.getContext('2d'), tl = $('tl'), tx = tl.getContext('2d'); let i = 0, playing = true, last = performance.now(), stop = false;
-  S.replayStop = () => { stop = true; };
-  // timeline
-  tx.clearRect(0, 0, 420, 64); tx.strokeStyle = 'rgba(255,255,255,.12)'; tx.beginPath(); tx.moveTo(0, 32); tx.lineTo(420, 32); tx.stroke();
-  tx.beginPath(); rec.forEach((r, k) => { const x = k / (rec.length - 1) * 420, y = 60 - r.s * 56; k ? tx.lineTo(x, y) : tx.moveTo(x, y); }); tx.strokeStyle = '#75c5de'; tx.lineWidth = 2; tx.stroke();
-  const sl = $('rpSl'); sl.oninput = () => { i = +sl.value; playing = false; $('rpPlay').textContent = 'Play'; draw(); };
-  $('rpPlay').onclick = () => { playing = !playing; $('rpPlay').textContent = playing ? 'Pause' : 'Play'; };
-  function draw() {
-    const r = rec[Math.min(i, rec.length - 1)]; ctx.clearRect(0, 0, 420, 420);
-    ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(0, 404, 420, 2);
-    drawSkeleton(ctx, r.r, 210, 214, 215, 'rgba(117,197,222,.95)', 7); drawSkeleton(ctx, r.u, 210, 214, 215, 'rgba(255,255,255,.92)', 4);
-    ctx.fillStyle = '#fff'; ctx.font = '600 13px Inter'; ctx.fillText(Math.round(r.s * 100) + '%', 12, 22);
-    sl.value = i; tx.save(); tx.putImageData(tl._base || tx.getImageData(0, 0, 420, 64), 0, 0); tx.restore();
-  }
-  tl._base = tx.getImageData(0, 0, 420, 64);
-  (function tick(t) { if (stop) return; if (playing) { const adv = Math.max(1, Math.round((t - last) / (1000 / 30))); if (t - last > 1000 / 30) { i = (i + adv) % rec.length; last = t; } } else last = t; draw(); const m = tl.getContext('2d'); m.fillStyle = '#fff'; m.fillRect(i / rec.length * 420, 0, 2, 64); requestAnimationFrame(tick); })(performance.now());
-}
-
+function openRes() { $('res').style.display = 'flex'; $('rClose').onclick = closeRes; $('rAgain').onclick = () => { closeRes(); $('startF').click(); }; }
+function closeRes() { $('res').style.display = 'none';  }
 /* ---------------- fitness ---------------- */
 function fitStep(dt, now) {
   const c = S.input.cam, el = (now - S.setStart) / 1000;
@@ -384,6 +262,6 @@ function drawProgress() {
   $('plist').innerHTML = h.slice(-6).reverse().map((r) => `${new Date(r.ts).toLocaleDateString()} · ${r.name} · <b style="color:#fff">${r.score}</b>${r.reps ? ' · ' + r.reps + ' reps' : ''}`).join('<br>') || 'No sessions yet.';
 }
 $('clearH').onclick = () => { if (confirm('Delete all saved sessions on this device?')) { localStorage.removeItem('charm.coach.hist'); drawProgress(); } };
-window.__coach = { S, scoreDirs, dirsFromWL, Counter, extractMotion, motionAt, finishDance, finishFit, hist };
+window.__coach = { S, scoreDirs, dirsFromWL, Counter, extractMotion, motionAt, finishFit, hist };
 </script>
 </body></html>

@@ -74,7 +74,6 @@ body.min .sheet{display:none}body.min #hide{display:block}body.shoot #hide{displ
 import { THREE, fetchCharacters, loadAvatar } from '/CHARM/games/charm_games.js';
 import { applySavedFace, loadSavedFace, removeMask } from '/CHARM/games/charm_face.js';
 import { playAction } from '/CHARM/games/charm_motion.js';
-import { buildAvatar, loadSavedAvatar } from '/CHARM/games/charm_avatar.js';
 const $ = (id) => document.getElementById(id);
 const glc = $('gl'), vid = $('cam');
 const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, preserveDrawingBuffer: false });
@@ -107,7 +106,7 @@ async function pick(i) {
   const my = (S.tok = (S.tok || 0) + 1);
   tag('Loading ' + c.name + '…');
   try {
-    const av = c.custom ? buildAvatar(c.cfg) : await loadAvatar(c.preview_glb); if (my !== S.tok) return;
+    const av = await loadAvatar(c.preview_glb); if (my !== S.tok) return;
     if (S.av) { holder.remove(S.av.root); removeMask(S.av); }
     S.av = av; holder.add(av.root); av.root.position.set(0, 0, 0); av.root.rotation.set(0, 0, 0);
     av.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
@@ -122,11 +121,10 @@ function apply() {
 }
 (async () => {
   S.list = await fetchCharacters();
-  const mine = loadSavedAvatar(); if (mine) S.list.unshift({ id: 'my-avatar', name: 'My avatar', custom: true, cfg: mine.cfg });
   const box = $('chars'); box.innerHTML = '';
   if (!S.list.length) { box.innerHTML = '<span class="chip">No characters found - open through the CHARM server</span>'; return; }
   S.list.forEach((c, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = c.name; b.onclick = () => pick(i); box.appendChild(b); });
-  const want = new URLSearchParams(location.search).get('char'); const wi = want ? S.list.findIndex((c) => c.id === want) : (new URLSearchParams(location.search).get('avatar') && mine ? 0 : -1);
+  const want = new URLSearchParams(location.search).get('char'); const wi = want ? S.list.findIndex((c) => c.id === want) : -1;
   pick(wi >= 0 ? wi : 0);
 })();
 document.querySelectorAll('#acts .chip').forEach((b) => { b.onclick = () => { S.act = b.dataset.a; S.t0 = 0; S.walkTo = null; document.querySelectorAll('#acts .chip').forEach((x) => x.classList.toggle('on', x === b)); }; });
