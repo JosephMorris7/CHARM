@@ -119,7 +119,8 @@ kbd{background:#ffffff1f;border-radius:6px;padding:1px 7px;font:600 11.5px Inter
   .cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cats button{font:600 11px Inter,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#c9d1e2;cursor:pointer}.cats button.on{background:#ffcf4a;color:#1b1400;border-color:#ffcf4a}
 
 /* ---------------- touch controls + small screens */
-#tc,#rotate{display:none}
+#tc,#rotate,#btnAuto{display:none}
+body.touch #btnAuto{display:inline-block}
 body.touch{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch canvas{touch-action:none}
 body.touch .scr,body.touch .card,body.touch #garage .pan{touch-action:pan-y}
@@ -155,11 +156,12 @@ body.touch #stat{display:none}
  #list{top:8px;left:8px;width:132px;padding:6px 9px}#list .mn,#bag{display:none}#list li{font-size:11px;padding:1px 0}
  #timer{top:8px;padding:4px 12px}#timer .v{font-size:22px}#timer .l{display:none}
  #mini{top:8px;right:8px;width:92px;padding:4px}#mini canvas{width:84px;height:84px}
- #hudBtns{top:64px;left:50%;right:auto;transform:translateX(-50%)}#hudBtns .pillbtn{padding:6px 12px;font-size:12px}
- #say{top:112px}
- #tc button{width:76px;height:76px}#tc .tcR .gas{width:92px;height:92px}#tc .tcR .sm{width:84px;height:38px}
- body.touch #speedo{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 158px)}
- body.touch #objective{max-width:86vw;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 222px)}
+ #hudBtns{top:104px;left:146px;right:auto;transform:none;flex-wrap:nowrap}#hudBtns .pillbtn{padding:6px 10px;font-size:11.5px;white-space:nowrap}
+ #say{top:146px}
+ #garage{align-items:flex-end}#garage .pan{margin:0 auto 10px;width:min(430px,94vw);max-height:58vh;overflow:auto;padding:14px 16px}#garage h2{font-size:30px}#garage .note{display:none}.sw{margin:8px 0}
+ #tc button{width:64px;height:64px;border-radius:20px}#tc .tcL{gap:8px}#tc .tcR{gap:8px}#tc .tcR .gas{width:84px;height:84px}#tc .tcR .sm{width:76px;height:36px;font-size:11px}
+ body.touch #speedo{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 140px)}
+ body.touch #objective{max-width:86vw;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 204px)}
 }
 </style>
 </head>
@@ -209,7 +211,7 @@ body.touch #stat{display:none}
   <div class="gl" id="timer"><div class="v" id="tv">3:20</div><div class="l">Until breakfast</div></div>
   <div class="gl" id="mini"><canvas id="mm" width="340" height="340"></canvas></div>
   <div class="gl" id="stat"><div>🥚 Eggs: <b id="stEggs">6/6</b></div><div>💥 Crashes: <b id="stCrash">0</b></div><div>🩹 Damaged: <b id="stDmg">0</b></div><div>⭐ Shortcuts: <b id="stSc">0</b></div></div>
-  <div id="hudBtns"><button class="pillbtn alt sm" id="btnPause">⏸ Pause</button><button class="pillbtn alt sm" id="btnHorn" aria-label="Horn">📣</button></div>
+  <div id="hudBtns"><button class="pillbtn alt sm" id="btnPause">⏸ Pause</button><button class="pillbtn alt sm" id="btnHorn" aria-label="Horn">📣</button><button class="pillbtn alt sm" id="btnAuto">Auto-gas: ON</button></div>
   <div id="tc"><div class="tcL"><button data-k="ArrowLeft" aria-label="Steer left">◀</button><button data-k="ArrowRight" aria-label="Steer right">▶</button></div>
     <div class="tcR"><button class="sm" data-k="ShiftLeft">NITRO</button><button class="sm" data-k="Space">DRIFT</button><button class="brk" data-k="ArrowDown">BRAKE</button><button class="gas" data-k="ArrowUp">GAS</button></div></div>
   <div id="rotate" onclick="this.remove()">📱 Turn your phone sideways for the best view (tap to hide)</div>

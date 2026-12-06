@@ -22,6 +22,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.domElement.className = 'game'; document.body.prepend(renderer.domElement);
 renderer.shadowMap.enabled = SAVE.shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 700);
+const portrait = () => innerWidth / innerHeight < 0.9;
 function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
@@ -97,9 +98,13 @@ const arrow3 = new THREE.Group(); arrow3.scale.setScalar(0.45);
 
 /* =============================================================================== input */
 const input = new Input();
+let autoGas = true; try { autoGas = localStorage.getItem('charm.mom.auto') !== '0'; } catch (e) { /* ignore */ }
 /* on-screen controls for phones and tablets */
 if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
   document.body.classList.add('touch');
+  const ab = $('btnAuto'), paint = () => { ab.textContent = autoGas ? 'Auto-gas: ON' : 'Auto-gas: OFF'; ab.style.outline = autoGas ? '2px solid #75C5DE' : 'none'; };
+  ab.onclick = () => { autoGas = !autoGas; try { localStorage.setItem('charm.mom.auto', autoGas ? '1' : '0'); } catch (e) { /* ignore */ } paint(); toast(autoGas ? 'Auto-gas on: the ride moves by itself, use BRAKE to stop' : 'Auto-gas off: hold GAS to go'); }; paint();
+  $('tc').addEventListener('contextmenu', (e) => e.preventDefault());
   document.querySelectorAll('#tc button[data-k]').forEach((el) => {
     const k = el.dataset.k;
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.classList.add('on'); input.keys.add(k); try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } });
@@ -115,6 +120,7 @@ function readControls() {
   let steer = 0, thr = 0, brk = 0, hb = false, boost = false;
   if (input.down('ArrowLeft', 'KeyA')) steer -= 1; if (input.down('ArrowRight', 'KeyD')) steer += 1;
   if (input.down('ArrowUp', 'KeyW')) thr = 1; if (input.down('ArrowDown', 'KeyS')) brk = 1;
+  if (autoGas && document.body.classList.contains('touch') && !brk) thr = 1;
   hb = input.down('Space'); boost = input.down('ShiftLeft', 'ShiftRight');
   const cam = input.cam;
   if (cam.on && cam.calibrated && cam.visible && cam.feat && cam.base) {
@@ -196,7 +202,7 @@ async function gBuild() {
     $('sw').querySelectorAll('button').forEach((b) => { b.onclick = () => { ci = +b.dataset.c; gBuild(); }; }); }
   const nv = await buildVehicleAsync(def, COLORS[ci]); if (tok !== gTok) return;
   if (gV) gScene.remove(gV.group);
-  gV = nv; gV.group.position.set(2.4, 0.18, 0); gScene.add(gV.group); gCamD = 6 + (def.len || 3) * 1.6;
+  gV = nv; gV.group.position.set(portrait() ? (state === 'char' ? 1.0 : 0) : 2.4, 0.18, state === 'char' && portrait() ? -0.6 : 0); gScene.add(gV.group); gCamD = 6 + (def.len || 3) * 1.6;
 }
 let gCamD = 12.5;
 function openGarage() { state = 'garage'; show('garage'); gBuild(); }
@@ -208,7 +214,7 @@ $('vGo').onclick = async () => {
   SAVE.vehicle = vi; SAVE.color = ci; SAVE.save();
   state = 'char'; $('garage').classList.remove('on');
   if (!picker) {
-    picker = new CharacterPicker({ scene: gScene, camera, title: 'Choose your driver', subtitle: document.body.classList.contains('touch') ? 'Any CHARM character can ride. Tap the arrows to browse, then Play.' : 'Any CHARM character can ride. Arrow keys to browse, Enter to play.', pedestalPos: new THREE.Vector3(-2.6, 0.0, 1.2),
+    picker = new CharacterPicker({ scene: gScene, camera, title: 'Choose your driver', subtitle: document.body.classList.contains('touch') ? 'Any CHARM character can ride. Tap the arrows to browse, then Play.' : 'Any CHARM character can ride. Arrow keys to browse, Enter to play.', pedestalPos: portrait() ? new THREE.Vector3(-1.1, 0.0, 0.6) : new THREE.Vector3(-2.6, 0.0, 1.2),
       onStart: (av, info) => { avatar = av; charInfo = info; startMission(); } });
     await picker.init();
   }
@@ -503,7 +509,9 @@ function frame(now) {
   if (state === 'garage' || state === 'char') {
     if (gV) { gV.group.rotation.y += dt * 0.5; gV.wheels.forEach((w) => { w.spin.rotation.x += dt * 2; }); }
     if (picker && state === 'char') picker.update(dt);
-    camera.fov = 45; camera.updateProjectionMatrix(); camera.position.set(0.2, 2.6 + gCamD * 0.07, gCamD); camera.lookAt(0.2, 1.1, 0);
+    camera.fov = 45; camera.updateProjectionMatrix();
+    if (portrait()) { const D = state === 'char' ? Math.max(gCamD * 1.5, 13) : gCamD * 1.45; camera.position.set(0, 2.8 + D * 0.08, D); camera.lookAt(0, state === 'char' ? 0.9 : 1.1 - D * 0.2, 0); }
+    else { camera.position.set(0.2, 2.6 + gCamD * 0.07, gCamD); camera.lookAt(0.2, 1.1, 0); }
     renderer.render(gScene, camera); return;
   }
   if (!M || !V) { camera.position.set(0, 30, 60); camera.lookAt(0, 0, 0); renderer.render(wScene, camera); return; }
