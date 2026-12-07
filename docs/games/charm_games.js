@@ -92,7 +92,93 @@ export function injectStyles() {
   .tp-btns button.hit{grid-column:1/5;width:100%;height:46px;border-radius:23px;background:rgba(240,199,94,.28);font-size:12px}
   .tp-hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;pointer-events:none;
     background:rgba(10,12,16,.62);border:1px solid rgba(255,255,255,.16);color:#f4f1e8;border-radius:999px;padding:9px 16px;font:600 12.5px Inter,sans-serif;white-space:nowrap;transition:opacity .8s}
-  `;
+  
+/* ===== CHARM premium game UI layer ===== */
+:root{--gacc:#75C5DE;--gl:rgba(12,17,26,.58);--gb:rgba(255,255,255,.13);--ice:linear-gradient(135deg,#e2f6fc,#75C5DE 58%,#4aa8cf)}
+html body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+/* glass primitive used everywhere */
+html body .back,html body .rh .chip,html body .rh.tr button,html body .rh.bc.chip,html body .cpcard,html body .rcard,html body .toast{
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),var(--gl)!important;border:1px solid var(--gb)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:0 18px 48px -14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+/* buttons */
+html body .btn{background:var(--ice);color:#06202b;border:0;font:700 15px Inter,sans-serif;letter-spacing:.01em;padding:13px 28px;border-radius:999px;
+  box-shadow:0 12px 30px -8px rgba(117,197,222,.55),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .18s,filter .18s,box-shadow .18s}
+html body .btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 16px 36px -8px rgba(117,197,222,.65),inset 0 1px 0 rgba(255,255,255,.6)}
+html body .btn:active{transform:scale(.97)}
+html body .btn.ghost{background:rgba(255,255,255,.08);color:#eef3f8;border:1px solid var(--gb);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+html body .btn.ghost:hover{background:rgba(255,255,255,.15)}
+html body .btn:disabled{opacity:.45;transform:none;filter:none}
+html body :focus-visible{outline:none;box-shadow:0 0 0 3px rgba(117,197,222,.45)}
+/* keycaps */
+html body .kbd{background:linear-gradient(#2c3342,#171b25);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:7px;font:600 11px Inter,sans-serif;color:#eaf3f9;padding:2px 8px;margin:0 3px}
+/* back pill */
+html body .back{left:18px;top:16px;padding:9px 18px;font:600 13px Inter,sans-serif;border-radius:999px;color:#eef3f8;transition:transform .18s,background .18s}
+html body .back:hover{transform:translateX(-2px)}
+/* character picker: glass card */
+html body .overlay:has(.cpcard){align-items:flex-start;justify-content:center;padding:0 0 0 6vw;text-align:left;
+  background:linear-gradient(90deg,rgba(4,7,12,.9) 0%,rgba(4,7,12,.55) 36%,rgba(4,7,12,0) 66%)!important}
+html body .cpcard{width:min(470px,92vw);padding:34px 34px 30px;border-radius:32px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;text-align:left}
+.cpkick{display:flex;align-items:center;gap:10px;font:700 10.5px Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gacc)}
+.cpkick::before{content:"";width:26px;height:1px;background:var(--gacc);opacity:.8}
+html body .cpcard h1{margin:0;font:400 clamp(36px,4.6vw,58px)/1.02 "DM Serif Display",Georgia,serif;background:linear-gradient(180deg,#fff 20%,#a9c6d6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.01em}
+html body .cpcard p{margin:0;font:400 15px/1.55 Inter,sans-serif;color:#a9b8c9;max-width:none}
+html body .cpcard #cp-hint{font-size:12.5px;color:#8c9bb0}
+html body .cpcard .cprow{width:100%;margin-top:6px;justify-content:space-between;flex-wrap:nowrap;gap:10px;padding:6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+html body .cpcard .charname{flex:1;min-width:0;text-align:center;font:400 28px "DM Serif Display",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none}
+html body .cpcard .arrow{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--gb);background:rgba(255,255,255,.08)!important;color:#fff;font-size:20px;transition:background .18s,transform .18s}
+html body .cpcard .arrow:hover{background:rgba(117,197,222,.25)!important;transform:scale(1.06)}
+html body .cpcard #cp-play{width:100%;padding:16px 28px!important;font-size:16.5px!important;margin-top:4px}
+html body .cpcard #cp-play::after{content:"  →"}
+/* HUD (runner / temple / mine) */
+html body .rh .lab{color:var(--gacc);opacity:1;letter-spacing:.26em;font-size:10.5px}
+html body .rh .big{font:400 clamp(44px,6vw,72px)/1 "DM Serif Display",serif;background:linear-gradient(180deg,#fff 30%,#bcd3df);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+html body .rh .chip{border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif}
+html body .rh.tr button{border-radius:999px;padding:9px 18px;font:600 13px Inter,sans-serif;transition:transform .18s,background .18s}
+html body .rh.tr button:hover{transform:translateY(-1px);background:rgba(255,255,255,.16)!important}
+html body .rh.bc.chip{padding:10px 20px;border-radius:999px;font:500 12.5px Inter,sans-serif;color:#cfdbe8}
+/* game over / result card */
+html body .rcard{padding:36px 42px;border-radius:30px;display:flex;flex-direction:column;gap:14px;align-items:center}
+html body .rcard h1{font:400 clamp(36px,5vw,54px) "DM Serif Display",serif;background:linear-gradient(180deg,#fff,#a9c6d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .rcard p{color:#a9b8c9}
+html body #countNum{font-family:"DM Serif Display",serif;color:#fff;text-shadow:0 0 60px rgba(117,197,222,.85),0 8px 40px rgba(0,0,0,.5)}
+html body .toast{border-radius:999px;padding:10px 20px;font:600 13px Inter,sans-serif;color:#eef3f8}
+html body #camwrap{border-radius:22px;border:1px solid var(--gb);box-shadow:0 16px 50px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.03)}
+@media (max-width:700px){
+  html body .overlay:has(.cpcard){justify-content:flex-end;align-items:center;padding:0 12px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg,rgba(4,7,12,.85) 0%,rgba(4,7,12,.4) 45%,rgba(4,7,12,0) 70%)!important}
+  html body .cpcard{width:100%;padding:22px 20px 20px;border-radius:26px;gap:10px}
+  html body .cpcard h1{font-size:34px}
+  html body .cpcard p{font-size:13.5px}
+  html body .cpcard .charname{font-size:24px}
+  html body .cpcard #cp-play{padding:15px 24px!important}
+  html body .back{left:10px;top:10px;padding:8px 14px}
+  html body .rcard{padding:26px 22px;max-width:92vw}
+}
+@media (max-height:520px){html body .cpcard{padding:18px 22px;gap:8px}html body .cpcard h1{font-size:30px}html body .cpcard p{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* City HUD + briefing */
+html body .cgp{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(12,17,26,.6);border:1px solid rgba(255,255,255,.13);border-radius:20px;-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 18px 48px -14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+html body .cg .lab{color:#8fb7c8;letter-spacing:.2em}
+html body .cg .bar{height:8px;background:rgba(255,255,255,.1)}
+html body #cgMis .pg i{background:linear-gradient(90deg,#4aa8cf,#bfeaf7)}
+html body .cgModal{background:radial-gradient(ellipse at center,rgba(8,14,24,.55),rgba(4,6,10,.88))}
+html body .cgModal .box{border-radius:30px;padding:34px 36px}
+html body .cgModal h2{background:linear-gradient(180deg,#fff 20%,#a9c6d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .cgModal kbd{background:linear-gradient(#2c3342,#171b25);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:7px;color:#eaf3f9}
+html body .cgModal button{background:var(--ice);color:#06202b;font-weight:700;padding:14px 30px;box-shadow:0 12px 30px -8px rgba(117,197,222,.55),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .18s,filter .18s}
+html body .cgModal button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+html body .cgModal button.gh{background:rgba(255,255,255,.08);color:#eef3f8;border:1px solid rgba(255,255,255,.14);box-shadow:none}
+html body .cgModal .st div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:16px}
+html body .cgModal .st b{color:#bfeaf7}
+html body #cgWp .a{color:#bfeaf7}
+html body #chaser{font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(12,17,26,.55);border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+@media (max-width:700px){
+  html body #chaser{bottom:auto!important;top:62px}
+  html body .rh.bc{display:none!important}
+}
+html body.ov-open .tp-hint{display:none!important}
+`;
   document.head.appendChild(s);
 }
 
@@ -583,16 +669,13 @@ export class CharacterPicker {
     this.o = opts; this.list = []; this.idx = 0; this.avatar = null; this.active = false; this.token = 0;
     this.ui = document.createElement('div');
     this.ui.className = 'overlay';
-    this.ui.style.background = 'linear-gradient(90deg,#000d 0%,#0000 55%)';
-    this.ui.style.alignItems = 'flex-start'; this.ui.style.paddingLeft = '6vw';
-    this.ui.style.textAlign = 'left';
     this.ui.innerHTML = `
-      <h1>${opts.title}</h1><p>${opts.subtitle || ''}</p>
-      <div class="row cprow" style="justify-content:flex-start;margin-top:10px">
+      <div class="cpcard"><div class="cpkick">${opts.kicker || 'CHARM Games'}</div><h1>${opts.title}</h1><p>${opts.subtitle || ''}</p>
+      <div class="row cprow">
         <button class="arrow" id="cp-prev">‹</button><div class="charname" id="cp-name">Loading…</div><button class="arrow" id="cp-next">›</button>
       </div>
-      <div class="row" style="justify-content:flex-start"><button class="btn" id="cp-play" disabled>Play</button></div>
-      <p id="cp-hint" style="font-size:13px"></p>`;
+      <button class="btn" id="cp-play" disabled>Play</button>
+      <p id="cp-hint"></p></div>`;
     document.body.appendChild(this.ui);
     this.$ = (id) => this.ui.querySelector(id);
     this.$('#cp-prev').onclick = () => this.step(-1);

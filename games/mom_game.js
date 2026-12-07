@@ -214,7 +214,7 @@ $('vGo').onclick = async () => {
   SAVE.vehicle = vi; SAVE.color = ci; SAVE.save();
   state = 'char'; $('garage').classList.remove('on');
   if (!picker) {
-    picker = new CharacterPicker({ scene: gScene, camera, title: 'Choose your driver', subtitle: document.body.classList.contains('touch') ? 'Any CHARM character can ride. Tap the arrows to browse, then Play.' : 'Any CHARM character can ride. Arrow keys to browse, Enter to play.', pedestalPos: portrait() ? new THREE.Vector3(-1.1, 0.0, 0.6) : new THREE.Vector3(-2.6, 0.0, 1.2),
+    picker = new CharacterPicker({ scene: gScene, camera, kicker: 'Mom’s Morning Mission', title: 'Choose your driver', subtitle: document.body.classList.contains('touch') ? 'Any CHARM character can ride. Tap the arrows to browse, then Play.' : 'Any CHARM character can ride. Arrow keys to browse, Enter to play.', pedestalPos: portrait() ? new THREE.Vector3(-1.1, 0.0, 0.6) : new THREE.Vector3(-2.6, 0.0, 1.2),
       onStart: (av, info) => { avatar = av; charInfo = info; startMission(); } });
     await picker.init();
   }

@@ -248,7 +248,7 @@ const S = { avatar: null, state: 'pick', x: 6, z: 8, y: 0, vy: 0, yaw: Math.PI, 
   car: null, orbs: 0, kd: 0, dance: false, mirror: true, punchSide: 1 };
 window.__city = { S, input, traffic, npcs, parked, orbs, buildings };
 const picker = new CharacterPicker({
-  scene, camera, title: 'CHARM City', subtitle: 'An open city to roam. Walk, sprint, jump, punch, dance, drive any car. Choose your character.',
+  scene, camera, kicker: 'Open world', title: 'CHARM City', subtitle: 'An open city to roam. Walk, sprint, jump, punch, dance, drive any car. Choose your character.',
   pedestalPos: new THREE.Vector3(4, 0, 4), onStart: (av) => startGame(av),
 });
 picker.init().then(() => picker.show());

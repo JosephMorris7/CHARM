@@ -67,7 +67,7 @@ $('modeLab').textContent = MINE ? 'MINE RUSH' : 'TEMPLE ESCAPE';
 $('hint').innerHTML = MINE
   ? '<span class="kbd">←</span><span class="kbd">→</span> switch rails · <span class="kbd">↑</span>/<span class="kbd">Space</span> jump · <span class="kbd">↓</span> duck · webcam: lean / jump / crouch'
   : '<span class="kbd">←</span><span class="kbd">→</span> lanes &amp; <b>turn at corners</b> · <span class="kbd">↑</span>/<span class="kbd">Space</span> jump · <span class="kbd">↓</span> slide · webcam: lean / jump / crouch';
-document.documentElement.style.setProperty('--acc', MINE ? '#ffb55a' : '#8be3b0');
+document.documentElement.style.setProperty('--acc', MINE ? '#ffb55a' : '#8be3b0'); document.documentElement.style.setProperty('--gacc', MINE ? '#ffb55a' : '#8be3b0');
 
 /* ---------------------------------------------------------------- renderer / scene */
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -285,7 +285,7 @@ const G = { state: 'pick', avatar: null, info: null, shake: 0, t: 0 };
 const WORLD = { x: 0, z: 0, yaw: 0, camYaw: 0 };
 window.__esc = { P, MON, G, segs, obs, input };
 const picker = new CharacterPicker({
-  scene, camera, title: MINE ? 'CHARM Mine Rush' : 'CHARM Temple Escape',
+  scene, camera, kicker: MINE ? 'Mine run' : 'Temple run', title: MINE ? 'CHARM Mine Rush' : 'CHARM Temple Escape',
   subtitle: MINE ? 'Ride the rails through the haunted mine. Something is chasing you.' : 'Run the ancient temple. Turn at the corners. Do not let it catch you.',
   pedestalPos: new THREE.Vector3(0, 0, 0), onStart: (av, info) => { G.avatar = av; G.info = info; startRun(); },
 });

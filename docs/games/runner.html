@@ -210,7 +210,7 @@ const P = { lane: 1, x: 0, y: 0, vy: 0, z: 0, slide: 0, speed: 0, dist: 0, coins
 window.__runner = { P, G, input, obstacles: () => obstacles };
 
 const picker = new CharacterPicker({
-  scene, camera, title: 'CHARM Runner', subtitle: 'Pick your hero, then run. Dodge, jump and slide - with your keyboard or your whole body on the webcam.',
+  scene, camera, kicker: 'Arcade', title: 'CHARM Runner', subtitle: 'Pick your hero, then run. Dodge, jump and slide - with your keyboard or your whole body on the webcam.',
   pedestalPos: new THREE.Vector3(0, 0, 0), onStart: (av, info) => { G.avatar = av; G.info = info; startRun(); },
 });
 function pickerCamera() { camera.position.set(0.8, 1.6, 4.2); camera.lookAt(0, 1.0, 0); }
