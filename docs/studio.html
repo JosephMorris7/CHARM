@@ -409,43 +409,57 @@ html body .demo-grid{ grid-template-columns:1fr; gap:26px; }
 #sk-empty svg{ width:64px; height:96px; opacity:.85; }
 #sk-empty b{ color:#F4F1E8; font-weight:600; font-size:15px; }
 #sk-empty small{ color:var(--menu-muted); font-size:12.5px; max-width:240px; line-height:1.5; }
+#sk-empty.busy .scan{ animation-duration:1.4s; }
+#sk-empty.busy svg{ animation:pulseDot 1s infinite; }
 #sk-empty .scan{ position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,#75C5DE,transparent); box-shadow:0 0 18px #75C5DE; animation:scanY 3.2s ease-in-out infinite; }
 @keyframes scanY{ 0%{ top:6% } 50%{ top:94% } 100%{ top:6% } }
 .p1-out:has(#skeleton-preview-wrap[style*="block"]) #sk-empty{ display:none; }
 #skeleton-video{ max-height:none !important; }
 #source-video{ border:1px solid rgba(255,255,255,.08); }
 
-/* lineup */
-.lineup{ position:relative; height:clamp(430px,64vh,660px); border-radius:26px; overflow:hidden; border:1px solid rgba(255,255,255,.09); background:radial-gradient(70% 55% at 50% 38%,rgba(117,197,222,.20),transparent 70%),radial-gradient(90% 40% at 50% 100%,rgba(117,197,222,.10),transparent 70%),linear-gradient(180deg,#0b1116,#06090c); touch-action:pan-y; user-select:none; }
-html[data-theme="light"] .lineup{ background:radial-gradient(70% 55% at 50% 38%,rgba(117,197,222,.20),transparent 70%),linear-gradient(180deg,#0b1116,#06090c); }
-.lineup canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; }
-.lineup canvas:active{ cursor:grabbing; }
-.lu-floor{ position:absolute; left:0; right:0; bottom:0; height:30%; pointer-events:none; background:linear-gradient(180deg,transparent,rgba(117,197,222,.07)); border-top:1px solid rgba(117,197,222,.10); }
-.lu-over,.lu-info{ position:absolute; pointer-events:none; transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1); }
-.lu-over{ left:24px; top:22px; }
-.lu-over h4,.lu-info h4{ margin:6px 0 4px; font-family:'Bodoni Moda',serif; font-weight:600; letter-spacing:-.01em; color:#F4F1E8; }
-.lu-over h4{ font-size:clamp(22px,3vw,32px); }
+.p1{ grid-template-columns:1fr; }
+.p1.has-out{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.p1-out{ display:none; min-height:0; }
+.p1.has-out .p1-out{ display:flex; }
+.p1-out .out-head{ display:none; }
+.p1-out.done .out-head{ display:flex; margin-top:14px; }
+@media (max-width:980px){ .p1.has-out{ grid-template-columns:1fr; } }
+/* showcase coverflow */
+.lineup{ position:relative; height:clamp(470px,68vh,700px); border-radius:28px; overflow:hidden; border:1px solid rgba(255,255,255,.09); background:radial-gradient(60% 50% at 50% 62%,rgba(117,197,222,.22),transparent 70%),radial-gradient(120% 40% at 50% 100%,rgba(117,197,222,.12),transparent 70%),linear-gradient(180deg,#070b10,#0b1219 70%,#05080b); touch-action:pan-y; user-select:none; }
+.lineup::before{ content:""; position:absolute; left:50%; top:-4%; width:46%; height:86%; transform:translateX(-50%); clip-path:polygon(38% 0,62% 0,100% 100%,0 100%); background:linear-gradient(180deg,rgba(117,197,222,.0),rgba(117,197,222,.13) 55%,rgba(117,197,222,.05)); pointer-events:none; filter:blur(6px); }
+.lineup::after{ content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,#05080b 0,transparent 14%,transparent 86%,#05080b 100%); opacity:.7; }
+.lineup canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; z-index:1; }
+.lu-floor,.lu-back,.lu-tag i+*{ display:none; }
+.lu-over{ position:absolute; left:26px; top:22px; z-index:3; pointer-events:none; }
+.lu-over h4,.lu-over .lu-pieces{ display:none; }
 .lu-kick{ font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; letter-spacing:.16em; color:#75C5DE; }
 .lu-kick b{ color:#F4F1E8; font-weight:600; }
-.lu-pieces{ font-size:12.5px; color:var(--menu-muted); }
-.lu-info{ left:26px; top:50%; transform:translate(-14px,-50%); opacity:0; max-width:34%; }
-.lu-info h4{ font-size:clamp(28px,4.2vw,54px); line-height:1.02; text-align:left; flex:none; }
-.lu-tag{ white-space:nowrap; display:inline-flex; align-items:center; gap:8px; margin-top:10px; padding:6px 12px; border-radius:999px; font-size:12px; color:#dff4fb; background:rgba(117,197,222,.14); border:1px solid rgba(117,197,222,.35); }
+.lu-info{ position:absolute; left:0; right:0; bottom:22px; z-index:3; display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none; }
+.lu-info h4{ margin:6px 0 8px; font-family:'Bodoni Moda',serif; font-weight:600; letter-spacing:-.01em; color:#F4F1E8; font-size:clamp(30px,4.4vw,52px); line-height:1; text-shadow:0 6px 30px rgba(0,0,0,.6); }
+.lu-tag{ white-space:nowrap; display:inline-flex; align-items:center; gap:8px; padding:6px 13px; border-radius:999px; font-size:12px; color:#dff4fb; background:rgba(117,197,222,.14); border:1px solid rgba(117,197,222,.35); backdrop-filter:blur(8px); }
 .lu-tag i{ width:7px; height:7px; border-radius:50%; background:#75C5DE; box-shadow:0 0 10px #75C5DE; }
-.lineup.focus .lu-over{ opacity:0; transform:translateY(-10px); }
-.lineup.focus .lu-info{ opacity:1; transform:translate(0,-50%); }
-.lu-back{ position:absolute; left:20px; bottom:20px; display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(14,18,24,.7); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); color:#F4F1E8; font:600 13px 'Inter',system-ui,sans-serif; cursor:pointer; opacity:0; pointer-events:none; transform:translateY(8px); transition:all .35s ease; }
-.lu-back:hover{ border-color:#75C5DE; box-shadow:0 8px 24px rgba(117,197,222,.3); }
-.lineup.focus .lu-back{ opacity:1; pointer-events:auto; transform:none; }
-.lu-arrow{ position:absolute; top:50%; margin-top:-24px; z-index:3; font-size:26px; line-height:1; color:#F4F1E8; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .35s,transform .2s,box-shadow .2s,border-color .2s; }
-.lu-arrow.l{ left:auto; right:auto; } .lu-arrow.l{ left:max(34%,150px); } .lu-arrow.r{ right:16px; }
-.lineup.focus .lu-arrow{ opacity:1; pointer-events:auto; }
-.lu-load{ position:absolute; right:18px; top:20px; font:11px 'JetBrains Mono',ui-monospace,monospace; letter-spacing:.1em; color:var(--menu-muted); pointer-events:none; }
+.lu-arrow{ position:absolute; top:46%; z-index:3; width:50px; height:50px; margin-top:-25px; font-size:26px; line-height:1; color:#F4F1E8; cursor:pointer; }
+.lu-arrow.l{ left:18px; } .lu-arrow.r{ right:18px; }
+.lu-rot{ position:absolute; left:50%; bottom:auto; top:20px; transform:translateX(-50%); z-index:3; display:flex; gap:8px; align-items:center; white-space:nowrap; font-size:12px; color:var(--menu-muted); padding:6px 12px; border-radius:999px; background:rgba(14,18,24,.55); border:1px solid rgba(255,255,255,.08); pointer-events:none; }
+@media (max-width:640px){ .lu-rot{ top:40px; font-size:11px; padding:4px 10px; } .lu-more{ display:none; } }
+.lu-load{ position:absolute; right:22px; top:22px; z-index:3; font:11px 'JetBrains Mono',ui-monospace,monospace; letter-spacing:.1em; color:var(--menu-muted); pointer-events:none; }
 .lineup .stage-skel{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; gap:12px; background:rgba(6,9,12,.55); z-index:4; color:var(--menu-muted); font-size:13px; }
 .lineup .stage-skel.on{ display:flex; }
 .lineup .stage-skel .ring{ width:42px; height:42px; border-radius:50%; border:2px solid rgba(117,197,222,.25); border-top-color:#75C5DE; animation:spinR 1s linear infinite; }
 @keyframes spinR{ to{ transform:rotate(360deg) } }
 .lineup .stage-skel .ln{ display:none; }
+html body #carousel-dots{ display:flex; gap:8px; overflow-x:auto; justify-content:flex-start; padding:14px 4px 4px; margin:0; scrollbar-width:none; scroll-snap-type:x proximity; -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent); mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent); }
+#carousel-dots::-webkit-scrollbar{ display:none; }
+html body #carousel-dots .carousel-dot{ flex:none; width:auto; height:auto; border-radius:999px; padding:8px 15px; font:500 13px 'Inter',system-ui,sans-serif; color:var(--menu-muted); background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); box-shadow:none; scroll-snap-align:center; transition:all .25s; }
+html body #carousel-dots .carousel-dot:hover{ color:#F4F1E8; border-color:rgba(117,197,222,.5); }
+html body #carousel-dots .carousel-dot.active{ width:auto; color:#06202a; background:linear-gradient(135deg,#e2f6fc,#75C5DE 58%,#4aa8cf); border-color:transparent; box-shadow:0 8px 22px rgba(117,197,222,.35); font-weight:600; }
+@media (max-width:980px){ .p1{ grid-template-columns:1fr; } .p1-out{ position:static; } }
+@media (max-width:640px){
+  .lineup{ height:clamp(440px,64vh,540px); border-radius:22px; }
+  .lu-over{ left:18px; top:16px; } .lu-load{ right:16px; top:16px; }
+  .lu-arrow{ top:40%; width:42px; height:42px; margin-top:-21px; background:rgba(14,18,24,.55); } .lu-arrow.l{ left:8px; } .lu-arrow.r{ right:8px; }
+  .lu-info{ bottom:16px; }
+}
 #render-btn{ width:100%; }
 @media (max-width:980px){ .p1{ grid-template-columns:1fr; } .p1-out{ position:static; } }
 @media (max-width:640px){
@@ -513,12 +527,11 @@ html[data-theme="light"] .lineup{ background:radial-gradient(70% 55% at 50% 38%,
         <input type="file" id="video-input" accept="video/*" style="display:none">
         <video id="source-video" controls loop muted playsinline style="width:100%;max-height:420px;object-fit:contain;background:#000;border-radius:8px;margin-top:16px;display:none;"></video>
         <div class="demo-status mono" id="extract-status">Waiting for a video…</div>
-        <div id="job-mount-extract"></div>
          </div>
          <div class="p1-out">
           <div class="out-head"><span class="mono">SKELETON OUTPUT</span><i class="dotlive"></i></div>
-          <div id="sk-empty"><div class="scan"></div><svg viewBox="0 0 64 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="32" cy="12" r="7"/><path d="M32 19v30M32 26L14 40M32 26l18 14M32 49L20 80M32 49l12 31"/><circle cx="14" cy="40" r="2.4" fill="currentColor"/><circle cx="50" cy="40" r="2.4" fill="currentColor"/><circle cx="20" cy="80" r="2.4" fill="currentColor"/><circle cx="44" cy="80" r="2.4" fill="currentColor"/></svg><b>Your skeleton appears here</b><small>Upload a short clip and CHARM extracts the motion beside it.</small></div>
-        <div id="skeleton-preview-wrap" style="display:none;">
+          <div id="job-mount-extract"></div>
+                  <div id="skeleton-preview-wrap" style="display:none;">
           <p style="font-size:12px; color:var(--skeleton); margin-bottom:8px;" class="mono">EXTRACTED SKELETON</p>
           <video id="skeleton-video" controls autoplay loop muted playsinline style="width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#000;"></video>
           <div id="facemesh-wrap" style="display:none; margin-top:14px;">
@@ -548,13 +561,14 @@ html[data-theme="light"] .lineup{ background:radial-gradient(70% 55% at 50% 38%,
           <div class="lineup" id="lineup">
             <canvas id="lineup-canvas"></canvas>
             <div class="lu-floor"></div>
-            <div class="lu-over" id="lu-over"><span class="lu-kick">THE LINEUP · <b id="lu-total">0</b> CHARACTERS</span><h4>Choose your character</h4><span class="lu-pieces">Drag to browse · tap to step forward</span></div>
+            <div class="lu-over" id="lu-over"><span class="lu-kick">THE LINEUP · <b id="lu-total">0</b> CHARACTERS · v4</span><h4>Choose your character</h4><span class="lu-pieces"></span></div>
             <div class="lu-info" id="lu-info"><span class="lu-kick">LOOK <b id="lu-idx">01</b> / <b id="lu-n">18</b></span><h4 class="carousel-name" id="carousel-name">—</h4><span class="lu-tag" id="lu-tag"><i></i>Selected for render</span></div>
             <button class="lu-back" id="lineup-back" aria-label="Back to the lineup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Lineup</span></button>
             <button class="carousel-arrow lu-arrow l" id="carousel-prev" aria-label="Previous character">‹</button>
             <button class="carousel-arrow lu-arrow r" id="carousel-next" aria-label="Next character">›</button>
             <div class="stage-skel on" id="stage-skel"><div class="ring"></div><div class="ln"><i id="stage-prog"></i></div><span id="stage-msg">Loading the lineup</span></div>
             <div class="lu-load" id="lu-load"></div>
+            <div class="lu-rot" id="lu-rot"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Drag the character to rotate<span class="lu-more"> · drag the sides to browse</span></div>
           </div>
           <div class="carousel-dots" id="carousel-dots"></div>
         </div>
@@ -925,7 +939,7 @@ var WaitDemo = (function () {
       carouselDots.innerHTML = '';
       chars.forEach((c, i) => {
         const dot = document.createElement('button');
-        dot.className = 'carousel-dot'; dot.setAttribute('aria-label', c.name);
+        dot.className = 'carousel-dot'; dot.setAttribute('aria-label', c.name); dot.textContent = c.name;
         dot.addEventListener('click', () => window.CharmLineup && window.CharmLineup.select(i));
         carouselDots.appendChild(dot);
       });
@@ -940,6 +954,11 @@ var WaitDemo = (function () {
 
   dropZone.addEventListener('click', () => videoInput.click());
 
+  function skState(st) {
+    const p = document.querySelector('.p1'), o = document.querySelector('.p1-out'); if (!p) return;
+    if (st === 'busy') { p.classList.add('has-out'); o.classList.remove('done'); document.getElementById('skeleton-preview-wrap').style.display = 'none'; }
+    else if (st === 'done') { o.classList.add('done'); }
+  }
   videoInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -955,13 +974,14 @@ var WaitDemo = (function () {
     formData.append('video', file);
     formData.append('people', document.getElementById('people-count').value);
 
+    skState('busy');
     charmStep(1);
     CharmJob.start('extract', { duration: () => sourceVideo.duration });
     charmXhr(API_BASE + '/api/extract_pose', formData, { upload: (f) => CharmJob.upload(f) })
       .then(({ ok, data }) => {
         if (!ok) {
           extractStatus.textContent = 'Extraction failed: ' + (data.error || 'unknown error') + (data.details ? ('\n\n' + data.details) : '');
-          extractStatus.classList.add('err');
+          extractStatus.classList.add('err'); skState('err');
           CharmJob.fail(data.error || 'The motion could not be read from this clip.');
           return;
         }
@@ -1010,8 +1030,8 @@ var WaitDemo = (function () {
           const skelVideo = document.getElementById('skeleton-video');
           skelVideo.src = data.skeleton_video_url;
           document.getElementById('skeleton-download').href = data.skeleton_video_url;
-          document.getElementById('skeleton-preview-wrap').style.display = 'block';
-        }
+          document.getElementById('skeleton-preview-wrap').style.display = 'block'; skState('done'); skelVideo.play && skelVideo.play().catch(()=>{});
+        } else skState('err');
         const fmWrap = document.getElementById('facemesh-wrap');
         if (data.face_mesh_video_url) {
           document.getElementById('facemesh-video').src = data.face_mesh_video_url;
@@ -1024,7 +1044,7 @@ var WaitDemo = (function () {
       })
       .catch(() => {
         extractStatus.textContent = backendDownText();
-        extractStatus.classList.add('err');
+        extractStatus.classList.add('err'); skState('err');
         CharmJob.fail(backendDownText());
       });
   });
@@ -1523,159 +1543,116 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
 const $ = (id) => document.getElementById(id);
 const root = $('lineup'), canvas = $('lineup-canvas');
-const GAP = 1.3, H = 1.75;
-let items = [], list = [], cb = null, focus = -1, ready = false;
+const H = 1.75, PODH = 0.07;
+let items = [], list = [], cb = null, sel = 0, ready = false, pos = 0;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.setClearColor(0, 0); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
 const scene = new THREE.Scene();
-const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.7));
-const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2, 4, 5); scene.add(key);
-const rim = new THREE.DirectionalLight(0x75c5de, 1.4); rim.position.set(-3, 2, -3); scene.add(rim);
-const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
-const gl = new GLTFLoader();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 0.65));
+const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(2.5, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x75c5de, 1.8); rim.position.set(-3, 2.5, -3); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 100); const gl = new GLTFLoader();
 
-// soft contact shadow texture
-const sc = document.createElement('canvas'); sc.width = sc.height = 128; { const g = sc.getContext('2d'); const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
-const shadowTex = new THREE.CanvasTexture(sc);
+// podium: dark glass disc + glowing ring + floor glow
+const pod = new THREE.Group(); scene.add(pod);
+const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.86, PODH, 64), new THREE.MeshStandardMaterial({ color: 0x0c1218, metalness: 0.85, roughness: 0.28 })); disc.position.y = PODH / 2; pod.add(disc);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.012, 12, 96), new THREE.MeshBasicMaterial({ color: 0x75c5de })); ring.rotation.x = Math.PI / 2; ring.position.y = PODH + 0.002; pod.add(ring);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.006, 8, 96), new THREE.MeshBasicMaterial({ color: 0x75c5de, transparent: true, opacity: 0.35 })); ring2.rotation.x = Math.PI / 2; ring2.position.y = 0.004; pod.add(ring2);
+function radial(a) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); r.addColorStop(0, a); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: radial('rgba(117,197,222,.55)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.003; pod.add(glow);
+const shadowTex = radial('rgba(0,0,0,.6)');
 
-let W = 800, Hh = 500, narrow = false;
-const view = { x: 0, tx: 0, d: 10, td: 10, panMin: 0, panMax: 0 };
+let W = 800, Hh = 520, narrow = false, S = 1.3;
 function fit() {
-  const r = root.getBoundingClientRect(); W = Math.max(280, r.width); Hh = Math.max(280, r.height); narrow = W < 700;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); renderer.setSize(W, Hh, false);
-  cam.aspect = W / Hh; cam.updateProjectionMatrix(); layoutView(true);
+  const r = root.getBoundingClientRect(); W = Math.max(260, r.width); Hh = Math.max(300, r.height); narrow = W < 640;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(W, Hh, false);
+  cam.aspect = W / Hh; cam.updateProjectionMatrix(); cam.clearViewOffset();
+  const frac = narrow ? 0.5 : 0.56, dist = (H / frac) / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
+  cam.position.set(0, H * 0.5, dist); cam.lookAt(0, H * 0.5, 0);
+  cam.setViewOffset(W, Hh, 0, Hh * (narrow ? 0.1 : 0.11), W, Hh);
+  const halfW = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect * dist; S = Math.min(1.55, halfW * (narrow ? 0.72 : 0.56));
 }
-function overviewDist() {
-  const vis = narrow ? 3.6 : 8.2, hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect);
-  return Math.max((vis * GAP) / (2 * Math.tan(hf / 2)), 6);
-}
-function focusDist() { return (H * (narrow ? 2.05 : 1.42)) / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)); }
-function layoutView(snap) {
-  const n = items.length; view.panMin = 0; view.panMax = Math.max(0, (n - 1) * GAP);
-  if (focus >= 0) { view.tx = focus * GAP; view.td = focusDist(); } else { view.td = overviewDist(); view.tx = THREE.MathUtils.clamp(view.tx, view.panMin, view.panMax); }
-  if (snap) { view.x = view.tx; view.d = view.td; }
-}
-
 function mkItem(c, i) {
-  const holder = new THREE.Group(); holder.position.x = i * GAP; scene.add(holder);
-  const ph = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.05, 4, 12), new THREE.MeshBasicMaterial({ color: 0x75c5de, transparent: true, opacity: 0.07, depthWrite: false })); ph.position.y = H / 2; holder.add(ph);
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.7, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.01; holder.add(sh);
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.0, H + 0.1, 0.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = H / 2; hit.userData.i = i; holder.add(hit);
-  return { c, i, holder, ph, sh, hit, model: null, mats: [], op: 1, state: 'idle', spin: 0, hover: 0 };
+  const holder = new THREE.Group(); scene.add(holder);
+  const ph = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.05, 4, 12), new THREE.MeshBasicMaterial({ color: 0x75c5de, transparent: true, opacity: 0.08, depthWrite: false })); ph.position.y = H / 2; holder.add(ph);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.8, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.006; holder.add(sh);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, H + 0.1, 0.9), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = H / 2; hit.userData.i = i; holder.add(hit);
+  return { c, i, holder, ph, sh, hit, pivot: null, mats: [], op: 0, state: 'idle', pop: 0, spin: 0 };
 }
 function loadItem(it) {
-  if (it.state !== 'idle' || !it.c.preview_glb) return Promise.resolve(); it.state = 'loading'; lcount();
+  if (it.state !== 'idle' || !it.c.preview_glb) return Promise.resolve(); it.state = 'loading';
   return new Promise((res) => gl.load(it.c.preview_glb, (g) => {
-    const m = g.scene; m.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+    const m = g.scene; m.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
     const k = H / Math.max(size.y, 1e-4); m.scale.setScalar(k); m.position.set(-ctr.x * k, -box.min.y * k, -ctr.z * k);
     const pivot = new THREE.Group(); pivot.add(m); it.holder.add(pivot); it.pivot = pivot;
     m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.material = Array.isArray(o.material) ? o.material.map((x) => x.clone()) : o.material.clone(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((x) => { x.userData.bo = x.opacity; x.userData.bt = x.transparent; it.mats.push(x); }); } });
-    it.model = m; it.holder.remove(it.ph); it.state = 'done'; it.pop = 0; lcount(); res();
+    it.holder.remove(it.ph); it.state = 'done'; lcount(); res();
   }, undefined, () => { it.state = 'err'; lcount(); res(); }));
 }
-let running = 0; const MAXC = 2;
+let running = 0;
 function pump() {
-  if (!items.length) return;
-  const cx = focus >= 0 ? focus : Math.round(view.tx / GAP), R = focus >= 0 ? 3 : (narrow ? 5 : 8);
-  const want = items.filter((it) => it.state === 'idle' && Math.abs(it.i - cx) <= R).sort((a, b) => Math.abs(a.i - cx) - Math.abs(b.i - cx));
-  while (running < MAXC && want.length) { const it = want.shift(); running++; loadItem(it).then(() => { running--; pump(); }); }
+  const want = items.filter((it) => it.state === 'idle').sort((a, b) => Math.abs(a.i - sel) - Math.abs(b.i - sel));
+  while (running < 2 && want.length) { const it = want.shift(); running++; loadItem(it).then(() => { running--; pump(); }); }
 }
-function lcount() {
-  const done = items.filter((i) => i.state === 'done').length, tot = items.length;
-  $('lu-load').textContent = done < tot ? 'Loaded ' + done + ' of ' + tot : '';
-  if (done > 0) $('stage-skel').classList.remove('on');
-}
+function lcount() { const d = items.filter((i) => i.state === 'done').length; $('lu-load').textContent = d < items.length ? 'Loading ' + d + ' / ' + items.length : ''; if (d > 0) $('stage-skel').classList.remove('on'); }
 
-// ---------- selection
 function setUI() {
-  const f = focus >= 0; root.classList.toggle('focus', f);
-  if (f) { $('carousel-name').textContent = list[focus].name; const nm = $('carousel-name'); nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap'); $('lu-idx').textContent = String(focus + 1).padStart(2, '0'); }
-  $('carousel-prev').disabled = !f; $('carousel-next').disabled = !f;
+  const n = $('carousel-name'); n.textContent = list[sel].name; n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap');
+  $('lu-idx').textContent = String(sel + 1).padStart(2, '0');
+  const ch = document.querySelectorAll('#carousel-dots .carousel-dot'); const a = ch[sel]; if (a) { const bx = $('carousel-dots'); bx.scrollTo({ left: a.offsetLeft - bx.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth' }); }
 }
-function select(i) {
-  if (!items.length) return; i = (i + items.length) % items.length; focus = i; view.tx = i * GAP; layoutView(false); setUI(); pump();
-  items.forEach((it) => { if (it.i === i) it.spin = 0; });
-  if (cb) cb(i);
-}
-function overview() { focus = -1; layoutView(false); setUI(); pump(); }
+function select(i, silent) { if (!items.length) return; i = (i + items.length) % items.length; if (i === sel && !silent) return; sel = i; setUI(); pump(); if (cb) cb(i); }
 
-// ---------- pointer: drag to pan (overview) / rotate (focus), click to pick
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-function pick(cx, cy) {
-  const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); cam.updateMatrixWorld(); ray.setFromCamera(ndc, cam);
-  const hits = ray.intersectObjects(items.filter((it) => it.op > 0.05).map((it) => it.hit), false); return hits.length ? hits[0].object.userData.i : -1;
-}
-let drag = null, hoverI = -1;
-canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, sx: e.clientX, tx: view.tx, moved: 0, t: performance.now() }; });
-canvas.addEventListener('pointermove', (e) => {
-  if (!drag) { if (e.pointerType === 'mouse') { hoverI = pick(e.clientX, e.clientY); canvas.style.cursor = hoverI >= 0 ? 'pointer' : 'grab'; } return; }
-  const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.sx));
-  if (focus < 0) { const wpp = (2 * view.d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect) / W; view.tx = THREE.MathUtils.clamp(drag.tx - (e.clientX - drag.sx) * wpp, view.panMin, view.panMax); pumpSoon(); }
-  else { const it = items[focus]; if (it && it.pivot) it.spinDrag = (it.spinDrag || 0) + dx * 0.012; }
-  drag.x = e.clientX;
-});
-canvas.addEventListener('pointerup', (e) => {
-  if (!drag) return; const d = drag; drag = null;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let mx = 0, my = 0;
+function pick(cx, cy) { const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); cam.updateMatrixWorld(); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(items.filter((it) => it.op > 0.08 && it.holder.visible).map((it) => it.hit), false); return h.length ? h[0].object.userData.i : -1; }
+let drag = null;
+let lastTouch = 0;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); const onSel = pick(e.clientX, e.clientY) === sel; drag = { sx: e.clientX, lx: e.clientX, moved: 0, base: pos, t: performance.now(), rot: onSel }; if (onSel) { lastTouch = performance.now(); canvas.style.cursor = 'grabbing'; } });
+canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * 2 - 1; my = ((e.clientY - r.top) / r.height) * 2 - 1;
+  if (!drag) { if (e.pointerType === 'mouse') canvas.style.cursor = pick(e.clientX, e.clientY) >= 0 ? 'pointer' : 'grab'; return; }
+  const dx = e.clientX - drag.sx; drag.moved = Math.max(drag.moved, Math.abs(dx));
+  if (drag.rot) { const it = items[sel]; if (it) it.spin += (e.clientX - drag.lx) * 0.013; drag.lx = e.clientX; lastTouch = performance.now(); return; }
+  if (drag.moved > 6) pos = drag.base - dx / (S * (W / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect * cam.position.z))) ; });
+canvas.addEventListener('pointerup', (e) => { if (!drag) return; const d = drag; drag = null; if (d.rot) { lastTouch = performance.now(); if (d.moved >= 7) return; }
   if (d.moved < 7) { const i = pick(e.clientX, e.clientY); if (i >= 0) select(i); }
-  else if (focus >= 0 && Math.abs(e.clientX - d.sx) > 90 && performance.now() - d.t < 260) select(focus + (e.clientX < d.sx ? 1 : -1));
-});
+  else { const v = pos - d.base; const target = Math.round(d.base + (Math.abs(v) > 0.18 ? Math.sign(v) * Math.max(1, Math.round(Math.abs(v))) : 0)); select(THREE.MathUtils.clamp(target, 0, items.length - 1)); } });
 canvas.addEventListener('pointercancel', () => { drag = null; });
-canvas.addEventListener('pointerleave', () => { hoverI = -1; });
-canvas.addEventListener('wheel', (e) => { if (focus >= 0) return; e.preventDefault(); const dd = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; view.tx = THREE.MathUtils.clamp(view.tx + dd * 0.004 * GAP * 2, view.panMin, view.panMax); pumpSoon(); }, { passive: false });
-let pt = 0; function pumpSoon() { clearTimeout(pt); pt = setTimeout(pump, 120); }
-window.addEventListener('keydown', (e) => { const r = root.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || /INPUT|SELECT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
-  if (e.key === 'ArrowRight') { focus >= 0 ? select(focus + 1) : (view.tx = Math.min(view.panMax, view.tx + GAP * 2), pumpSoon()); }
-  else if (e.key === 'ArrowLeft') { focus >= 0 ? select(focus - 1) : (view.tx = Math.max(0, view.tx - GAP * 2), pumpSoon()); }
-  else if (e.key === 'Escape' && focus >= 0) overview(); });
-$('carousel-prev').onclick = () => select(focus - 1); $('carousel-next').onclick = () => select(focus + 1); $('lineup-back').onclick = overview;
+let wl = 0; canvas.addEventListener('wheel', (e) => { const dd = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(dd) < 8 || performance.now() - wl < 260) return; e.preventDefault(); wl = performance.now(); select(sel + (dd > 0 ? 1 : -1)); }, { passive: false });
+window.addEventListener('keydown', (e) => { const r = root.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; if (e.key === 'ArrowRight') select(sel + 1); else if (e.key === 'ArrowLeft') select(sel - 1); });
+$('carousel-prev').onclick = () => select(sel - 1); $('carousel-next').onclick = () => select(sel + 1);
 
-// ---------- render loop
 const clock = new THREE.Clock(); let visible = true;
-new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0.01 }).observe(root);
-new ResizeObserver(fit).observe(root);
+new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0.01 }).observe(root); new ResizeObserver(fit).observe(root);
 function frame() {
   requestAnimationFrame(frame); if (!visible || document.hidden || !ready) return;
-  const dt = Math.min(clock.getDelta(), 0.05), k = 1 - Math.pow(0.0009, dt);
-  view.x += (view.tx - view.x) * k; view.d += (view.td - view.d) * k;
-  cam.position.set(view.x, focus >= 0 ? 1.0 : 1.18, view.d); cam.lookAt(view.x, focus >= 0 ? (narrow ? 0.55 : 0.88) : 0.82, 0);
-  const cIdx = view.x / GAP;
+  const dt = Math.min(clock.getDelta(), 0.05), k = 1 - Math.pow(0.0006, dt), t = performance.now() / 1000;
+  if (!drag) pos += (sel - pos) * k;
+  ring.material.opacity = 1; ring2.scale.setScalar(1 + Math.sin(t * 1.6) * 0.03); glow.material.opacity = 0.75 + Math.sin(t * 1.6) * 0.15;
   items.forEach((it) => {
-    let target = 1;
-    if (focus >= 0) { const dd = Math.abs(it.i - focus); target = dd === 0 ? 1 : dd === 1 ? 0.2 : 0; }
-    else { const edge = Math.abs(it.i - cIdx) / (narrow ? 2.2 : 4.6); target = THREE.MathUtils.clamp(1.15 - edge * 0.55, 0.28, 1); }
-    it.op += (target - it.op) * k;
-    it.holder.visible = it.op > 0.012;
+    const o = it.i - pos, a = Math.abs(o), side = Math.sign(o);
+    if (a > 3.6) { it.holder.visible = false; return; }
+    const x = side * Math.pow(a, 0.82) * S, z = -Math.min(a, 3) * 1.15 - (a > 0 ? 0.25 : 0), c = Math.max(0, 1 - a);
+    it.holder.position.set(x, PODH * c, z); it.holder.rotation.y = -side * Math.min(a, 1.4) * 0.55;
+    const sc = 1 - Math.min(a, 3) * 0.1; it.holder.scale.setScalar(sc);
+    const tgt = a < 0.5 ? 1 : a < 1.5 ? 0.62 : a < 2.5 ? 0.3 : 0.1; it.op += (tgt - it.op) * k; it.holder.visible = it.op > 0.012 && (it.pivot || it.state !== 'done');
     if (it.pivot) {
-      it.pop = Math.min(1, (it.pop || 0) + dt * 2.4); const pe = 1 - Math.pow(1 - it.pop, 3);
-      const hv = (hoverI === it.i && focus < 0) ? 1 : 0; it.hover += (hv - it.hover) * k;
-      const sel = it.i === focus;
-      it.spinDrag = (it.spinDrag || 0) * (1 - Math.min(1, dt * 0.8));
-      const idle = sel ? Math.sin(performance.now() / 1700) * 0.5 + (it.spinDrag || 0) : it.hover * 0.45 * Math.sin(performance.now() / 600);
-      it.pivot.rotation.y += ((idle) - it.pivot.rotation.y) * Math.min(1, dt * 6);
-      it.pivot.scale.setScalar((0.9 + 0.1 * pe) * (1 + it.hover * 0.04) * (sel ? 1.02 : 1)); it.pivot.position.y = (1 - pe) * -0.12;
-      it.mats.forEach((m) => { const o = it.op * (m.userData.bo ?? 1); m.transparent = it.op < 0.995 || m.userData.bt; m.opacity = o; m.depthWrite = it.op > 0.6; });
-    }
-    it.sh.material.opacity = 0.7 * it.op; it.ph.material.opacity = 0.07 * it.op;
+      it.pop = Math.min(1, it.pop + dt * 2.2); const pe = 1 - Math.pow(1 - it.pop, 3);
+      const ctr = it.i === sel;
+      if (ctr) { if (!drag && performance.now() - lastTouch > 2200) it.spin += dt * 0.7; it.pivot.rotation.y = it.spin; }
+      else { const TP = Math.PI * 2; it.spin = ((it.spin % TP) + TP + Math.PI) % TP - Math.PI; it.spin += (0 - it.spin) * Math.min(1, dt * 6); it.pivot.rotation.y = it.spin; } it.pivot.scale.setScalar(0.88 + 0.12 * pe); it.pivot.position.y = (1 - pe) * -0.15;
+      it.mats.forEach((m) => { m.transparent = it.op < 0.99 || m.userData.bt; m.opacity = it.op * (m.userData.bo ?? 1); m.depthWrite = it.op > 0.7; });
+    } else it.ph.material.opacity = 0.1 * it.op;
+    it.sh.material.opacity = 0.85 * it.op * (1 - c * 0.9);
   });
+  const p0 = THREE.MathUtils.clamp(pos, 0, items.length - 1); pod.position.set(0, 0, 0);
   renderer.render(scene, cam);
 }
 requestAnimationFrame(frame);
-
-window.CharmLineup = {
-  init(chars, onPick) {
-    list = chars; cb = onPick; items.forEach((it) => scene.remove(it.holder)); items = chars.map(mkItem); focus = -1; ready = true;
-    $('lu-total').textContent = chars.length; $('lu-n').textContent = String(chars.length).padStart(2, '0');
-    view.tx = narrow ? 0 : Math.min((chars.length - 1) * GAP, 3.5 * GAP) * 0 + Math.max(0, (Math.min(chars.length, 8) - 1) / 2) * GAP; fit(); pump(); setUI(); lcount();
-  },
-  select, overview,
-};
+window.CharmLineup = { init(chars, onPick) { list = chars; cb = onPick; items.forEach((it) => scene.remove(it.holder)); items = chars.map(mkItem); sel = 0; pos = 0; ready = true; $('lu-total').textContent = chars.length; $('lu-n').textContent = String(chars.length).padStart(2, '0'); fit(); setUI(); pump(); lcount(); if (cb) cb(0); }, select, overview() {} };
 window.__lineupResolve && window.__lineupResolve();
-
 </script>
 
 <div id="pages-note" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:min(680px,92vw);
