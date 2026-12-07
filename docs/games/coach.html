@@ -12,7 +12,7 @@
 </script>
 <style>
 html,body{touch-action:auto}canvas.full{touch-action:none}
-.panel{position:fixed;z-index:25;left:12px;top:calc(110px + env(safe-area-inset-top));width:350px;max-height:calc(100% - 128px - env(safe-area-inset-top));overflow:auto;padding:14px;border-radius:24px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.panel{position:fixed;z-index:25;left:12px;top:calc(176px + env(safe-area-inset-top));width:360px;max-height:calc(100% - 192px - env(safe-area-inset-top));overflow:auto;padding:14px;border-radius:24px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
 .panel::-webkit-scrollbar{display:none}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05)}
 .tabs button{flex:1;border:0;background:none;color:var(--mut);font:600 12.5px Inter,sans-serif;padding:9px 6px;border-radius:999px;cursor:pointer;transition:.2s}
@@ -67,7 +67,7 @@ html,body{touch-action:auto}canvas.full{touch-action:none}
   <a class="brand glass" href="/CHARM/"><i></i>CHARM</a>
   <nav class="nav glass"><a href="/CHARM/">Home</a><a href="/CHARM/studio.html">Studio</a><a href="/CHARM/games/live.html">Live</a><a href="/CHARM/games/games.html">Games</a><a href="/CHARM/storyboard.html">Storyboard</a></nav>
 </div>
-<div class="title"><h1>Coach</h1><p>Train squats, push-ups, lunges and more with live rep counting and form feedback.</p></div>
+<div class="title"><h1 data-k="Fitness">Coach</h1><p>Train squats, push-ups, lunges and more with live rep counting and form feedback.</p></div>
 <div class="toast" id="toast"></div>
 <div class="lbl glass" id="lblC">COACH</div><div class="lbl glass" id="lblY">YOU</div>
 <div id="hud"><div class="card glass"><b id="hScore">0</b><span id="hSl">Accuracy</span></div><div class="card glass"><b id="hA">0</b><span id="hAl">Points</span></div><div class="card glass"><b id="hB">0:00</b><span id="hBl">Time</span></div><button class="btn ghost" id="hStop" style="align-self:center">Stop</button></div>
