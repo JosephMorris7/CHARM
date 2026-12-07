@@ -1290,9 +1290,9 @@ html[data-theme="light"] .cast-card:hover{ box-shadow:0 30px 60px -28px rgba(30,
 #charm-dock a{display:flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:9999px;text-decoration:none;color:var(--burger-bar);
   font:600 14px 'Inter',system-ui,sans-serif;white-space:nowrap;transition:background .25s ease,color .25s ease}
 #charm-dock a:hover{background:var(--burger-bg-hover);color:var(--burger-bar-hover)}
-@media(max-width:520px){#charm-dock{bottom:14px}#charm-dock a{padding:0 14px;font-size:13px}}
+@media(max-width:620px){#charm-dock{bottom:12px;gap:2px;padding:5px;max-width:calc(100vw - 16px)}#charm-dock a{padding:0 10px;font-size:12px;gap:4px;height:40px}}
 </style>
-<div id="charm-dock"><a href="/CHARM/storyboard.html">🎬 Storyboard</a><a href="/CHARM/games/games.html">🎮 Games</a></div>
+<div id="charm-dock"><a href="/CHARM/studio.html">🎞️ Studio</a><a href="/CHARM/games/live.html">📷 Live</a><a href="/CHARM/storyboard.html">🎬 Storyboard</a><a href="/CHARM/games/games.html">🎮 Games</a></div>
 <script>
 (function(){var d=document.getElementById('charm-dock');function f(){d.classList.toggle('show',window.scrollY>window.innerHeight*0.9)}
 addEventListener('scroll',f,{passive:true});f();})();
