@@ -436,27 +436,11 @@ html, body {
 }
 @media (min-width: 768px) { .hero-big-text { bottom: -40px; } }
 .hero-big-text h2 {
-  font-family: 'Bodoni Moda','Didot','Playfair Display',Georgia,serif; font-weight: 600; font-optical-sizing: auto;
-  line-height: 86%; letter-spacing: -0.02em; white-space: nowrap;
-  font-size: clamp(70px, 24vw, 500px); padding: 0 .04em;
-  /* glossy ice-metal fill with a slow light sweep */
-  background:
-    linear-gradient(112deg, transparent 38%, rgba(255,255,255,.95) 50%, transparent 62%) 200% 0 / 250% 100% no-repeat,
-    linear-gradient(180deg, #ffffff 0%, #eefaff 22%, #a9def0 55%, #5db6d6 80%, #2f86aa 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 22px rgba(117,197,222,.55)) drop-shadow(0 0 70px rgba(117,197,222,.28)) drop-shadow(0 22px 34px rgba(0,0,0,.55));
-  animation: charmShine 7s ease-in-out 1.6s infinite;
-  transition: filter 0.35s ease;
+  font-weight: 500; color: var(--text); line-height: 80%;
+  letter-spacing: -0.04em; white-space: nowrap;
+  font-size: clamp(80px, 27.5vw, 560px);
+  transition: color 0.35s ease;
 }
-html[data-theme="light"] .hero-big-text h2 {
-  background:
-    linear-gradient(112deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%) 200% 0 / 250% 100% no-repeat,
-    linear-gradient(180deg, #0d3347 0%, #14627f 45%, #1E8CA8 78%, #5db6d6 100%);
-  -webkit-background-clip: text; background-clip: text;
-  filter: drop-shadow(0 0 14px rgba(30,140,168,.28)) drop-shadow(0 14px 22px rgba(0,0,0,.14));
-}
-@keyframes charmShine { 0%, 55% { background-position: 200% 0, 0 0; } 100% { background-position: -120% 0, 0 0; } }
-@media (prefers-reduced-motion: reduce) { .hero-big-text h2 { animation: none; } }
 
 .hero-base-img {
   position: absolute; top: 30vh; left: 0; right: 0; bottom: 0;
