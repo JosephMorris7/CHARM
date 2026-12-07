@@ -426,6 +426,31 @@ html body .demo-grid{ grid-template-columns:minmax(0,1fr); gap:26px; }
 .p1-out .out-head{ display:none; }
 .p1-out.done .out-head{ display:flex; margin-top:14px; }
 @media (max-width:980px){ .p1.has-out{ grid-template-columns:1fr; } }
+
+/* ===== WIZARD: one step per screen ===== */
+.view{ display:none; }
+body[data-v="1"] #view1,body[data-v="2"] #view2,body[data-v="3"] #view3p{ display:block; animation:viewIn .5s cubic-bezier(.16,1,.3,1); }
+body:not([data-v="3"]) #result-wrap{ display:none !important; }
+@keyframes viewIn{ from{ opacity:0; transform:translateY(14px) } to{ opacity:1; transform:none } }
+.p-head{ position:relative; }
+.btn-next,.btn-back{ margin-left:auto; font:600 14px 'Inter',system-ui,sans-serif; cursor:pointer; border-radius:999px; padding:11px 20px; white-space:nowrap; }
+.btn-next{ display:none; border:0; color:#06202a; background:linear-gradient(135deg,#e2f6fc,#75C5DE 58%,#4aa8cf); box-shadow:0 10px 30px rgba(117,197,222,.35); animation:nudge 2s ease-in-out infinite; }
+.btn-next.on{ display:inline-flex; gap:8px; align-items:center; }
+@keyframes nudge{ 50%{ transform:translateX(4px) } }
+.btn-back{ border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:var(--text); }
+.btn-back:hover{ border-color:#75C5DE; }
+.steps span{ cursor:default; } .steps span.can{ cursor:pointer; } .steps span.can:hover{ border-color:#75C5DE; }
+html body .studio-header{ padding:34px 0 18px; }
+html body .studio-header h1{ font-size:clamp(30px,4.4vw,52px); max-width:none; margin-bottom:12px; }
+html body .studio-header p{ font-size:15px; margin:0; }
+.steps{ margin-top:18px; }
+html body section.panels{ padding:4px 0 70px; }
+#source-video{ max-height:30vh !important; }
+#skeleton-video{ max-height:40vh !important; }
+#drop-zone{ min-height:0; }
+.lineup{ height:clamp(360px,48vh,560px) !important; }
+#view3p .demo-status{ margin-bottom:10px; }
+@media (max-width:640px){ .steps{ flex-wrap:nowrap; gap:8px; } .steps span:not(.active){ font-size:0; gap:0; padding:7px; } .steps span:not(.active) b{ font-size:12px; } .p-head .btn-next,.p-head .btn-back{ width:100%; justify-content:center; margin-left:0; } .lineup{ height:clamp(400px,60vh,520px) !important; } }
 /* showcase coverflow */
 .lineup{ position:relative; height:clamp(470px,68vh,700px); border-radius:28px; overflow:hidden; border:1px solid rgba(255,255,255,.09); background:radial-gradient(60% 50% at 50% 62%,rgba(117,197,222,.22),transparent 70%),radial-gradient(120% 40% at 50% 100%,rgba(117,197,222,.12),transparent 70%),linear-gradient(180deg,#070b10,#0b1219 70%,#05080b); touch-action:pan-y; user-select:none; }
 .lineup::before{ content:""; position:absolute; left:50%; top:-4%; width:46%; height:86%; transform:translateX(-50%); clip-path:polygon(38% 0,62% 0,100% 100%,0 100%); background:linear-gradient(180deg,rgba(117,197,222,.0),rgba(117,197,222,.13) 55%,rgba(117,197,222,.05)); pointer-events:none; filter:blur(6px); }
@@ -503,15 +528,15 @@ html body #carousel-dots .carousel-dot.active{ width:auto; color:#06202a; backgr
     <div class="eyebrow">Studio</div>
     <h1>Run the actual pipeline</h1>
     <p>This talks to the real Python + Blender pipeline running on your machine - not a mockup. Requires the local server (<span class="mono">python app.py</span>) to be running. A full render can take a few minutes.</p>
-    <div class="steps" aria-label="Progress"><span class="active"><b>1</b>Upload or go live</span><span><b>2</b>Choose a character</span><span><b>3</b>Render &amp; export</span></div>
+    <div class="steps" aria-label="Progress"><span class="active" data-n="1"><b>1</b>Upload or go live</span><span data-n="2"><b>2</b>Choose a character</span><span data-n="3"><b>3</b>Render &amp; export</span></div>
   </div>
 </header>
 
 <section class="panels">
   <div class="wrap">
     <div class="demo-grid">
-      <div class="demo-panel">
-        <div class="p-head"><span class="p-num">01</span><h3>Upload a video</h3><span class="p-sub">or go live with your webcam</span></div>
+      <div class="demo-panel view" id="view1">
+        <div class="p-head"><span class="p-num">01</span><h3>Upload a video</h3><span class="p-sub">or go live with your webcam</span><button type="button" class="btn-next" id="to-step2">Choose a character <span>&rarr;</span></button></div>
         <div class="p1">
          <div class="p1-in">
         <a href="/CHARM/games/live.html" class="live-cta"><span class="badge">LIVE</span>
@@ -556,8 +581,8 @@ html body #carousel-dots .carousel-dot.active{ width:auto; color:#06202a; backgr
         </div>
       </div>
 
-      <div class="demo-panel">
-        <div class="p-head"><span class="p-num">02</span><h3>Choose a character</h3><span class="p-sub">click anyone in the lineup</span></div>
+      <div class="demo-panel view" id="view2">
+        <div class="p-head"><span class="p-num">02</span><h3>Choose a character</h3><span class="p-sub">drag the character to rotate it</span><button type="button" class="btn-back" id="back-1">&larr; Video</button></div>
         <div id="character-loading" class="demo-status sk" aria-label="Loading characters"><div class="skel sk-stage"></div><div class="sk-row"><span class="skel sk-arrow"></span><span class="skel sk-name"></span><span class="skel sk-arrow"></span></div></div>
         <div id="character-carousel" style="display:none;">
           <div class="lineup" id="lineup">
@@ -582,6 +607,10 @@ html body #carousel-dots .carousel-dot.active{ width:auto; color:#06202a; backgr
           <div id="assign-rows" style="display:none;"></div>
         </div>
         <div class="demo-status mono" id="render-status">Upload a video and pick a character first.</div>
+      </div>
+      <div class="demo-panel view" id="view3p">
+        <div class="p-head"><span class="p-num">03</span><h3>Render &amp; export</h3><span class="p-sub" id="v3-sub">your character is performing your clip</span><button type="button" class="btn-back" id="back-2">&larr; Another character</button></div>
+        <div class="demo-status mono" id="v3-status">Rendering…</div>
         <div id="job-mount-render"></div>
       </div>
     </div>
@@ -716,6 +745,21 @@ function charmStep(n) {
   });
 }
 charmStep(1);
+
+var CharmWiz = (function () {
+  var max = 1, cur = 1;
+  function marks() { document.querySelectorAll('.steps span').forEach(function (s) { var n = +s.dataset.n; s.classList.toggle('can', n <= max && n !== cur); s.classList.toggle('active', n === cur); s.classList.toggle('done', n < max && n !== cur); }); }
+  function go(n, quiet) {
+    if (n > max) max = n; cur = n; document.body.dataset.v = String(n); marks();
+    if (!quiet) { var h = document.querySelector('.studio-header .steps'); if (h) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 76, behavior: 'smooth' }); }
+  }
+  document.querySelectorAll('.steps span').forEach(function (s) { s.addEventListener('click', function () { var n = +s.dataset.n; if (n <= max) go(n); }); });
+  document.getElementById('to-step2').onclick = function () { go(2); };
+  document.getElementById('back-1').onclick = function () { go(1); };
+  document.getElementById('back-2').onclick = function () { go(2); };
+  document.body.dataset.v = '1'; marks();
+  return { go: go, ready: function () { if (max < 2) max = 2; document.getElementById('to-step2').classList.add('on'); marks(); } };
+})();
 
 var CharmJob = (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -908,6 +952,7 @@ var WaitDemo = (function () {
   const extractStatus = document.getElementById('extract-status');
   const renderStatus = document.getElementById('render-status');
   const renderBtn = document.getElementById('render-btn');
+  renderBtn.addEventListener('click', () => { if (!renderBtn.disabled) { CharmWiz.go(3); const rs = document.getElementById('render-status'), v = document.getElementById('v3-status'); const sync = () => { v.textContent = rs.textContent; v.className = rs.className.replace('demo-status', 'demo-status') ; }; sync(); new MutationObserver(sync).observe(rs, { childList: true, characterData: true, subtree: true, attributes: true }); } }, true);
   const resultWrap = document.getElementById('result-wrap');
   const resultVideo = document.getElementById('result-video');
 
@@ -988,7 +1033,7 @@ var WaitDemo = (function () {
           return;
         }
         keypointsPath = data.keypoints_path;
-        charmStep(2);
+        charmStep(2); CharmWiz.ready();
         CharmJob.done((data.people && data.people.length > 1) ? ('Found ' + data.people.length + ' people. Choose how to retarget them.') : 'Your motion is ready. Pick a character and press Render.',
           { title: 'Motion captured', label: 'Choose a character', go: () => document.getElementById('character-carousel').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
         (function () {
