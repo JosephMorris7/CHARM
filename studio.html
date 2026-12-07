@@ -395,7 +395,10 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
 .demo-status.err code{ padding:2px 7px; border-radius:6px; background:var(--chip); border:1px solid var(--glass-b); color:var(--text); }
 
 /* ===== STUDIO v2: stacked panels, skeleton beside source, 3D lineup ===== */
-html body .demo-grid{ grid-template-columns:1fr; gap:26px; }
+html body .demo-grid{ grid-template-columns:minmax(0,1fr); gap:26px; }
+.demo-panel,.p1,.p1-in,.p1-out,#character-carousel,.lineup{ min-width:0; max-width:100%; }
+#character-carousel{ overflow:hidden; }
+.p1{ grid-template-columns:minmax(0,1fr); }
 .p-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 14px; margin-bottom:20px; }
 .p-head h3{ margin:0; }
 .p-num{ font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; letter-spacing:.14em; padding:5px 10px; border-radius:999px; background:var(--grad,linear-gradient(135deg,#e2f6fc,#75C5DE 58%,#4aa8cf)); color:#06202a; font-weight:700; align-self:center; }
@@ -417,7 +420,6 @@ html body .demo-grid{ grid-template-columns:1fr; gap:26px; }
 #skeleton-video{ max-height:none !important; }
 #source-video{ border:1px solid rgba(255,255,255,.08); }
 
-.p1{ grid-template-columns:1fr; }
 .p1.has-out{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .p1-out{ display:none; min-height:0; }
 .p1.has-out .p1-out{ display:flex; }
