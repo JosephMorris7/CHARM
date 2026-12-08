@@ -73,10 +73,10 @@ dialog .dh{display:flex;justify-content:space-between;align-items:center;padding
     <input id="file" type="file" hidden multiple>
     <b>Drop a 3D model here, or tap to choose</b>
     <span>Rigged humanoids can be animated by your body. Other models are shown as static display characters.</span>
-    <div class="fmts"><i>GLB</i><i>GLTF</i><i>VRM</i><i>FBX</i><i>DAE</i><i>OBJ</i></div>
+    <div class="fmts"><i>GLB</i><i>GLTF</i><i>VRM</i><i>FBX</i><i>DAE</i><i>OBJ</i><i>ZIP</i></div>
   </label>
   <div id="status" role="status"></div>
-  <div class="tip"><b>Good to know.</b> Your characters are stored in this browser on this device, so they are not uploaded to any website. When the CHARM server is running (python app.py) a copy is also saved there so Studio can render videos with it. A .gltf must be a single file, so export it as .glb. For the best results use a humanoid with a standard skeleton (Mixamo, VRM, Ready Player Me and Unreal skeletons are recognised automatically).</div>
+  <div class="tip"><b>Good to know.</b> Your characters are stored in this browser on this device, so they are not uploaded to any website. When the CHARM server is running (python app.py) a copy is also saved there so Studio can render videos with it. You can also upload a .zip that holds the model and its textures. For the best results use a humanoid with a standard skeleton (Mixamo, VRM, Ready Player Me and Unreal skeletons are recognised automatically).</div>
 
   <h2 id="count">Your characters</h2>
   <div class="grid" id="grid"></div>
@@ -84,6 +84,7 @@ dialog .dh{display:flex;justify-content:space-between;align-items:center;padding
 
 <dialog id="dlg">
   <div class="dh"><b id="dtitle"></b><button class="pill" id="dclose">Close</button></div>
+  <div id="mverr" style="padding:0 16px 8px;color:#ff9aa4;font-size:13px"></div>
   <model-viewer id="mv" camera-controls auto-rotate shadow-intensity="1" exposure="1.1"></model-viewer>
 </dialog>
 
@@ -108,18 +109,19 @@ async function render() {
       <div class="bd"><input class="nm" maxlength="40" aria-label="Character name">
       <div class="tags"><span class="tag ${r.rigged ? 'ok' : 'warn'}">${r.rigged ? 'Animatable' : 'Display only'}</span>
       ${r.rigged && r.fingers ? `<span class="tag">${r.fingers} finger bones</span>` : ''}
-      <span class="tag">${(r.size / 1048576).toFixed(1)} MB</span>${r.serverFile ? '<span class="tag ok">On server</span>' : ''}</div>
+      <span class="tag">${(r.size / 1048576).toFixed(1)} MB</span>${r.tris > 150000 ? '<span class="tag warn">Heavy model</span>' : ''}${r.serverFile ? '<span class="tag ok">On server</span>' : ''}</div>
       <div class="row"><a class="pill pri" href="/games/live.html">Use in Live</a>${r.serverFile ? '' : '<button class="pill send" type="button">Send to Studio</button>'}<button class="pill del" type="button">Delete</button></div></div>`;
     c.querySelector('img').src = r.thumb;
     const nm = c.querySelector('.nm'); nm.value = r.name;
     nm.onchange = async () => { const v = nm.value.trim().slice(0, 40); if (v) await renameCustom(r.id, v); else nm.value = r.name; };
-    c.querySelector('.im').onclick = () => { $('#mv').src = urlOf(r); $('#dtitle').textContent = nm.value; $('#dlg').showModal(); };
+    c.querySelector('.im').onclick = () => { $('#mv').src = urlOf(r); $('#mverr').textContent = ''; $('#dtitle').textContent = nm.value; $('#dlg').showModal(); };
     const sb = c.querySelector('.send');
-    if (sb) sb.onclick = async () => { sb.disabled = true; sb.textContent = 'Sending…'; const j = await pushToServer(r); if (j) { say(`"${r.name}" is now available in Studio. Refresh Studio to see it.`, 'ok'); render(); } else { sb.disabled = false; sb.textContent = 'Send to Studio'; say('The CHARM server is not running here. Start it with python app.py and open this page from http://127.0.0.1:5000/games/characters.html', 'err'); } };
+    if (sb) sb.onclick = async () => { sb.disabled = true; sb.textContent = 'Sending…'; const j = await pushToServer(r); if (j) { say(`"${r.name}" is now available in Studio. Refresh Studio to see it.`, 'ok'); render(); } else { sb.disabled = false; sb.textContent = 'Send to Studio'; say('Could not send to Studio: ' + (pushToServer.error || 'unknown problem') + '. Use python app.py and open this page from http://127.0.0.1:5000/games/characters.html', 'err'); } };
     c.querySelector('.del').onclick = async () => { if (confirm(`Delete "${nm.value}" from this browser?`)) { await removeCustom(r.id); render(); } };
     grid.appendChild(c);
   }
 }
+$('#mv').addEventListener('error', () => { $('#mverr').textContent = 'Could not show this model.'; });
 $('#dclose').onclick = () => $('#dlg').close();
 $('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') $('#dlg').close(); });
 
@@ -129,7 +131,7 @@ async function handle(files) {
     try {
       const rec = await importFile(f, (t) => say(t + '…'));
       let msg = `Added "${rec.name}". ` + (rec.rigged ? 'Skeleton recognised, it can be animated.' : 'No full humanoid skeleton found, so it is shown as a static model.');
-      if (server) { say('Saving a copy for Studio…'); const j = await pushToServer(rec); msg += j ? ' A copy was saved on the CHARM server for Studio.' : ''; }
+      if (server) { say('Saving a copy for Studio…'); const j = await pushToServer(rec); msg += j ? ' A copy was saved on the CHARM server for Studio.' : ' (Not sent to Studio: ' + (pushToServer.error || 'unknown') + '. Use the Send to Studio button to retry.)'; }
       say(msg, 'ok');
     } catch (e) { console.error(e); say(`${f.name}: ${e.message || e}`, 'err'); }
   }

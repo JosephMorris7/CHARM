@@ -86,19 +86,48 @@ export async function customCharacters() { return (await listRecords()).sort((a,
 export async function renameCustom(id, name) { const r = (await listRecords()).find((x) => x.id === id); if (r) { r.name = name; await saveRecord(r); } }
 
 /* ---------- importing ---------- */
-export const ACCEPT = '.glb,.gltf,.vrm,.fbx,.dae,.obj';
+export const ACCEPT = '.glb,.gltf,.vrm,.fbx,.dae,.obj,.zip';
+const MODEL_EXT = ['glb', 'vrm', 'gltf', 'fbx', 'dae', 'obj'];
+let _jszip = null;
+function loadJSZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return _jszip || (_jszip = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; sc.onload = () => res(window.JSZip); sc.onerror = () => rej(new Error('Could not load the zip reader (check your internet connection).')); document.head.appendChild(sc); }));
+}
+/* .zip: find the model inside, and give the loaders the other files (textures, .bin, .mtl) by file name */
+async function openZip(file, step) {
+  step('Opening ' + file.name);
+  const JSZip = await loadJSZip(), zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const files = Object.values(zip.files).filter((f) => !f.dir && !/(^|\/)(__MACOSX|\.)/.test(f.name) && !/\/\./.test(f.name));
+  const ext = (n) => (n.split('.').pop() || '').toLowerCase();
+  let main = null;
+  for (const e of MODEL_EXT) { const c = files.filter((f) => ext(f.name) === e); if (c.length) { main = c.sort((a, b) => (b._data && b._data.uncompressedSize || 0) - (a._data && a._data.uncompressedSize || 0))[0]; break; } }
+  if (!main) throw new Error('No 3D model found in this zip. It should contain a .glb, .fbx, .gltf, .dae, .obj or .vrm file.');
+  step('Reading ' + main.name.split('/').pop());
+  const urls = new Map(), mimes = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', bmp: 'image/bmp', tga: 'image/x-tga', gif: 'image/gif' };
+  for (const f of files) { if (f === main) continue; const x = ext(f.name), blob = new Blob([await f.async('arraybuffer')], { type: mimes[x] || 'application/octet-stream' }); urls.set(f.name.split('/').pop().toLowerCase(), URL.createObjectURL(blob)); }
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((u) => { if (/^(blob:|data:)/.test(u)) return u; let n = u; try { n = decodeURIComponent(u); } catch (e) {} n = n.split(/[\\/]/).pop().split('?')[0].toLowerCase(); return urls.get(n) || u; });
+  const mtl = files.find((f) => ext(f.name) === 'mtl');
+  return { name: main.name.split('/').pop(), ext: ext(main.name), buf: () => main.async('arraybuffer'), text: () => main.async('string'), mtlText: mtl ? () => mtl.async('string') : null, manager };
+}
 async function loadAny(file, step) {
-  const ext = (file.name.split('.').pop() || '').toLowerCase();
-  step('Reading ' + file.name);
+  let src;
+  if ((file.name.split('.').pop() || '').toLowerCase() === 'zip') src = await openZip(file, step);
+  else { step('Reading ' + file.name); src = { name: file.name, ext: (file.name.split('.').pop() || '').toLowerCase(), buf: () => file.arrayBuffer(), text: () => file.text(), mtlText: null, manager: undefined }; }
+  const { ext, manager } = src;
   if (ext === 'glb' || ext === 'vrm' || ext === 'gltf') {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    const buf = await file.arrayBuffer();
-    return new Promise((res, rej) => new GLTFLoader().parse(buf, '', (g) => res(g.scene), (e) => rej(new Error(ext === 'gltf' ? 'This .gltf needs separate files. Export it as .glb (one file) and upload that.' : 'Could not read this file: ' + (e.message || e)))));
+    const buf = await src.buf();
+    return new Promise((res, rej) => new GLTFLoader(manager).parse(buf, '', (g) => res(g.scene), (e) => rej(new Error(ext === 'gltf' && !manager ? 'This .gltf needs separate files. Put the .gltf, its .bin and textures in a .zip and upload that, or export a .glb.' : 'Could not read this file: ' + (e.message || e)))));
   }
-  if (ext === 'fbx') { const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'); return new FBXLoader().parse(await file.arrayBuffer(), ''); }
-  if (ext === 'dae') { const { ColladaLoader } = await import('three/addons/loaders/ColladaLoader.js'); return new ColladaLoader().parse(await file.text(), '').scene; }
-  if (ext === 'obj') { const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js'); return new OBJLoader().parse(await file.text()); }
-  throw new Error('Unsupported format .' + ext + '. Use GLB, GLTF, VRM, FBX, DAE or OBJ.');
+  if (ext === 'fbx') { const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'); return new FBXLoader(manager).parse(await src.buf(), ''); }
+  if (ext === 'dae') { const { ColladaLoader } = await import('three/addons/loaders/ColladaLoader.js'); return new ColladaLoader(manager).parse(await src.text(), '').scene; }
+  if (ext === 'obj') {
+    const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js'); const L = new OBJLoader(manager);
+    if (src.mtlText) { const { MTLLoader } = await import('three/addons/loaders/MTLLoader.js'); const m = new MTLLoader(manager).parse(await src.mtlText(), ''); m.preload(); L.setMaterials(m); }
+    return L.parse(await src.text());
+  }
+  throw new Error('Unsupported format .' + ext + '. Use GLB, GLTF, VRM, FBX, DAE, OBJ or a ZIP of one.');
 }
 function frameAndThumb(root, w = 300, h = 380) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(w, h); r.outputColorSpace = THREE.SRGBColorSpace;
@@ -126,14 +155,31 @@ export async function importFile(file, onStep = () => {}) {
   const okImg = (t) => { const i = t && t.image; return !!i && (i.width > 0 || i.videoWidth > 0 || i.naturalWidth > 0 || (i.data && i.data.length)); };
   root.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m) continue;
     for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture && !okImg(v)) { m[k] = null; m.needsUpdate = true; } } } });
+  // keep the saved GLB small: textures as JPEG (unless they need transparency), max 1024 px
+  root.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m) continue; const alpha = m.transparent || m.alphaTest > 0 || !!m.alphaMap;
+    for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture) v.userData.mimeType = (alpha && k === 'map') ? 'image/png' : 'image/jpeg'; } } });
+  // FBX/OBJ meshes come un-indexed (every triangle has its own 3 vertices): weld identical vertices, this makes the file 3 to 5 times smaller
+  let tris = 0;
+  root.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length) { o.geometry.morphAttributes = {}; o.geometry.morphTargetsRelative = false; o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined; } });   // blendshapes are huge and unused (CHARM animates the body and its own face)
+  try {
+    const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js');
+    root.traverse((o) => { if (!o.isMesh) return; const g = o.geometry; if (!g.index && g.attributes.position.count > 3000) { try {
+        const n0 = g.attributes.position.count; let m = mergeVertices(g, 1e-4);
+        if (m.attributes.position.count > n0 * 0.6 && g.attributes.normal) {   // normals differ per face: drop them, weld, then recompute smooth normals
+          const g2 = g.clone(); g2.deleteAttribute('normal'); m = mergeVertices(g2, 1e-4); m.computeVertexNormals();
+        }
+        o.geometry = m; g.dispose();
+      } catch (e) { /* keep original */ } }
+      const gg = o.geometry; tris += (gg.index ? gg.index.count : gg.attributes.position.count) / 3; });
+  } catch (e) { console.warn('weld skipped', e); }
   onStep('Making a preview picture');
   const thumb = frameAndThumb(wrap);
   onStep('Converting to GLB');
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
-  const glbBuf = await new Promise((res, rej) => new GLTFExporter().parse(wrap, res, rej, { binary: true, onlyVisible: false, maxTextureSize: 2048 }));
+  const glbBuf = await new Promise((res, rej) => new GLTFExporter().parse(wrap, res, rej, { binary: true, onlyVisible: false, maxTextureSize: 1024 }));
   const glb = new Blob([glbBuf], { type: 'model/gltf-binary' });
-  const base = file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || 'My character';
-  const rec = { id: 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: base.slice(0, 40), glb, thumb, rigged: rep.rigged, fingers: rep.fingers, mapped: rep.mapped, missing: rep.missing, source: file.name, size: glb.size, created: Date.now() };
+  const base = (file.__label || file.name).replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || 'My character';
+  const rec = { id: 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: base.slice(0, 40), glb, thumb, rigged: rep.rigged, fingers: rep.fingers, mapped: rep.mapped, missing: rep.missing, source: file.name, size: glb.size, tris: Math.round(tris), created: Date.now() };
   onStep('Saving');
   await saveRecord(rec);
   rec.report = rep;
@@ -143,8 +189,8 @@ export async function importFile(file, onStep = () => {}) {
 export async function pushToServer(rec) {
   try {
     const fd = new FormData(); fd.append('name', rec.name); fd.append('file', rec.glb, rec.name.replace(/[^A-Za-z0-9 _-]/g, '') + '.glb');
-    const r = await fetch('/api/upload_character', { method: 'POST', body: fd }); if (!r.ok) return null;
+    pushToServer.error = ''; const r = await fetch('/api/upload_character', { method: 'POST', body: fd }); if (!r.ok) { pushToServer.error = r.status === 404 || r.status === 405 ? 'the server is an old version, replace app.py and restart it' : 'server answered ' + r.status; return null; }
     const j = await r.json(); rec.serverFile = j.file; rec.serverId = j.id; await saveRecord(rec); return j;
-  } catch (e) { return null; }
+  } catch (e) { pushToServer.error = 'could not reach the server'; return null; }
 }
 export async function serverAvailable() { try { const r = await fetch('/CHARM/api/characters.json', { method: 'GET' }); return r.ok && (r.headers.get('content-type') || '').includes('json'); } catch (e) { return false; } }
