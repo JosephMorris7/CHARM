@@ -11,6 +11,7 @@ Capture real human motion from a video or a webcam and retarget it onto any rigg
 [**Live demo**](https://josephmorris7.github.io/CHARM/) &nbsp;·&nbsp;
 [Games](https://josephmorris7.github.io/CHARM/games/games.html) &nbsp;·&nbsp;
 [Live mirror](https://josephmorris7.github.io/CHARM/games/live.html) &nbsp;·&nbsp;
+[Storyboard](https://josephmorris7.github.io/CHARM/storyboard.html) &nbsp;·&nbsp;
 [Releases](https://github.com/JosephMorris7/CHARM/releases) &nbsp;·&nbsp;
 [Report a problem](https://github.com/JosephMorris7/CHARM/issues)
 
@@ -57,9 +58,14 @@ It reads the human body, both hands and the face from every frame, turns that in
 | | |
 |---|---|
 | **Studio** | Upload a video, pick a character, and render a retargeted animation. Supports clips with more than one person. |
-| **Live** | Stand in front of your webcam and watch your character copy you in real time: body, fingers and facial expressions. |
-| **Games** | Five motion-controlled games where your body is the controller: Runner, Temple Escape, Mine Rush, City and the Live mirror. |
-| **Character library** | 14 rigged characters, including monsters, that work in Studio, Live and the games. |
+| **Live** | Stand in front of your webcam and watch your character copy you in real time: body, fingers and facial expressions. Record your take. |
+| **Group Live** | Two to four people in front of one webcam, each controlling their own character. |
+| **Games** | Motion-controlled games where your body is the controller: Runner, Temple Escape, Mine Rush, City and Mom's Morning Mission. |
+| **AR** | Place a character in your room through the camera and walk it around. |
+| **Fitness Coach** | Live exercise coaching with rep counting and form feedback. |
+| **Selfie Avatar** | Put your own face expressions on a character. |
+| **Storyboard** | Turn a story into a scene-by-scene storyboard with CHARM characters. |
+| **Character library** | 18 rigged characters, including monsters, that work in Studio, Live and the games. |
 
 ## How it works
 
@@ -100,9 +106,15 @@ CHARM/
 ├── app.py                    Flask server: pages, character API, render pipeline
 ├── charm-website-v2.html     Landing page
 ├── studio.html               Studio: upload, choose a character, render and export
+├── storyboard.html           Storyboard: story to scenes with CHARM characters
 ├── games/
 │   ├── games.html            Games hub
 │   ├── live.html             Live webcam mirror
+│   ├── group.html            Group Live: 2-4 people, one character each
+│   ├── ar.html               AR: place a character in your room
+│   ├── coach.html            Fitness Coach
+│   ├── selfie.html           Selfie Avatar
+│   ├── mom.html              Mom's Morning Mission (driving story game)
 │   ├── runner.html           Runner
 │   ├── adventure.html        Temple Escape and Mine Rush (?mode=temple | mine)
 │   ├── city.html             City (open world)
@@ -240,6 +252,11 @@ python app.py                               # start the server, then open http:/
 | `/studio` | Studio |
 | `/games` | Games hub |
 | `/games/live.html` | Live mirror |
+| `/games/group.html` | Group Live (2-4 people) |
+| `/games/ar.html` | AR |
+| `/games/coach.html` | Fitness Coach |
+| `/games/selfie.html` | Selfie Avatar |
+| `/storyboard` | Storyboard |
 
 The first time you open Studio, CHARM asks Blender to make a small preview of each character. That takes a little while once, then it is cached.
 
@@ -250,6 +267,13 @@ The first time you open Studio, CHARM asks Blender to make a small preview of ea
 1. **Upload or go live.** Choose a short video where the person is fully in frame. Pick how many people are in it.
 2. **Choose a character.** Use the carousel, or assign a different character to each person in a multi-person clip.
 3. **Render and export.** A full render can take a few minutes. The result can be previewed in the page.
+
+### Group Live
+
+1. Open **Live**, click **Group**, and choose 2, 3 or 4 players.
+2. Pick a character for each player with the arrows, then press **Start camera**.
+3. Stand side by side with your upper bodies in view. Each person drives their own character, left to right as in a mirror.
+4. Use **Record** to save a take. Group mode tracks the body only (not fingers or face), and runs slower with more people.
 
 ### Live
 
@@ -268,13 +292,14 @@ All games work with the keyboard, and with your body through the webcam.
 | **Temple Escape** | Race through a ruined jungle temple, take sharp turns, leap chasms and dodge traps while a monster hunts you. | Lean, jump, crouch |
 | **Mine Rush** | Ride a runaway mine cart, switch tracks, duck beams and jump gaps with a monster behind you. | Lean, jump, crouch |
 | **City** | Free-roam city with traffic and pedestrians. Missions, guns, police and a wanted system, and a mafia boss to take down. | Step, lean, arms mirror you |
+| **Mom's Morning Mission** | A 3D driving story through a lively neighbourhood: pick a ride and a character, finish the shopping mission. | Keyboard / touch |
 | **Live** | Not a game: a real-time mirror of your body, hands and face. | Full body |
 
 Controls in short: arrow keys or **WASD** to move, **Space** to jump, **Down** to slide or duck. Each game shows its own help on screen.
 
 ## Character library
 
-Blade Mutant · Blue Bot · Cyber Warrior · Desert Trooper · Diamondhead · Horned Demon · Hulk · Iron Man · Kung Fu Master · Parasite · Plasma Guardian · Spider Man · Street Boy · White Clown
+Ben 10 · Blade Mutant · Blue Bot · Cyber Warrior · Desert Trooper · Diamondhead · Goku · Horned Demon · Horrid Henry · Hulk · Iron Man · Kung Fu Master · Parasite · Plasma Guardian · Skeleton · Spider Man · Street Boy · White Clown
 
 To add your own: create a folder inside `characters/` and put a rigged `.fbx`, `.glb` or `.gltf` in it. It appears in Studio, Live and the games after the next preview is built.
 
@@ -286,7 +311,7 @@ The [online demo](https://josephmorris7.github.io/CHARM/) runs on GitHub Pages, 
 |---|---|---|
 | Landing page | Yes | Yes |
 | Live mirror | Yes | Yes |
-| Games | Yes | Yes |
+| Games, AR, Coach, Selfie, Group Live | Yes | Yes |
 | Studio: upload and render a video | **No** (needs Python and Blender) | Yes |
 
 To refresh the online demo after changes: `python build_pages.py`, then commit and push the `docs/` folder.
@@ -295,6 +320,7 @@ To refresh the online demo after changes: `python build_pages.py`, then commit a
 
 - Tracking accuracy depends on lighting, camera angle and how much of the body is visible. Fast hand motion and fingers hidden behind each other can still be tracked less accurately.
 - Facial expressions are approximate and depend on how each character's face is built. Characters without separate eyes or mouth geometry cannot show every expression.
+- Group Live tracks the body only and runs on the CPU, so it is slower with three or four people.
 - Studio rendering needs a local machine with Blender and can take several minutes per clip.
 - Some characters are third-party or based on well-known properties and are included for academic demonstration only (see below).
 
@@ -303,7 +329,8 @@ To refresh the online demo after changes: `python build_pages.py`, then commit a
 - [ ] Side Fighter: a side-view arena fight controlled by your punches and kicks
 - [ ] Shooter: aim with your hand, fire with a gesture
 - [ ] Before and after demo clips on the landing page
-- [ ] "Record and render" from the Live page
+- [ ] Vertical 9:16 export and subtitles (SRT/VTT) for Studio output
+- [ ] Storyboard: voice-over, lip-sync, props and more locations
 - [ ] Measured accuracy results in this README
 
 ## Credits and licences
