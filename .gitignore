@@ -17,3 +17,6 @@ RESEARCH PAPERS/
 
 !docs/
 !docs/**
+
+# characters uploaded by the user from the browser
+characters/my_*/

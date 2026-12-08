@@ -96,6 +96,47 @@ def storyboard():
     return "<h2>CHARM backend is running.</h2><p>Copy storyboard.html next to app.py and refresh.</p>"
 
 
+def _display_name(folder_path, folder_name):
+    """Built-in characters use their folder name; characters uploaded by the user keep the exact name they typed."""
+    nf = os.path.join(folder_path, "name.txt")
+    if os.path.exists(nf):
+        try:
+            with open(nf, encoding="utf-8") as fh:
+                t = fh.read().strip()
+            if t:
+                return t
+        except OSError:
+            pass
+    return folder_name.replace("_", " ").title()
+
+
+@app.route("/api/upload_character", methods=["POST"])
+def upload_character():
+    """Saves a character that was imported in the browser (already converted to GLB) as characters/my_<name>/,
+    so Studio can render with it. Folders starting with my_ are ignored by git (see .gitignore)."""
+    import re
+    f = request.files.get("file")
+    if f is None:
+        return jsonify({"error": "no file"}), 400
+    name = re.sub(r"[^A-Za-z0-9 _-]", "", request.form.get("name", "") or "").strip()[:40] or "My Character"
+    folder = "my_" + re.sub(r"\s+", "_", name)
+    folder_path = os.path.join(CHARACTERS_DIR, folder)
+    os.makedirs(folder_path, exist_ok=True)
+    for old in glob.glob(os.path.join(folder_path, "*.glb")) + glob.glob(os.path.join(folder_path, "*.fbx")) + glob.glob(os.path.join(folder_path, "*.gltf")):
+        try:
+            os.remove(old)
+        except OSError:
+            pass
+    out = os.path.join(folder_path, folder + ".glb")
+    f.save(out)
+    with open(os.path.join(folder_path, "name.txt"), "w", encoding="utf-8") as fh:
+        fh.write(name)
+    os.makedirs(OUTPUTS_DIR, exist_ok=True)
+    prev = os.path.join(OUTPUTS_DIR, f"preview_{folder}.glb")           # the uploaded GLB is already a fine preview
+    shutil.copyfile(out, prev)
+    return jsonify({"id": folder, "name": name, "file": out, "preview_glb": f"/outputs/preview_{folder}.glb", "custom": True})
+
+
 @app.route("/api/characters")
 def list_characters():
     """Scans the characters/ folder and returns only the ones that actually
@@ -152,8 +193,9 @@ def list_characters():
 
         results.append({
             "id": folder_name,
-            "name": folder_name.replace("_", " ").title(),
+            "name": _display_name(folder_path, folder_name),
             "file": fbx_path,
+            "custom": folder_name.startswith("my_"),
             "preview_glb": preview_url,
         })
     return jsonify(results)

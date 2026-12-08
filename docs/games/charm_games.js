@@ -124,6 +124,8 @@ html body .cpcard{width:min(470px,92vw);padding:34px 34px 30px;border-radius:32p
 html body .cpcard h1{margin:0;font:400 clamp(36px,4.6vw,58px)/1.02 "DM Serif Display",Georgia,serif;background:linear-gradient(180deg,#fff 20%,#a9c6d6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.01em}
 html body .cpcard p{margin:0;font:400 15px/1.55 Inter,sans-serif;color:#a9b8c9;max-width:none}
 html body .cpcard #cp-hint{font-size:12.5px;color:#8c9bb0}
+html body .cpcard .cpadd{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#75C5DE;text-decoration:none;padding:7px 14px;border-radius:999px;border:1px dashed rgba(117,197,222,.45)}
+html body .cpcard .cpadd:hover{background:rgba(117,197,222,.12)}
 html body .cpcard .cprow{width:100%;margin-top:6px;justify-content:space-between;flex-wrap:nowrap;gap:10px;padding:6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
 html body .cpcard .charname{flex:1;min-width:0;text-align:center;font:400 28px "DM Serif Display",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none}
 html body .cpcard .arrow{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--gb);background:rgba(255,255,255,.08)!important;color:#fff;font-size:20px;transition:background .18s,transform .18s}
@@ -193,14 +195,19 @@ export function toast(msg, ms = 1400) {
 /*  Character list + loading                                                                       */
 /* ============================================================================================== */
 export async function fetchCharacters() {
+  let list = [];
   try {
     const r = await fetch('/CHARM/api/characters.json');
-    const list = await r.json();
-    return list.filter((c) => c.preview_glb);
+    list = (await r.json()).filter((c) => c.preview_glb);
   } catch (e) {
     console.warn('Could not reach /api/characters', e);
-    return [];
   }
+  try {                                           // characters the user uploaded in "My Characters"
+    const m = await import('./charm_custom.js');
+    const have = new Set(list.map((c) => String(c.name).toLowerCase())), ids = new Set(list.map((c) => String(c.id || '')));
+    for (const c of await m.customCharacters()) if (!have.has(c.name.toLowerCase()) && !(c.serverId && ids.has(c.serverId))) list.push(c);
+  } catch (e) { console.warn('custom characters unavailable', e); }
+  return list;
 }
 
 const gltfLoader = new GLTFLoader();
@@ -675,7 +682,7 @@ export class CharacterPicker {
         <button class="arrow" id="cp-prev">‹</button><div class="charname" id="cp-name">Loading…</div><button class="arrow" id="cp-next">›</button>
       </div>
       <button class="btn" id="cp-play" disabled>Play</button>
-      <p id="cp-hint"></p></div>`;
+      <p id="cp-hint"></p><a class="cpadd" href="/CHARM/games/characters.html">+ Upload your own character</a></div>`;
     document.body.appendChild(this.ui);
     this.$ = (id) => this.ui.querySelector(id);
     this.$('#cp-prev').onclick = () => this.step(-1);

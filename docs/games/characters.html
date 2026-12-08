@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHARM · My Characters</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+<style>
+:root{--ink:#F4F1E8;--mut:#98a2b3;--acc:#75C5DE;--ok:#5ee0a0;--warn:#ffcf70;--bad:#ff5d6c;--glass:rgba(18,22,30,.62);--b:rgba(255,255,255,.10)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 50% 0%,#1b2638 0%,#0c111a 60%,#06080c 100%) fixed;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px clamp(14px,4vw,40px)}
+.top a.home{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 24px/1 "DM Serif Display",Georgia,serif}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:600 12.5px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--b);padding:8px 14px;border-radius:999px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.pill:hover{background:rgba(255,255,255,.15)}
+.pill.pri{background:var(--acc);color:#07202a;border-color:transparent}
+main{max-width:1100px;margin:0 auto;padding:6px clamp(14px,4vw,40px) 60px}
+h1{font:400 clamp(30px,5vw,46px)/1.1 "DM Serif Display",Georgia,serif;margin:10px 0 8px}
+.sub{color:var(--mut);max-width:62ch;line-height:1.55;margin:0 0 22px}
+.drop{display:block;border:1.5px dashed rgba(117,197,222,.5);border-radius:22px;padding:34px 18px;text-align:center;background:rgba(117,197,222,.05);cursor:pointer;transition:.2s}
+.drop.over,.drop:hover{background:rgba(117,197,222,.12);border-color:var(--acc)}
+.drop b{display:block;font:600 17px Inter;margin-bottom:6px}
+.drop span{color:var(--mut);font-size:13.5px}
+.fmts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.fmts i{font:600 11px Inter;font-style:normal;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--acc)}
+#status{margin:14px 0 0;min-height:22px;font-size:14px;color:var(--mut)}
+#status.err{color:var(--bad)}#status.ok{color:var(--ok)}
+.tip{margin:22px 0 0;padding:14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--b);font-size:13.5px;color:var(--mut);line-height:1.55}
+.tip b{color:var(--ink)}
+h2{font:600 13px Inter;letter-spacing:.16em;color:var(--mut);margin:34px 0 14px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.card{background:var(--glass);border:1px solid var(--b);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .im{aspect-ratio:300/340;background:radial-gradient(circle at 50% 30%,#223048,#0d1320);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.card .im img{max-width:100%;max-height:100%;object-fit:contain}
+.card .im em{position:absolute;right:10px;bottom:10px;font:600 11px Inter;font-style:normal;background:rgba(0,0,0,.55);padding:4px 9px;border-radius:999px}
+.card .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px}
+.nm{width:100%;background:rgba(255,255,255,.05);border:1px solid transparent;border-radius:10px;color:var(--ink);font:600 15px Inter;padding:7px 9px}
+.nm:focus{outline:0;border-color:var(--acc);background:rgba(255,255,255,.09)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font:600 11px Inter;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mut)}
+.tag.ok{background:rgba(94,224,160,.14);color:var(--ok)}.tag.warn{background:rgba(255,207,112,.14);color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .pill{padding:7px 12px;font-size:12px}
+.row .del{color:#ffb4bb}
+.empty{color:var(--mut);padding:30px;text-align:center;border:1px solid var(--b);border-radius:18px}
+dialog{border:1px solid var(--b);background:#0e131c;color:var(--ink);border-radius:22px;padding:0;width:min(780px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog model-viewer{width:100%;height:min(70vh,560px);background:radial-gradient(circle at 50% 30%,#223048,#0d1320)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="home" href="/CHARM/"><span class="dot"></span>CHARM</a>
+  <div class="nav">
+    <a class="pill" href="/CHARM/games/live.html">Live</a><a class="pill" href="/CHARM/games/group.html">Group</a><a class="pill" href="/CHARM/games/storyboard.html">Storyboard</a><a class="pill" href="/CHARM/studio.html">Studio</a>
+  </div>
+</div>
+<main>
+  <h1>My Characters</h1>
+  <p class="sub">Bring your own 3D character. Upload it once and it appears in every CHARM feature: Studio, Live, Group, Games, AR, Coach, Selfie and Storyboard.</p>
+
+  <label class="drop" id="drop">
+    <input id="file" type="file" hidden multiple>
+    <b>Drop a 3D model here, or tap to choose</b>
+    <span>Rigged humanoids can be animated by your body. Other models are shown as static display characters.</span>
+    <div class="fmts"><i>GLB</i><i>GLTF</i><i>VRM</i><i>FBX</i><i>DAE</i><i>OBJ</i></div>
+  </label>
+  <div id="status" role="status"></div>
+  <div class="tip"><b>Good to know.</b> Your characters are stored in this browser on this device, so they are not uploaded to any website. When the CHARM server is running (python app.py) a copy is also saved there so Studio can render videos with it. A .gltf must be a single file, so export it as .glb. For the best results use a humanoid with a standard skeleton (Mixamo, VRM, Ready Player Me and Unreal skeletons are recognised automatically).</div>
+
+  <h2 id="count">Your characters</h2>
+  <div class="grid" id="grid"></div>
+</main>
+
+<dialog id="dlg">
+  <div class="dh"><b id="dtitle"></b><button class="pill" id="dclose">Close</button></div>
+  <model-viewer id="mv" camera-controls auto-rotate shadow-intensity="1" exposure="1.1"></model-viewer>
+</dialog>
+
+<script type="module">
+import { ACCEPT, importFile, pushToServer, serverAvailable, listRecords, removeCustom, renameCustom } from './charm_custom.js';
+const $ = (s) => document.querySelector(s);
+const file = $('#file'), drop = $('#drop'), status = $('#status'), grid = $('#grid');
+file.accept = ACCEPT;
+const say = (t, c = '') => { status.textContent = t; status.className = c; };
+const urls = new Map();
+const urlOf = (r) => { if (!urls.has(r.id)) urls.set(r.id, URL.createObjectURL(r.glb)); return urls.get(r.id); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function render() {
+  const recs = (await listRecords()).sort((a, b) => b.created - a.created);
+  $('#count').textContent = recs.length ? `Your characters (${recs.length})` : 'Your characters';
+  if (!recs.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Nothing here yet. Upload your first character above.</div>'; return; }
+  grid.innerHTML = '';
+  for (const r of recs) {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<div class="im" title="View in 3D"><img alt=""><em>View 3D</em></div>
+      <div class="bd"><input class="nm" maxlength="40" aria-label="Character name">
+      <div class="tags"><span class="tag ${r.rigged ? 'ok' : 'warn'}">${r.rigged ? 'Animatable' : 'Display only'}</span>
+      ${r.rigged && r.fingers ? `<span class="tag">${r.fingers} finger bones</span>` : ''}
+      <span class="tag">${(r.size / 1048576).toFixed(1)} MB</span>${r.serverFile ? '<span class="tag ok">On server</span>' : ''}</div>
+      <div class="row"><a class="pill pri" href="/CHARM/games/live.html">Use in Live</a>${r.serverFile ? '' : '<button class="pill send" type="button">Send to Studio</button>'}<button class="pill del" type="button">Delete</button></div></div>`;
+    c.querySelector('img').src = r.thumb;
+    const nm = c.querySelector('.nm'); nm.value = r.name;
+    nm.onchange = async () => { const v = nm.value.trim().slice(0, 40); if (v) await renameCustom(r.id, v); else nm.value = r.name; };
+    c.querySelector('.im').onclick = () => { $('#mv').src = urlOf(r); $('#dtitle').textContent = nm.value; $('#dlg').showModal(); };
+    const sb = c.querySelector('.send');
+    if (sb) sb.onclick = async () => { sb.disabled = true; sb.textContent = 'Sending…'; const j = await pushToServer(r); if (j) { say(`"${r.name}" is now available in Studio. Refresh Studio to see it.`, 'ok'); render(); } else { sb.disabled = false; sb.textContent = 'Send to Studio'; say('The CHARM server is not running here. Start it with python app.py and open this page from http://127.0.0.1:5000/games/characters.html', 'err'); } };
+    c.querySelector('.del').onclick = async () => { if (confirm(`Delete "${nm.value}" from this browser?`)) { await removeCustom(r.id); render(); } };
+    grid.appendChild(c);
+  }
+}
+$('#dclose').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') $('#dlg').close(); });
+
+async function handle(files) {
+  const server = await serverAvailable();
+  for (const f of files) {
+    try {
+      const rec = await importFile(f, (t) => say(t + '…'));
+      let msg = `Added "${rec.name}". ` + (rec.rigged ? 'Skeleton recognised, it can be animated.' : 'No full humanoid skeleton found, so it is shown as a static model.');
+      if (server) { say('Saving a copy for Studio…'); const j = await pushToServer(rec); msg += j ? ' A copy was saved on the CHARM server for Studio.' : ''; }
+      say(msg, 'ok');
+    } catch (e) { console.error(e); say(`${f.name}: ${e.message || e}`, 'err'); }
+  }
+  render();
+}
+file.onchange = () => { if (file.files.length) handle([...file.files]); file.value = ''; };
+['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) handle([...e.dataTransfer.files]); });
+render();
+</script>
+</body>
+</html>
