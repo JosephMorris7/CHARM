@@ -106,5 +106,11 @@
   "name": "White Clown",
   "file": "",
   "preview_glb": "/CHARM/outputs/preview_White%20Clown.glb"
+ },
+ {
+  "id": "my_CAPTAIN_AMERICA",
+  "name": "My Captain America",
+  "file": "",
+  "preview_glb": "/CHARM/outputs/preview_my_CAPTAIN_AMERICA.glb"
  }
 ]

@@ -73,10 +73,26 @@ export function normalizeSkeleton(root) {
 /* ---------- storage ---------- */
 const DB = 'charm-custom', ST = 'chars';
 function db() { return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-async function tx(mode, fn) { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(ST, mode), s = t.objectStore(ST), q = fn(s); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); }
+/* Uploaded characters last only for the current browser session: when the browser has been closed and opened again
+   (the session cookie is gone) the saved characters, and their copies on the CHARM server, are erased. */
+const hasSession = () => document.cookie.split('; ').includes('charm_session=1');
+let guard = null;
+function sessionGuard() {
+  return guard || (guard = (async () => {
+    if (hasSession()) return;
+    try { document.cookie = 'charm_session=1; path=/; SameSite=Lax'; } catch (e) {}
+    const d = await db(); await new Promise((res) => { const t = d.transaction(ST, 'readwrite'); t.objectStore(ST).clear(); t.oncomplete = t.onerror = res; });
+    try { await fetch('/api/clear_custom', { method: 'POST' }); } catch (e) { /* server not running */ }
+  })());
+}
+async function tx(mode, fn) { await sessionGuard(); const d = await db(); return new Promise((res, rej) => { const t = d.transaction(ST, mode), s = t.objectStore(ST), q = fn(s); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); }
 export const listRecords = () => tx('readonly', (s) => s.getAll()).then((x) => x || []).catch(() => []);
 export const saveRecord = (rec) => tx('readwrite', (s) => s.put(rec));
-export async function removeCustom(id) { await tx('readwrite', (s) => s.delete(id)); urls.delete(id); }
+export async function removeCustom(id) {
+  const r = (await listRecords()).find((x) => x.id === id);
+  await tx('readwrite', (s) => s.delete(id)); urls.delete(id);
+  if (r && r.serverId) { try { await fetch('/api/clear_custom?id=' + encodeURIComponent(r.serverId), { method: 'POST' }); } catch (e) {} }
+}
 const urls = new Map();
 function toCharacter(rec) {
   if (!urls.has(rec.id)) urls.set(rec.id, URL.createObjectURL(rec.glb));

@@ -137,6 +137,23 @@ def upload_character():
     return jsonify({"id": folder, "name": name, "file": out, "preview_glb": f"/outputs/preview_{folder}.glb", "custom": True})
 
 
+@app.route("/api/clear_custom", methods=["POST"])
+def clear_custom():
+    """Removes uploaded characters (folders starting with my_). With ?id=my_Name removes just that one."""
+    only = request.args.get("id")
+    removed = []
+    for d in glob.glob(os.path.join(CHARACTERS_DIR, "my_*")):
+        name = os.path.basename(d)
+        if only and name != only:
+            continue
+        shutil.rmtree(d, ignore_errors=True)
+        pv = os.path.join(OUTPUTS_DIR, f"preview_{name}.glb")
+        if os.path.exists(pv):
+            os.remove(pv)
+        removed.append(name)
+    return jsonify({"removed": removed})
+
+
 @app.route("/api/characters")
 def list_characters():
     """Scans the characters/ folder and returns only the ones that actually
