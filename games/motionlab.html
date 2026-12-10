@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHARM · Motion Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+:root{--glass:rgba(16,20,28,.72);--gb:rgba(255,255,255,.10);--hi:rgba(255,255,255,.06);--ink:#F4F1E8;--mut:#98a2b3;--acc:#75C5DE;--ok:#5ee0a0;--warn:#ffcf70;--bad:#ff7d8a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 50% 35%,#1b2638 0%,#0c111a 62%,#06080c 100%);font-family:Inter,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+canvas#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:var(--glass);border:1px solid var(--gb);box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 var(--hi);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.bar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:999px;max-width:calc(100vw - 20px)}
+.bar a.home{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
+.dotx{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+.brand{font:400 21px/1 "DM Serif Display",Georgia,serif}
+.tag{font:600 10.5px Inter;letter-spacing:.14em;color:var(--mut);padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06)}
+.pill{font:600 12.5px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.09);padding:8px 13px;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pill:hover{background:rgba(255,255,255,.16)}
+.pill.pri{background:var(--acc);color:#07202a;border-color:transparent}
+.pill.on{background:var(--ink);color:#10141b}
+.pill:disabled{opacity:.45;cursor:default}
+#panel{position:fixed;z-index:7;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(940px,calc(100vw - 20px));border-radius:22px;padding:12px 14px 14px;max-height:62vh;overflow:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row+.row{margin-top:10px}
+.slot{display:flex;align-items:center;gap:2px;padding:3px 4px 3px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1.5px solid transparent;cursor:pointer;max-width:100%}
+.slot.sel{border-color:var(--acc);background:rgba(117,197,222,.14)}
+.slot b{font:600 12.5px Inter;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot small{font:500 11px Inter;color:var(--mut);margin-left:6px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot button{background:none;border:0;color:var(--ink);font:600 16px Inter;width:26px;height:26px;border-radius:50%;cursor:pointer;padding:0}
+.slot button:hover{background:rgba(255,255,255,.15)}
+.tabs{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);width:max-content;max-width:100%}
+.tabs button{font:600 12.5px Inter;color:var(--mut);background:none;border:0;padding:8px 15px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--ink);color:#10141b}
+select,input[type=text]{font:500 14px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 13px;min-width:0}
+select{flex:1 1 220px}select option,select optgroup{background:#10141b;color:var(--ink)}
+input[type=text]{flex:1 1 220px}
+input:focus,select:focus{outline:0;border-color:var(--acc)}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats .pill{padding:6px 11px;font-size:12px}
+label.chk{display:flex;align-items:center;gap:7px;font:500 12.5px Inter;color:var(--mut);cursor:pointer;white-space:nowrap}
+#msg{font-size:13px;line-height:1.5;color:var(--mut);min-height:20px}
+#msg b{color:var(--ink)}#msg.ok{color:var(--ok)}#msg.warn{color:var(--warn)}#msg.bad{color:var(--bad)}
+.ex .pill{font-weight:500;font-size:12px;padding:6px 11px;color:var(--mut)}
+.note{font-size:11.5px;color:var(--mut)}
+#toggle{position:absolute;right:10px;top:8px;width:28px;height:28px;padding:0}
+.hide #body{display:none}
+.hide #panel{padding-bottom:10px}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;color:var(--mut);font-size:14px;pointer-events:none}
+@media (max-width:560px){.ex,.note{display:none}#panel{max-height:48vh}.bar .tag{display:none}.slot small{display:none}#panel{padding:10px}}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="bar glass"><a class="home" href="/"><span class="dotx"></span><span class="brand">CHARM</span></a><span class="tag">MOTION LAB</span><a class="pill" href="/games/characters.html">My characters</a></div>
+<div id="loading">Loading characters…</div>
+<div id="panel" class="glass">
+  <button id="toggle" class="pill" title="Show or hide the controls">▾</button>
+  <div class="row" id="slots"></div>
+  <div id="body">
+    <div class="row" style="margin-top:12px"><div class="tabs"><button id="tPick" class="on">Pick an action</button><button id="tType">Type it</button></div></div>
+    <div id="pPick">
+      <div class="row cats" id="cats"></div>
+      <div class="row"><select id="sel" aria-label="Action"></select><button class="pill pri" id="play">Play</button><label class="chk"><input type="checkbox" id="rep" checked> Repeat</label></div>
+    </div>
+    <div id="pType" style="display:none">
+      <div class="row"><input type="text" id="txt" placeholder="Type what they should do, e.g. walk then backflip" maxlength="200" autocomplete="off"><button class="pill pri" id="send">Send</button></div>
+      <div class="row ex" id="ex"></div>
+    </div>
+    <div class="row"><div id="msg">Pick a character, then an action.</div></div>
+    <div class="note">Motion Lab plays a built-in library of actions and understands the words for them. It is not an AI that invents new moves. Drag to rotate the view.</div>
+  </div>
+</div>
+
+<script type="module">
+import { THREE, fetchCharacters, loadAvatarCopy, damp } from '/games/charm_games.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ACTIONS, CATEGORIES, parseText, stepDuration, poseAt } from '/games/charm_motionlib.js';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MAXSLOTS = 4;
+
+/* ------------------------------------------------------------ scene */
+const canvas = $('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x1b2230, 1.25));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 4, 3.5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x75c5de, 1.1); rim.position.set(-3, 2.5, -3); scene.add(rim);
+const floorTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(117,197,222,.28)'); gr.addColorStop(0.55, 'rgba(117,197,222,.07)'); gr.addColorStop(1, 'rgba(117,197,222,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; scene.add(floor);
+const grid = new THREE.GridHelper(14, 28, 0x2c3e55, 0x1a2535); grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 2.2; controls.maxDistance = 12; controls.maxPolarAngle = Math.PI * 0.52;
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame(); }
+addEventListener('resize', resize);
+
+/* ------------------------------------------------------------ slots */
+let list = [];                 // available characters
+const slots = [];              // { ci, name, av, root, shadow, steps:[{st,dur}], i, t, loop, baseYaw, cur:{lift,x,bob}, label }
+let target = 'all';            // 'all' or slot index
+let loadToken = 0;
+
+function spacing() { return slots.length > 2 ? 1.5 : 1.7; }
+function layout() { const n = slots.length, s = spacing(); slots.forEach((sl, k) => { sl.baseX = (k - (n - 1) / 2) * s; if (sl.shadow) sl.shadow.position.x = sl.baseX; }); }
+function frame() {
+  const n = Math.max(1, slots.length), W = (n - 1) * spacing() + 1.5, Hc = 2.4;
+  const panelH = $('#panel').getBoundingClientRect().height, top = 64;
+  const visH = Math.max(160, innerHeight - panelH - top - 14), asp = camera.aspect;
+  const t = Math.tan(camera.fov * Math.PI / 360);
+  const distH = (Hc / (2 * t)) * (innerHeight / visH);                  // the character must fit the free part of the screen
+  const distW = W / (2 * t * asp);
+  const dist = Math.max(3.2, distH, distW) + 0.6;
+  const dir = camera.position.clone().sub(controls.target); if (dir.lengthSq() < 1e-3) dir.set(0, 0.18, 1); dir.normalize();
+  controls.target.set(0, 1.0, 0);
+  camera.position.copy(controls.target).addScaledVector(dir, dist);
+  const shift = Math.round(panelH / 2 - top / 2);                         // move the picture up so it sits in the free area
+  camera.setViewOffset(innerWidth, innerHeight, 0, shift, innerWidth, innerHeight);
+  controls.update();
+}
+new ResizeObserver(() => { if (slots.length) frame(); }).observe($('#panel'));
+async function makeAvatar(ci) {
+  const c = list[ci]; const av = await loadAvatarCopy(c.preview_glb); return av;
+}
+async function addSlot(ci) {
+  if (slots.length >= MAXSLOTS || !list.length) return;
+  const token = ++loadToken;
+  const sl = { ci, name: list[ci].name, av: null, steps: [], i: 0, t: 0, loop: true, baseYaw: 0, cur: { lift: 0, x: 0, bob: 0 }, baseX: 0 };
+  slots.push(sl); layout(); render();
+  try { sl.av = await makeAvatar(ci); } catch (e) { console.error(e); say('Could not load ' + esc(sl.name), 'bad'); slots.splice(slots.indexOf(sl), 1); layout(); render(); return; }
+  sl.root = sl.av.root; sl.root.position.set(sl.baseX, 0, 0); scene.add(sl.root);
+  sl.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+  sl.shadow.rotation.x = -Math.PI / 2; sl.shadow.position.set(sl.baseX, 0.004, 0); scene.add(sl.shadow);
+  layout(); frame(); render();
+  if (!sl.av.rigged) say(esc(sl.name) + ' has no standard skeleton, so it can jump, spin and flip but its arms and legs will not move.', 'warn');
+}
+function removeSlot(k) {
+  const sl = slots[k]; if (!sl) return; if (sl.root) scene.remove(sl.root); if (sl.shadow) scene.remove(sl.shadow);
+  slots.splice(k, 1); if (target !== 'all') target = slots.length ? Math.min(target, slots.length - 1) : 'all';
+  layout(); frame(); render();
+}
+async function cycle(k, d) {
+  const sl = slots[k]; sl.ci = (sl.ci + d + list.length) % list.length; sl.name = list[sl.ci].name; render();
+  const old = sl.root; try { const av = await makeAvatar(sl.ci); if (old) scene.remove(old); sl.av = av; sl.root = av.root; scene.add(sl.root); sl.cur = { lift: 0, x: 0, bob: 0 }; } catch (e) { say('Could not load ' + esc(sl.name), 'bad'); }
+  render();
+}
+
+/* ------------------------------------------------------------ playing */
+function setSteps(sl, steps) { sl.steps = steps.map((st) => ({ st, ...stepDuration(st) })); sl.i = 0; sl.t = 0; sl.done = false; }
+function label(sl) { if (!sl.steps.length || sl.done) return 'standing'; const s = sl.steps[sl.i]; return ACTIONS[s.st.id].name; }
+const tmpQ = new THREE.Quaternion(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), Xa = new THREE.Vector3(1, 0, 0), Ya = new THREE.Vector3(0, 1, 0), Za = new THREE.Vector3(0, 0, 1), cc = new THREE.Vector3(), pp = new THREE.Vector3();
+const IDLE = { id: 'idle', count: 0, secs: 0, speed: 0 };
+let clock = 0, lastLabels = '';
+function drive(sl, dt) {
+  if (!sl.av || !sl.root) return;
+  let st = IDLE, t = clock;
+  if (sl.steps.length && !sl.done) {
+    const s = sl.steps[sl.i]; if (sl.freeze === undefined) sl.t += dt; else sl.t = sl.freeze;
+    if (sl.t >= s.dur) {
+      if (s.st.id === 'turn') sl.baseYaw += Math.PI * (s.st.count || 1);
+      sl.t -= s.dur; sl.i++;
+      if (sl.i >= sl.steps.length) { if (sl.loop) sl.i = 0; else { sl.done = true; } }
+    }
+    if (!sl.done) { st = sl.steps[sl.i].st; t = sl.t; }
+  }
+  const p = poseAt(st, t);
+  const av = sl.av;
+  if (av.rigged) av.setDirs(p.d, 1 - Math.exp(-dt * 24));
+  const k = 1 - Math.exp(-dt * 18);
+  sl.cur.bob += ((p.bob || 0) - sl.cur.bob) * k; sl.cur.x += ((p.x || 0) - sl.cur.x) * k;
+  av.model.position.y = sl.cur.bob / av.scale;
+  const lift = p.lift || 0;
+  qa.setFromAxisAngle(Ya, Math.PI + sl.baseYaw + (p.yaw || 0)); qb.setFromAxisAngle(Xa, p.pitch || 0); qc.setFromAxisAngle(Za, p.roll || 0);
+  tmpQ.copy(qa).multiply(qb).multiply(qc);
+  sl.root.quaternion.copy(tmpQ);
+  cc.set(0, 0.95, 0); pp.copy(cc).applyQuaternion(tmpQ);
+  sl.root.position.set(sl.baseX + sl.cur.x, lift + cc.y - pp.y + (p.pitch || p.roll ? 0 : 0), -pp.z * 0 + (cc.z - pp.z));
+  sl.root.position.x += cc.x - pp.x;
+  if (sl.shadow) { sl.shadow.material.opacity = 1 / (1 + Math.max(0, lift) * 1.6); const sc = 1 + Math.max(0, lift) * 0.25; sl.shadow.scale.setScalar(sc); sl.shadow.position.x = sl.baseX + sl.cur.x; }
+}
+
+/* ------------------------------------------------------------ UI */
+function say(html, cls = '') { const m = $('#msg'); m.innerHTML = html; m.className = cls; }
+function targets() { return target === 'all' ? slots.map((_, i) => i) : [target]; }
+function render() {
+  const el = $('#slots'); el.innerHTML = '';
+  const all = document.createElement('button'); all.className = 'pill' + (target === 'all' ? ' on' : ''); all.textContent = 'Everyone'; all.onclick = () => { target = 'all'; render(); }; el.appendChild(all);
+  slots.forEach((sl, k) => {
+    const d = document.createElement('div'); d.className = 'slot' + (target === k ? ' sel' : '');
+    d.innerHTML = `<b>${esc(sl.name)}</b><small>${esc(label(sl))}</small><button data-a="p" title="Previous character">‹</button><button data-a="n" title="Next character">›</button><button data-a="x" title="Remove">×</button>`;
+    d.onclick = (e) => { const a = e.target.dataset && e.target.dataset.a; if (a === 'p') cycle(k, -1); else if (a === 'n') cycle(k, 1); else if (a === 'x') removeSlot(k); else { target = k; render(); } };
+    el.appendChild(d);
+  });
+  if (slots.length < MAXSLOTS && list.length) { const add = document.createElement('button'); add.className = 'pill'; add.textContent = '+ Add character'; add.onclick = () => addSlot((slots.length ? slots[slots.length - 1].ci + 1 : 0) % list.length); el.appendChild(add); }
+  $('#play').disabled = !slots.length; $('#send').disabled = !slots.length;
+}
+function refreshLabels() { const s = slots.map((sl) => label(sl)).join('|'); if (s !== lastLabels) { lastLabels = s; document.querySelectorAll('.slot small').forEach((e, i) => { e.textContent = label(slots[i]); }); } }
+
+// pick tab
+let cat = 'All';
+function fillSelect() {
+  const sel = $('#sel'); const keep = sel.value; sel.innerHTML = '';
+  for (const c of CATEGORIES) { if (cat !== 'All' && c !== cat) continue; const og = document.createElement('optgroup'); og.label = c; for (const a of Object.values(ACTIONS)) if (a.cat === c) { const o = document.createElement('option'); o.value = a.id; o.textContent = a.name; og.appendChild(o); } sel.appendChild(og); }
+  if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+}
+const catsEl = $('#cats');
+['All', ...CATEGORIES].forEach((c) => { const b = document.createElement('button'); b.className = 'pill' + (c === 'All' ? ' on' : ''); b.textContent = c; b.onclick = () => { cat = c; catsEl.querySelectorAll('.pill').forEach((x) => x.classList.toggle('on', x === b)); fillSelect(); }; catsEl.appendChild(b); });
+fillSelect();
+$('#sel').onchange = () => { if (slots.length) $('#play').click(); };
+$('#play').onclick = () => {
+  const id = $('#sel').value; if (!id || !slots.length) return;
+  const idx = targets();
+  for (const k of idx) { slots[k].loop = $('#rep').checked; setSteps(slots[k], [{ id, count: 0, secs: 0, speed: 0, big: false }]); }
+  say('<b>' + idx.map((k) => esc(slots[k].name)).join(', ') + '</b> → ' + esc(ACTIONS[id].name), 'ok'); render();
+};
+// type tab
+const EX = ['walk then backflip', 'dance for 10 seconds', 'run fast then jump twice', 'fight', 'wave hello then bow', 'do 5 pushups', 'moonwalk', 'cheer and clap'];
+EX.forEach((e) => { const b = document.createElement('button'); b.className = 'pill'; b.textContent = e; b.onclick = () => { $('#txt').value = e; send(); }; $('#ex').appendChild(b); });
+function send() {
+  const text = $('#txt').value.trim(); if (!text || !slots.length) return;
+  const r = parseText(text, slots.map((s) => ({ name: s.name })));
+  if (!r.steps.length) {
+    let h = 'I did not find an action in <b>“' + esc(text) + '”</b>.';
+    if (r.closest.length) h += ' Did you mean: ' + [...new Set(r.closest)].map((id) => '<b>' + esc(ACTIONS[id].name) + '</b>').join(', ') + '?';
+    else h += ' Try words like walk, run, jump, backflip, dance, fight, kick, wave, bow, clap, pushups. Or use <b>Pick an action</b> to see the whole list.';
+    say(h, 'warn'); return;
+  }
+  const per = new Map();
+  for (const st of r.steps) { const idx = st.targets === 'all' ? slots.map((_, i) => i) : Array.isArray(st.targets) ? st.targets : targets(); for (const k of idx) { if (!per.has(k)) per.set(k, []); per.get(k).push(st); } }
+  const lines = [];
+  for (const [k, steps] of per) {
+    slots[k].loop = $('#rep').checked; setSteps(slots[k], steps);
+    lines.push('<b>' + esc(slots[k].name) + '</b> → ' + steps.map((s) => { const d = stepDuration(s); return esc(ACTIONS[s.id].name) + (s.secs ? ' ' + s.secs + 's' : s.count > 1 ? ' ×' + s.count : '') + (s.speed > 0 ? ' (fast)' : s.speed < 0 ? ' (slow)' : ''); }).join(' → '));
+  }
+  let h = lines.join('<br>'); if (r.unknown.length) h += '<br><span style="opacity:.8">Ignored: ' + r.unknown.map(esc).join(', ') + '</span>';
+  say(h, r.unknown.length ? 'warn' : 'ok'); render();
+}
+$('#send').onclick = send;
+$('#txt').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+const setTab = (t) => { $('#pPick').style.display = t ? 'none' : ''; $('#pType').style.display = t ? '' : 'none'; $('#tPick').classList.toggle('on', !t); $('#tType').classList.toggle('on', !!t); if (t) $('#txt').focus(); };
+$('#tPick').onclick = () => setTab(0); $('#tType').onclick = () => setTab(1);
+$('#toggle').onclick = () => { document.body.classList.toggle('hide'); $('#toggle').textContent = document.body.classList.contains('hide') ? '▴' : '▾'; };
+
+/* ------------------------------------------------------------ run */
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  for (const sl of slots) drive(sl, dt);
+  refreshLabels(); controls.update(); renderer.render(scene, camera);
+}
+(async () => {
+  resize();
+  list = await fetchCharacters();
+  $('#loading').remove();
+  if (!list.length) { say('No characters found. Open this page through the CHARM server (python app.py → http://127.0.0.1:5000/games/motionlab.html), or upload one in My characters.', 'bad'); render(); }
+  else { const want = new URLSearchParams(location.search).get('char'); const w = want ? list.findIndex((c) => c.id === want) : -1; await addSlot(w >= 0 ? w : 0); }
+  render(); requestAnimationFrame(loop);
+  window.__lab = { camera, controls, slots, setSteps, parseText, send, ACTIONS, addSlot, get list() { return list; }, setClock: (v) => { clock = v; } };
+})();
+</script>
+</body>
+</html>
