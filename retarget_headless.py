@@ -239,6 +239,7 @@ def smooth_positions(raw_positions_per_frame, window=7):
     return smoothed
 
 
+BODY_GROUND = os.environ.get('CHARM_FEET_GROUND') != '1'  # floor contact is judged on the whole body, not just the feet
 FOOT_PLANT = os.environ.get('CHARM_NO_PLANT') != '1'     # stop planted feet from sliding when the person stays in place
 FUSE_2D = True      # take left/right + up/down from the video image (precise), depth from the 3D estimate
 
@@ -848,6 +849,15 @@ def animate_fk(data, empties, armature_obj, bone_prefix, max_frames=None):
     F_hip_rest = _frame(rest_hip_line, rest_up)
     F_ch_rest = _frame(rest_sh_line, rest_up)
     ground_h = min(rh("LeftFoot").dot(up_arm), rh("RightFoot").dot(up_arm))
+    # Body parts that can carry the weight on the floor, and how far their bone sits above the skin that touches it
+    # (fractions of the character's height). Used so a head / hand / back on the floor stops the body from sinking
+    # or floating, the same way the feet do when standing.
+    char_h_ = max(1e-6, (rh("Head").dot(up_arm) - ground_h) * 1.12)
+    floor_h = ground_h - 0.045 * char_h_                      # the floor, in the same height units as the bones
+    CONTACT = [(nm(n_), m_ * char_h_) for n_, m_ in (("Head", 0.055), ("Neck", 0.04), ("Spine2", 0.045), ("Hips", 0.05),
+               ("LeftHand", 0.012), ("RightHand", 0.012), ("LeftForeArm", 0.02), ("RightForeArm", 0.02),
+               ("LeftArm", 0.035), ("RightArm", 0.035), ("LeftLeg", 0.03), ("RightLeg", 0.03),
+               ("LeftToeBase", 0.02), ("RightToeBase", 0.02), ("LeftHandMiddle3", 0.008), ("RightHandMiddle3", 0.008), ("LeftHandIndex3", 0.008), ("RightHandIndex3", 0.008)) if nm(n_) in rest_head]
 
     # --- hands touching the face (e.g. a shocked face with both hands on the cheeks) ---
     # Pointing each arm bone the way MediaPipe's arm points is not enough: the character's arms and neck
@@ -994,7 +1004,11 @@ def animate_fk(data, empties, armature_obj, bone_prefix, max_frames=None):
 
     # --- grounding: is the whole body in the air (a jump), or is a foot on the floor? ---
     # Image-plane ankle heights, relative to a rolling "floor" (the lowest ankle position around that moment).
-    az = [min(p["LA"].z, p["RA"].z) for _, p in per_frame]
+    # BODY_GROUND: the lowest of the ankles, wrists, nose and hips counts as "the part that should touch the floor".
+    # With only the ankles, floor work (hands / head / back on the floor, legs in the air) was mistaken for a jump and
+    # the character floated; set CHARM_FEET_GROUND=1 to get the old feet-only behaviour back.
+    _low_keys = ("LA", "RA") if not BODY_GROUND else ("LA", "RA", "LW", "RW", "NO", "LH", "RH")
+    az = [min(p[k].z for k in _low_keys) for _, p in per_frame]
     air_w = []
     for i in range(len(az)):
         lo_i, hi_i = max(0, i - 40), min(len(az), i + 41)
@@ -1256,6 +1270,9 @@ def animate_fk(data, empties, armature_obj, bone_prefix, max_frames=None):
         low = min((new_head[nm("LeftFoot")] + shift).dot(up_arm), (new_head[nm("RightFoot")] + shift).dot(up_arm))
         # the head positions above were computed with no hip shift; add it back when testing
         gap = ground_h - low                                  # >0: foot sunk into the floor, <0: body floats above it
+        if BODY_GROUND:                                       # ... and the same test for head, back, hands, knees: the most sunk part wins
+            for n_c, m_c in CONTACT:
+                gap = max(gap, floor_h + m_c - (new_head[n_c] + shift).dot(up_arm))
         if w_hips > 0.0:
             # on the ground: snap the lowest foot to the floor (no floating); in a jump: only stop sinking
             shift += up_arm * ((1.0 - air_w[fi]) * gap + air_w[fi] * max(0.0, gap))
