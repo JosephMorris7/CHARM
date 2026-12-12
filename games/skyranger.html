@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHARM Live — Mirror</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,94,900&family=Urbanist:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --text:#fff; --muted:#CDD2E6; --page:#02040D; }
+  html{ font-size:max(calc(100vw/1440), calc(100vh/810)); background:var(--page); }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ width:100vw; height:100vh; overflow:hidden; background:var(--page); color:var(--text);
+    font-family:'Urbanist',system-ui,sans-serif; font-weight:600; font-size:16px; }
+  @media (pointer:fine){ body, button{ cursor:none; } }
+
+  .frame{ position:absolute; width:1440rem; height:810rem; left:calc(50% - 720rem); top:calc(50% - 405rem); overflow:hidden; background:var(--page); }
+  .plate{ position:absolute; inset:0; width:100%; height:100%; object-fit:fill; user-select:none; -webkit-user-drag:none; }
+
+  .head{ position:absolute; left:510rem; top:255rem; width:435rem; height:450rem; object-fit:fill; opacity:0;
+    transition:opacity .6s ease; pointer-events:none;
+    -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 46%, #000 72%, transparent 99%);
+            mask-image:radial-gradient(ellipse 50% 50% at 50% 46%, #000 72%, transparent 99%); }
+  .head.show{ opacity:1; }
+
+  .helmet{ position:absolute; left:533rem; top:288rem; width:360rem; height:360rem; pointer-events:none;
+    mix-blend-mode:screen; opacity:0; transform:translateY(-70rem);
+    transition:transform .72s cubic-bezier(.34,1.5,.5,1), opacity .72s ease;
+    -webkit-mask-image:linear-gradient(#000 76%, transparent 92%);
+            mask-image:linear-gradient(#000 76%, transparent 92%); }
+  .helmet.on{ opacity:1; transform:none; }
+  .helmet img{ width:100%; height:100%; display:block; object-fit:fill; }
+
+  .logo{ position:absolute; left:55rem; top:54rem; display:flex; align-items:center; gap:11rem; font-size:29.5rem; line-height:1; z-index:5; }
+  .logo{ color:#fff; text-decoration:none; }
+  .star{ width:35rem; height:35rem; filter:drop-shadow(0 0 8px rgba(117,197,222,.75)); }
+  .disc{ width:35rem; height:35rem; border-radius:50%;
+    background:conic-gradient(#22d3ee,#3b82f6,#8b5cf6,#ec4899,#22d3ee); }
+  .menu{ position:absolute; left:1358rem; top:55rem; width:25rem; display:flex; flex-direction:column; gap:6rem; z-index:5; }
+  .menu i{ display:block; height:2.5rem; background:#fff; border-radius:2px; }
+
+  .copy{ position:absolute; left:0; top:122rem; width:1440rem; text-align:center; z-index:4; pointer-events:none; }
+  .eyebrow{ font-weight:700; font-size:18rem; letter-spacing:.46em; margin-right:-.46em; color:var(--muted); line-height:1; }
+  h1{ font-family:'Archivo',sans-serif; font-style:italic; font-stretch:94%; font-weight:900; font-size:100rem; letter-spacing:-.02em;
+    line-height:.9; margin-top:14rem; color:#fff; text-transform:uppercase;
+    text-shadow:0 0 14rem #fff, 0 0 34rem #bcd4ff, 0 0 70rem #3b6cff; }
+  .sub{ font-size:23rem; color:var(--muted); margin-top:9rem; }
+
+  .cap{ position:absolute; top:745rem; font-weight:700; font-size:12.2rem; z-index:5; }
+  .cap.l{ left:55rem; } .cap.r{ right:calc(1440rem - 1385rem); }
+
+  .push{ position:absolute; left:675rem; top:720rem; width:75rem; height:75rem; border-radius:50%; border:0; z-index:6;
+    font-family:'Urbanist',sans-serif; font-weight:700; font-size:16.5rem; line-height:1.05; color:#fff; letter-spacing:.04em;
+    background:radial-gradient(circle at 35% 28%, #ff8a80 0%, #e0221c 38%, #a50f0c 100%);
+    box-shadow:0 0 0 4rem #2a0707, 0 0 0 6rem rgba(255,255,255,.22), inset 0 -6rem 10rem rgba(0,0,0,.35), inset 0 4rem 8rem rgba(255,255,255,.35);
+    transition:box-shadow .3s ease, filter .3s ease; }
+  .push[aria-pressed="true"]{ filter:brightness(1.15);
+    box-shadow:0 0 0 4rem #2a0707, 0 0 0 6rem rgba(255,255,255,.22), 0 0 28rem 10rem rgba(255,50,40,.75), inset 0 -6rem 10rem rgba(0,0,0,.3), inset 0 4rem 8rem rgba(255,255,255,.4); }
+  .push:focus-visible{ outline:3px solid #fff; outline-offset:6px; }
+
+  #dot,#ring{ position:fixed; left:0; top:0; pointer-events:none; z-index:99; display:none; border-radius:50%; will-change:transform; }
+  #dot{ width:7px; height:7px; background:#fff; margin:-3.5px 0 0 -3.5px; }
+  #ring{ width:44px; height:44px; border:1.5px solid #fff; margin:-22px 0 0 -22px; }
+  @media (pointer:fine){ #dot,#ring{ display:block; } }
+
+  @media (max-width:820px){
+    .logo{ position:fixed; left:18px; top:calc(18px + env(safe-area-inset-top,0px)); font-size:20px; gap:8px; }
+    .disc{ width:24px; height:24px; }
+    .star{ width:24px; height:24px; }
+    .menu{ position:fixed; left:auto; right:18px; top:calc(22px + env(safe-area-inset-top,0px)); width:22px; gap:5px; }
+    .copy{ position:fixed; left:0; right:0; width:100%; top:calc(78px + env(safe-area-inset-top,0px)); padding:0 12px; }
+    .eyebrow{ font-size:14px; }
+    h1{ font-size:clamp(40px,14vw,64px); margin-top:8px; }
+    .sub{ font-size:16px; margin-top:6px; }
+    .cap{ position:fixed; top:auto; bottom:calc(16px + env(safe-area-inset-bottom,0px)); font-size:12px; }
+    .cap.l{ left:18px; } .cap.r{ right:18px; }
+  }
+  @media (prefers-reduced-motion:reduce){ .head{ display:none; } .helmet{ transition:opacity .2s; transform:none; } }
+
+  /* --- CHARM additions (the page above is untouched): scroll cue + scroll forwarding to the Live page --- */
+  .cue{ position:absolute; left:1124rem; top:690rem; z-index:6; display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid rgba(160,205,240,.28);
+    background:rgba(2,8,22,.62); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:#e6eefc; font:700 11px 'Urbanist',sans-serif; letter-spacing:.2em; text-transform:uppercase; white-space:nowrap; }
+  .cue svg{ width:14px; height:14px; animation:cue 1.6s ease-in-out infinite; }
+  @keyframes cue{ 50%{ transform:translateY(5px); opacity:.5; } }
+  @media (max-width:820px){ .cue{ position:fixed; left:50%; margin-left:-82px; top:calc(200px + env(safe-area-inset-top,0px)); } }
+</style>
+</head>
+<body>
+<main class="frame" id="frame">
+  <img class="plate" alt="A cartoon astronaut in front of a glowing planet horizon"
+       src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/a194141a-44ba-44bb-8372-e6720af994ca.jpg" draggable="false">
+  <video class="head" id="head" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+  <div class="helmet" id="helmet" aria-hidden="true">
+    <img alt="" src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e8c78660-4497-41b9-82ae-a4738a5edd11.jpg">
+  </div>
+
+  <a class="logo" id="logo" href="/" target="_top" title="Back to home"><svg class="star" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c2.4 16 11.6 25.600 28 28-16.400 2.400-25.600 12-28 28-2.400-16-11.600-25.600-28-28 16.400-2.400 25.600-12 28-28z" fill="#75C5DE"/></svg><span>CHARM</span></a>
+  <div class="menu" id="menu" aria-label="Menu"><i></i><i></i><i></i></div>
+
+  <div class="copy">
+    <div class="eyebrow" id="eyebrow">LIVE MOTION</div>
+    <h1 id="title">Mirror</h1>
+    <div class="sub" id="sub">Move, and your character moves with you</div>
+  </div>
+
+  <div class="cap l" id="capl">Live Motion Capture</div>
+  <div class="cap r" id="capr">charm live</div>
+
+  <button class="push" id="push" type="button" aria-pressed="false" aria-label="Push me: toggle helmet">PUSH<br>ME</button>
+  <button class="cue" id="cue" type="button">Scroll to go live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+</main>
+<div id="ring"></div><div id="dot"></div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const frame = $('frame'), head = $('head'), helmet = $('helmet'), push = $('push');
+  const HEAD_URL = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e1b48476-24ab-456a-bb12-13e63bc60973.mp4';
+
+  /* ---------- Head clip: load as blob so seeks are instant ---------- */
+  let ready = false, shown = 0.5, target = 0.5, lastMove = -1e9, firstSeek = false;
+  if (!reduce) {
+    fetch(HEAD_URL).then(r => { if (!r.ok) throw 0; return r.blob(); })
+      .then(b => { head.src = URL.createObjectURL(b); })
+      .catch(() => { head.src = HEAD_URL; });
+    head.addEventListener('loadedmetadata', () => { ready = true; });
+    head.addEventListener('seeked', () => { if (!firstSeek) { firstSeek = true; head.classList.add('show'); } });
+  }
+
+  /* ---------- Pointer ---------- */
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+  addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY; lastMove = performance.now();
+    const r = frame.getBoundingClientRect();
+    const f = (e.clientX - r.left) / r.width;
+    target = Math.min(1, Math.max(0, (f - 0.14) / (0.86 - 0.14)));
+  }, { passive: true });
+
+  const dot = $('dot'), ring = $('ring');
+  function tick(t) {
+    dot.style.transform = `translate(${mx}px,${my}px)`;
+    rx += (mx - rx) * 0.55; ry += (my - ry) * 0.55;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+
+    if (ready && !reduce) {
+      let goal = target;
+      if (t - lastMove > 3500) goal = 0.5 + 0.32 * Math.sin(t * 0.0007);
+      shown += (goal - shown) * 0.14;
+      const d = head.duration || 0;
+      if (d && !head.seeking) {
+        const time = Math.min(d - 0.001, Math.max(0, shown * d));
+        if (Math.abs(head.currentTime - time) > 0.001) head.currentTime = time;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------- Helmet ---------- */
+  push.addEventListener('click', () => {
+    push.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+    const on = helmet.classList.toggle('on');
+    push.setAttribute('aria-pressed', String(on));
+  });
+
+  /* ---------- Entrance ---------- */
+  if (!reduce && Element.prototype.animate) {
+    const ease = 'cubic-bezier(.2,.8,.2,1)', F = 'both';
+    const a = (el, kf, o) => el.animate(kf, Object.assign({ easing: ease, fill: F }, o));
+    a($('logo'), [{ opacity: 0, translate: '0 -24px' }, { opacity: 1, translate: '0 0' }], { duration: 600 });
+    a($('menu'), [{ opacity: 0, translate: '0 -24px' }, { opacity: 1, translate: '0 0' }], { duration: 600, delay: 100 });
+    a($('eyebrow'), [{ opacity: 0, letterSpacing: '.9em' }, { opacity: 1, letterSpacing: '.46em' }], { duration: 700, delay: 400 });
+    a($('title'), [{ opacity: 0, translate: '0 40px', filter: 'blur(14px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0)' }], { duration: 800, delay: 600 });
+    a($('sub'), [{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 600, delay: 1000 });
+    a($('capl'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 1200 });
+    a($('capr'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 1250 });
+    a(push, [{ opacity: 0, scale: .3 }, { opacity: 1, scale: 1.08, offset: .7 }, { opacity: 1, scale: 1 }], { duration: 500, delay: 1300, easing: 'ease-out' });
+  }
+})();
+</script>
+
+<script>
+/* CHARM: this page sits inside the Live page. Wheel and touch scroll the Live page natively; keys are forwarded, and the cue button jumps to the characters. */
+(() => {
+  const send = (m) => { try { parent.postMessage(m, '*'); } catch (e) {} };
+  addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowDown' || e.code === 'PageDown' || e.code === 'Space') { e.preventDefault(); send({ charm: 'scroll', dy: innerHeight * .5 }); }
+    else if (e.code === 'ArrowUp' || e.code === 'PageUp') send({ charm: 'scroll', dy: -innerHeight * .5 });
+  });
+  document.getElementById('cue').addEventListener('click', () => send({ charm: 'down' }));
+})();
+</script>
+</body>
+</html>

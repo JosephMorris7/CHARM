@@ -6,9 +6,9 @@
 <title>CHARM Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Bodoni+Moda:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0B0B'/%3E%3Cpath d='M32 8c2 14 10 22 24 24-14 2-22 10-24 24-2-14-10-22-24-24 14-2 22-10 24-24z' fill='%2375C5DE'/%3E%3C/svg%3E"/>
-<script>try{var __t=localStorage.getItem('charm-theme');if(__t)document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
+<script>try{var __t=localStorage.getItem('charm-theme');document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 * { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -405,6 +405,233 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
 </head>
 <body>
 
+<style id="sx-css">
+/* ============ CHARM Studio v3: one continuous light design ============ */
+html[data-theme="light"]{ --bg:#f0f0ee; --text:#111; --menu-muted:#6b7280; --line:#e2e2de; --skeleton:#3b6ef5; --accent:#3b6ef5; --joint:#2a52d4;
+  --glass:rgba(255,255,255,.82); --glass-b:rgba(17,17,17,.08); --glass-hi:#fff; --chip:rgba(17,17,17,.045);
+  --grad:linear-gradient(135deg,#6aa6ff 0%,#3b6ef5 58%,#2a52d4 100%); --on-grad:#fff; --glow:rgba(59,110,245,.26);
+  --shadow:0 30px 70px -38px rgba(30,40,90,.38); }
+html,body{ background:#f0f0ee; }
+body{ font-family:'Inter',system-ui,sans-serif; }
+body::after{ display:none; }
+body::before{ background:
+  radial-gradient(620px 420px at 6% 38%, rgba(255,154,107,.16), transparent 66%),
+  radial-gradient(640px 460px at 96% 52%, rgba(127,214,194,.16), transparent 66%),
+  radial-gradient(700px 520px at 60% 88%, rgba(150,130,255,.14), transparent 66%) !important; }
+.nav{ display:none !important; }
+h1,h2,h3,.carousel-name,.job-title,#sh h1,#sh .big,.sx h2,.sx h3{ font-family:'Manrope','Inter',system-ui,sans-serif !important; }
+html[data-theme="light"] .demo-panel{ --bg:#f0f0ee; --text:#111; --surface:#fff; --line:#e2e2de; --menu-muted:#6b7280; --skeleton:#3b6ef5; --accent:#3b6ef5; --joint:#2a52d4;
+  --btn-bg:#111; --btn-text:#fff; --glass:#fff; --glass-b:rgba(17,17,17,.08); --chip:rgba(17,17,17,.045); --glow:rgba(59,110,245,.26);
+  --grad:linear-gradient(135deg,#6aa6ff 0%,#3b6ef5 58%,#2a52d4 100%); --on-grad:#fff;
+  color:#111; color-scheme:light; border-radius:34px; border:1px solid rgba(17,17,17,.07); background:#fff;
+  box-shadow:0 40px 80px -46px rgba(30,40,90,.42); backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[data-theme="light"] .demo-panel::before{ opacity:.35; }
+html[data-theme="light"] .demo-panel select{ color-scheme:light; background-color:#f4f4f2; color:#111; }
+html[data-theme="light"] .demo-panel select option,html[data-theme="light"] .demo-panel select optgroup{ background-color:#fff; color:#111; }
+html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel textarea{ color:#111; }
+html[data-theme="light"] .demo-panel .carousel-viewer{ background:radial-gradient(60% 55% at 50% 40%,rgba(59,110,245,.10),transparent 70%),linear-gradient(180deg,#f7f7f5,#ecece9); box-shadow:inset 0 0 60px rgba(0,0,0,.04); border-color:rgba(17,17,17,.07); }
+.demo-panel h3{ font-weight:600; letter-spacing:-.025em; font-size:28px; }
+.drop-zone::before{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E"), var(--grad) !important; background-repeat:no-repeat !important; background-position:center !important; background-size:26px, cover !important; }
+.job-card.is-done .job-bar i{ background:linear-gradient(90deg,#4fd1a5,#3b6ef5); }
+/* header of the tool */
+.studio-header{ padding:40px 0 40px; }
+.studio-header .eyebrow{ background:#fff; color:#3b6ef5; }
+.studio-header h1{ font-weight:600; letter-spacing:-.04em; line-height:1.02; font-size:clamp(2.4rem,5.6vw,4.8rem); max-width:none; color:#111 !important; background:none !important; -webkit-background-clip:initial !important; background-clip:initial !important; -webkit-text-fill-color:#111; }
+.studio-header h1 .gr{ color:#b4b4b0; -webkit-text-fill-color:#b4b4b0; }
+.studio-header p{ color:#6b7280; font-size:16.5px; line-height:1.65; max-width:60ch; }
+.steps span{ background:#fff; }
+/* single pill nav */
+#shnav{ position:absolute; z-index:90; left:0; right:0; top:0; display:flex; align-items:center; justify-content:center; gap:8px; padding:14px 12px 0; pointer-events:none; }
+@media(min-width:640px){ #shnav{ gap:12px; padding-top:22px; } }
+#shnav > *{ pointer-events:auto; }
+#shnav .lg,#shnav .pl{ background:#ededed; box-shadow:0 6px 24px -8px rgba(20,30,60,.22), 0 1px 0 rgba(255,255,255,.8) inset; }
+#shnav .lg{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; transition:transform .2s; }
+@media(min-width:640px){ #shnav .lg{ width:44px; height:44px; } }
+#shnav .lg:hover{ transform:scale(1.07); }
+#shnav .pl{ display:flex; align-items:center; gap:16px; border-radius:12px; padding:10px 18px; max-width:calc(100vw - 76px); overflow-x:auto; scrollbar-width:none; }
+#shnav .pl::-webkit-scrollbar{ display:none; }
+@media(min-width:640px){ #shnav .pl{ gap:34px; padding:12px 30px; } }
+#shnav a.l{ font:500 12px 'Manrope','Inter',sans-serif; color:#4b5563; text-decoration:none; transition:color .2s; white-space:nowrap; flex:none; }
+@media(min-width:640px){ #shnav a.l{ font-size:14px; } }
+#shnav a.l:hover,#shnav a.l.on{ color:#000; }
+#shnav a.l.on{ font-weight:700; }
+/* ---------- hero ---------- */
+#sh{ position:relative; height:420vh; background:#f0f0ee; color:#111; font-family:'Manrope','Inter',system-ui,sans-serif; }
+#sh *{ box-sizing:border-box; }
+#sh .stick{ position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
+#sh video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+#sh .ring{ position:absolute; left:50%; top:46%; width:min(62vmin,640px); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
+  background:conic-gradient(from 0deg,#ff9a6b,#f4c98a,#7fd6c2,#79b8ff,#b9a4ff,#ff9a6b);
+  -webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 68%,transparent 72%); mask:radial-gradient(circle,transparent 62%,#000 63%,#000 68%,transparent 72%);
+  filter:blur(7px); opacity:.5; animation:shspin 22s linear infinite; }
+@keyframes shspin{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
+#sh .glow{ position:absolute; inset:0; pointer-events:none; background:radial-gradient(48% 52% at 50% 46%,rgba(255,255,255,.55),transparent 70%); }
+#sh .fade{ position:absolute; left:0; right:0; bottom:0; height:90px; pointer-events:none; background:linear-gradient(transparent,#f0f0ee); }
+#sh .beat{ position:absolute; z-index:4; opacity:0; pointer-events:none; transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1); transform:translateY(26px); }
+#sh .beat.on{ opacity:1; pointer-events:auto; transform:none; }
+#sh .b0{ left:0; bottom:0; padding:0 24px 48px; max-width:560px; }
+@media(min-width:640px){ #sh .b0{ padding:0 48px 68px; } } @media(min-width:1024px){ #sh .b0{ padding:0 112px 84px; max-width:720px; } }
+#sh .badge{ display:inline-flex; gap:6px; align-items:center; font-size:12px; font-weight:600; color:#3b82f6; text-decoration:none; margin-bottom:14px; }
+#sh .badge span{ display:inline-block; transition:transform .2s; } #sh .badge:hover span{ transform:translateX(3px); }
+#sh h1{ font-size:clamp(1.9rem,3.1vw,3.1rem); line-height:1.06; font-weight:600; letter-spacing:-.04em; color:#111; margin-bottom:14px; max-width:15ch; }
+#sh h1 em{ font-style:normal; color:#a8a8a4; }
+#sh .sub{ font-size:14px; line-height:1.6; color:#6b7280; margin-bottom:20px; max-width:34ch; }
+#sh .cta{ white-space:nowrap; display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:#fff; background:#111; border-radius:999px; padding:12px 22px; text-decoration:none; transition:all .2s; }
+#sh .cta:hover{ background:#3b6ef5; } #sh .cta span{ display:inline-block; transition:transform .2s; } #sh .cta:hover span{ transform:translateX(3px); }
+#sh .cta.ghost{ background:transparent; color:#3b6ef5; border:1px solid #93b4ff; margin-left:8px; } #sh .cta.ghost:hover{ background:#3b6ef5; color:#fff; border-color:#3b6ef5; }
+#sh .big{ white-space:nowrap; font-size:clamp(2.2rem,6vw,5.2rem); line-height:1; font-weight:600; letter-spacing:-.045em; color:#111; }
+#sh .big i{ font-style:normal; color:#b4b4b0; }
+#sh .b1{ left:0; bottom:0; padding:0 24px 60px; } @media(min-width:640px){ #sh .b1{ padding:0 48px 76px; } } @media(min-width:1024px){ #sh .b1{ padding:0 112px 92px; } }
+#sh .b2{ right:0; bottom:0; text-align:right; padding:0 24px 60px; } @media(min-width:640px){ #sh .b2{ padding:0 48px 76px; } } @media(min-width:1024px){ #sh .b2{ padding:0 112px 92px; } }
+#sh .b3{ left:0; bottom:0; padding:0 24px 60px; max-width:600px; } @media(min-width:640px){ #sh .b3{ padding:0 48px 76px; } } @media(min-width:1024px){ #sh .b3{ padding:0 112px 92px; } }
+#sh .b2 p,#sh .b3 p,#sh .b1 p{ margin-top:16px; font-size:14px; line-height:1.6; color:#6b7280; max-width:34ch; } #sh .b2 p{ margin-left:auto; }
+#sh .b3 .cta{ margin-top:20px; }
+#sh .tags{ position:absolute; z-index:4; right:16px; bottom:24px; display:none; gap:10px; }
+@media(min-width:900px){ #sh .tags{ display:flex; right:64px; bottom:46px; } }
+#sh .tags span{ border:1px solid #d6d6d2; background:rgba(255,255,255,.7); border-radius:999px; padding:8px 18px; font-size:12px; color:#374151; backdrop-filter:blur(6px); }
+#sh .prog{ position:absolute; z-index:4; right:16px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; }
+@media(min-width:900px){ #sh .prog{ right:32px; } }
+#sh .prog i{ width:6px; height:6px; border-radius:50%; background:#c4c4c0; transition:all .3s; } #sh .prog i.on{ background:#111; height:22px; border-radius:6px; }
+#sh .cue{ position:absolute; z-index:4; left:50%; bottom:14px; transform:translateX(-50%); font-size:10.5px; letter-spacing:.24em; text-transform:uppercase; color:#6b7280; display:flex; flex-direction:column; align-items:center; gap:8px; transition:opacity .3s; }
+#sh .cue i{ width:1px; height:34px; background:linear-gradient(#6b7280,transparent); animation:shln 1.8s infinite; }
+@keyframes shln{ 0%{ transform:scaleY(0); transform-origin:top; } 50%{ transform:scaleY(1); transform-origin:top; } 51%{ transform-origin:bottom; } 100%{ transform:scaleY(0); transform-origin:bottom; } }
+@media(max-width:639px){ #sh .b0{ max-width:340px; } #sh .big{ font-size:clamp(2.2rem,11vw,3.4rem); } #sh .tags,#sh .cue{ display:none; } #sh .cta.ghost{ margin:10px 0 0; } }
+/* ---------- what Studio does ---------- */
+.sx{ position:relative; padding:clamp(56px,9vw,120px) 0 clamp(30px,5vw,60px); font-family:'Inter',system-ui,sans-serif; }
+.sx .kick{ display:inline-flex; align-items:center; gap:8px; font:500 11.5px 'JetBrains Mono',monospace; letter-spacing:.16em; text-transform:uppercase; color:#3b6ef5; background:#fff; border:1px solid rgba(17,17,17,.07); padding:7px 14px; border-radius:999px; margin-bottom:22px; }
+.sx .kick::before{ content:""; width:7px; height:7px; border-radius:50%; background:linear-gradient(135deg,#ff9a6b,#7fd6c2,#79b8ff); }
+.sx h2{ font-size:clamp(2.2rem,5.4vw,4.4rem); line-height:1.02; font-weight:600; letter-spacing:-.045em; color:#111; max-width:16ch; }
+.sx h2 i{ font-style:normal; color:#b4b4b0; }
+.sx .lead{ margin-top:22px; font-size:clamp(15px,1.5vw,18px); line-height:1.65; color:#6b7280; max-width:58ch; }
+.sx .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:clamp(34px,5vw,60px); }
+.sx .card{ position:relative; background:#fff; border:1px solid rgba(17,17,17,.07); border-radius:28px; padding:28px 26px 30px; box-shadow:0 30px 60px -44px rgba(30,40,90,.4); overflow:hidden; transition:transform .45s cubic-bezier(.16,1,.3,1), box-shadow .3s; opacity:0; transform:translateY(30px); }
+.sx .card.in{ opacity:1; transform:none; transition:opacity .7s, transform .7s cubic-bezier(.16,1,.3,1), box-shadow .3s; }
+.sx .card:hover{ transform:translateY(-6px); box-shadow:0 40px 70px -40px rgba(30,40,90,.5); }
+.sx .card::before{ content:""; position:absolute; left:0; right:0; top:0; height:3px; background:linear-gradient(90deg,#ff9a6b,#f4c98a,#7fd6c2,#79b8ff,#b9a4ff); opacity:.85; }
+.sx .card .n{ font:500 12px 'JetBrains Mono',monospace; letter-spacing:.14em; color:#9ca3af; }
+.sx .card .ic{ width:50px; height:50px; border-radius:50%; background:#f0f0ee; display:grid; place-items:center; margin:18px 0 20px; color:#111; }
+.sx .card .ic svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.sx .card h3{ font-size:24px; font-weight:600; letter-spacing:-.03em; margin-bottom:10px; color:#111; }
+.sx .card p{ font-size:14.5px; line-height:1.65; color:#6b7280; }
+.sx .facts{ display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:clamp(28px,4vw,48px); border-top:1px solid rgba(17,17,17,.1); }
+.sx .fact{ padding:26px 18px 6px 0; opacity:0; transform:translateY(20px); }
+.sx .fact.in{ opacity:1; transform:none; transition:opacity .7s, transform .7s cubic-bezier(.16,1,.3,1); }
+.sx .fact b{ display:block; font:600 clamp(1.8rem,3.4vw,3rem)/1 'Manrope','Inter',sans-serif; letter-spacing:-.04em; color:#111; }
+.sx .fact span{ display:block; margin-top:8px; font-size:12.5px; line-height:1.5; color:#6b7280; max-width:22ch; }
+@media(max-width:900px){ .sx .cards{ grid-template-columns:1fr; } .sx .facts{ grid-template-columns:1fr 1fr; row-gap:6px; } }
+@media(prefers-reduced-motion:reduce){ #sh .ring,#sh .cue i{ animation:none; } .sx .card,.sx .fact{ opacity:1; transform:none; } }
+</style>
+<style id="sx-dark">
+html,body{background:#09090b !important;color:#f2f2f3}
+html[data-theme="light"]{--bg:#09090b;--text:#f2f2f3;--menu-muted:#9a9aa3;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.06);--glass-b:rgba(255,255,255,.1);--chip:rgba(255,255,255,.06);--shadow:0 30px 70px -38px rgba(0,0,0,.8);--glow:rgba(106,166,255,.25)}
+body::before{background:radial-gradient(620px 420px at 8% 40%,rgba(59,110,245,.10),transparent 66%),radial-gradient(560px 420px at 94% 70%,rgba(139,92,246,.09),transparent 66%) !important}
+#sh .fade{display:none !important}
+#sh .ring{display:none !important}
+#sh .tags span{background:rgba(255,255,255,.75)}
+#shnav .lg svg path{fill:#2a9bc4 !important}
+#shbrand{position:absolute;z-index:91;left:clamp(16px,3vw,40px);top:20px;display:none;align-items:center;gap:10px;text-decoration:none;color:#f5f5f6;font:600 24px 'Urbanist','Inter',sans-serif}
+#shbrand svg{width:28px;height:28px;filter:drop-shadow(0 0 6px rgba(117,197,222,.6))}
+@media(min-width:1000px){#shbrand{display:flex}}
+#shbrand .t{transition:color .25s}
+#shbrand.dk{color:#111}
+.sxh{margin:70px 0 22px !important;font:700 13px 'JetBrains Mono',monospace !important;letter-spacing:.16em;text-transform:uppercase;color:#8fb2ff !important}
+.sx .tools a.card{text-decoration:none;color:inherit;display:block;cursor:pointer}
+.sx .tools .card .n{margin-bottom:12px}
+@media(min-width:900px){.sx .tools{grid-template-columns:repeat(6,1fr) !important}.sx .tools a.card{grid-column:span 2}.sx .tools a.card:nth-child(n+4){grid-column:span 3}}
+@media(max-width:899px){.sx .tools{grid-template-columns:repeat(auto-fit,minmax(230px,1fr)) !important}}
+.sx .tools a.card:hover{border-color:rgba(143,178,255,.5) !important;transform:translateY(-4px)}
+.sx .tools .card .n{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.know{list-style:none;margin:0 0 50px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.know li{background:#111114;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:20px 22px;color:#a1a1aa;font-size:15px;line-height:1.55}
+.know b{color:#f5f5f6;display:block;margin-bottom:4px;font-size:16px}
+.sx .kick,.studio-header .eyebrow{background:rgba(255,255,255,.06) !important;border-color:rgba(255,255,255,.1) !important;color:#8fb2ff !important}
+.sx h2,.sx .card h3,.sx .fact b{color:#f5f5f6 !important}
+.sx h2 i,.sx h2 em{color:#6f6f78 !important}
+.sx .card{background:#111114 !important;border-color:rgba(255,255,255,.08) !important;box-shadow:0 30px 60px -44px rgba(0,0,0,.9) !important}
+.sx .card .ic{background:#1c1c20 !important;color:#fff !important}
+.sx p,.sx .card p,.sx .fact span{color:#a1a1aa !important}
+.studio-header h1{color:#f5f5f6 !important;-webkit-text-fill-color:#f5f5f6 !important}
+.studio-header h1 .gr{color:#6f6f78 !important;-webkit-text-fill-color:#6f6f78 !important}
+.studio-header p{color:#a1a1aa}
+.steps span{background:rgba(255,255,255,.06) !important;color:#a1a1aa}
+.steps span.on,.steps span.active{background:rgba(255,255,255,.12) !important;color:#fff}
+html[data-theme="light"] .demo-panel{--bg:#09090b;--text:#f2f2f3;--surface:#111114;--line:rgba(255,255,255,.1);--menu-muted:#9a9aa3;--btn-bg:#f5f5f6;--btn-text:#0a0a0b;--glass:rgba(255,255,255,.06);--glass-b:rgba(255,255,255,.1);--chip:rgba(255,255,255,.06);
+ color:#f2f2f3 !important;color-scheme:dark;background:#111114 !important;border-color:rgba(255,255,255,.08) !important}
+html[data-theme="light"] .demo-panel select{color-scheme:dark;background-color:#1c1c20 !important;color:#f2f2f3 !important}
+html[data-theme="light"] .demo-panel select option,html[data-theme="light"] .demo-panel select optgroup{background-color:#1c1c20 !important;color:#f2f2f3 !important}
+html[data-theme="light"] .demo-panel .carousel-viewer{background:radial-gradient(60% 55% at 50% 40%,rgba(59,110,245,.18),transparent 70%),linear-gradient(180deg,#17171b,#0d0d10) !important;box-shadow:inset 0 0 60px rgba(0,0,0,.4);border-color:rgba(255,255,255,.08) !important}
+.demo-panel h2,.demo-panel h3,.demo-panel .carousel-name,.demo-panel .job-title{color:#f5f5f6 !important}
+.demo-panel .drop-zone,.demo-panel .status,.demo-panel #status,.demo-panel pre{background:rgba(255,255,255,.04) !important;color:#cfcfd6 !important;border-color:rgba(255,255,255,.12) !important}
+.demo-panel .carousel-arrow,.demo-panel .carousel-btn,.demo-panel [class*="arrow"]{background:rgba(255,255,255,.06) !important;color:#fff !important;border-color:rgba(255,255,255,.12) !important}
+.demo-panel button:disabled,#render-btn:disabled{background:rgba(255,255,255,.06) !important;color:#8a8a93 !important}
+</style>
+<a id="shbrand" class="dk" href="/CHARM/" aria-label="CHARM home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c2.4 16 11.6 25.6 28 28-16.4 2.4-25.6 12-28 28-2.4-16-11.6-25.6-28-28 16.4-2.4 25.6-12 28-28z" fill="#75C5DE"/></svg><span class="t">CHARM</span></a>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&display=swap" rel="stylesheet">
+<script>addEventListener("DOMContentLoaded",function(){var b=document.getElementById("shbrand"),h=document.getElementById("sh");function f(){b.classList.toggle("dk",h.getBoundingClientRect().bottom>60)}addEventListener("scroll",f,{passive:true});f()})</script>
+
+
+
+<nav id="shnav" aria-label="Main">
+  <a class="lg" href="/CHARM/" title="Back to home" aria-label="CHARM home"><svg width="20" height="20" viewBox="0 0 64 64"><path d="M32 4c2.4 16 11.6 25.6 28 28-16.4 2.4-25.6 12-28 28-2.4-16-11.6-25.6-28-28 16.4-2.4 25.6-12 28-28z" fill="#2a9bc4"/></svg></a>
+  <div class="pl"><a class="l on" href="/CHARM/studio.html">Studio</a><a class="l" href="/CHARM/games/games.html">Games</a><a class="l" href="/CHARM/storyboard.html">Storyboard</a><a class="l" href="/CHARM/games/live.html">Live</a><a class="l" href="/CHARM/games/motionlab.html">Motion Lab</a></div>
+</nav>
+<section id="sh" aria-label="CHARM Studio introduction">
+ <div class="stick">
+  <video id="shv" autoplay muted loop playsinline preload="auto" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_215831_c6a8989c-d716-4d8d-8745-e972a2eec711.mp4"></video>
+  <div class="glow"></div><div class="ring"></div><div class="fade"></div>
+  <div class="beat b0 on" data-i="0">
+   <a class="badge" href="/CHARM/games/characters.html">Works with your own characters <span>&rarr;</span></a>
+   <h1>Film yourself once. <em>Any character performs it.</em></h1>
+   <p class="sub">CHARM Studio turns a video of you into character animation, bone by bone.</p>
+   <a class="cta" href="#sx-tool">Open Studio <span>&rarr;</span></a><a class="cta ghost" href="/CHARM/games/live.html">Go live</a>
+  </div>
+  <div class="beat b1" data-i="1"><div class="big">Built to<br><i>move with you.</i></div><p>No suits, no sensors. Just a camera and a character you like.</p></div>
+  <div class="beat b2" data-i="2"><div class="big">Track.<br>Retarget.<br><i>Render.</i></div><p>Your video becomes a skeleton. The skeleton drives your character, bone by bone.</p></div>
+  <div class="beat b3" data-i="3"><div class="big">Any rig.<br><i>Same motion.</i></div><p>Mixamo rigs, FBX or GLB, and the characters you upload yourself.</p><a class="cta" href="#sx-tool">Start now <span>&rarr;</span></a></div>
+  <div class="tags"><span>Retargeting</span><span>FBX &middot; GLB</span><span>Live webcam</span></div>
+  <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="cue" id="shcue"><i></i>Scroll</div>
+ </div>
+</section>
+<section class="sx" id="sx-about"><div class="wrap">
+  <div class="kick">What Studio does</div>
+  <h2>A video of you in. <i>An animated character out.</i></h2>
+  <p class="lead">Studio is where you turn a video into a finished character animation. Upload a short clip of yourself, pick a character, and press Render. Studio copies your movement onto that character, and you can watch and download the result. No motion-capture suit and no animation skills needed.</p>
+  <h3 class="sxh">In three steps</h3>
+  <div class="cards">
+    <div class="card"><div class="n">01</div><div class="ic"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div><h3>Capture</h3><p>Upload a short clip or go live with your webcam. CHARM tracks your body, hands and face, for up to four people at once.</p></div>
+    <div class="card"><div class="n">02</div><div class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l4 9M17 7l-4 9M7.2 6h9.6"/></svg></div><h3>Retarget</h3><p>Every limb of your motion is mapped onto the character's skeleton, with the feet kept on the floor. Any rig, any proportions.</p></div>
+    <div class="card"><div class="n">03</div><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3V9zM8 21h8"/></svg></div><h3>Render</h3><p>The finished animation is rendered on your own machine, ready to watch and download. Nothing leaves your computer.</p></div>
+  </div>
+  <div class="facts">
+    <div class="fact"><b id="sxn">18</b><span>characters ready to use, plus your own uploads</span></div>
+    <div class="fact"><b>1&ndash;4</b><span>people tracked in a single video</span></div>
+    <div class="fact"><b>478</b><span>face points followed for expressions</span></div>
+    <div class="fact"><b>Live</b><span>or from a clip: webcam mirroring in real time</span></div>
+  </div>
+</div></section>
+<div id="sx-tool"></div>
+<script>
+(function(){
+var sh=document.getElementById('sh'),beats=[].slice.call(sh.querySelectorAll('.beat')),dots=[].slice.call(sh.querySelectorAll('.prog i')),cue=document.getElementById('shcue'),v=document.getElementById('shv'),ring=sh.querySelector('.ring');
+if(v){v.addEventListener('error',function(){v.style.display='none'});var pp=v.play&&v.play();if(pp&&pp.catch)pp.catch(function(){})}
+var cur=-1;
+function upd(){
+  var r=sh.getBoundingClientRect(),tot=sh.offsetHeight-innerHeight,p=Math.max(0,Math.min(1,-r.top/tot));
+  var i=Math.min(3,Math.floor(p*4));if(p>=.999)i=3;
+  if(i!==cur){cur=i;beats.forEach(function(b,k){b.classList.toggle('on',k===i)});dots.forEach(function(d,k){d.classList.toggle('on',k===i)})}
+  cue.style.opacity=p<.04?1:0;
+  ring.style.opacity=(.5-.25*Math.abs(p-.5)).toFixed(2);
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+document.querySelectorAll('a[href="#sx-tool"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=document.querySelector('.studio-header')||document.getElementById('sx-tool');scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})})});
+var els=[].slice.call(document.querySelectorAll('.sx .card,.sx .fact'));
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var d=els.indexOf(e.target);e.target.style.transitionDelay=((d%4)*90)+'ms';e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});els.forEach(function(e){io.observe(e)})}else els.forEach(function(e){e.classList.add('in')});
+fetch('/CHARM/api/characters.json').then(function(r){return r.json()}).then(function(l){if(l&&l.length)document.getElementById('sxn').textContent=l.length}).catch(function(){});
+})();
+</script>
+
+
 <nav class="nav">
   <div style="display:flex; align-items:center;">
     <a href="/CHARM/" class="nav-left"><span class="dot"></span><span>CHARM</span></a>
@@ -420,9 +647,9 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
 
 <header class="studio-header">
   <div class="wrap">
-    <div class="eyebrow">Studio</div>
-    <h1>Run the actual pipeline</h1>
-    <p>This talks to the real Python + Blender pipeline running on your machine - not a mockup. Requires the local server (<span class="mono">python app.py</span>) to be running. A full render can take a few minutes.</p>
+    <div class="eyebrow">Try it now</div>
+    <h1>Make it move.<br><span class="gr">On any character.</span></h1>
+    <p>Pick a clip or go live, choose a character, and render. This is the real Python and Blender pipeline running on your own machine, not a mockup. Keep <span class="mono">python app.py</span> running; a full render can take a few minutes.</p>
     <div class="steps" aria-label="Progress"><span class="active"><b>1</b>Upload or go live</span><span><b>2</b>Choose a character</span><span><b>3</b>Render &amp; export</span></div>
   </div>
 </header>
@@ -484,7 +711,6 @@ html[data-theme="light"] .demo-panel input,html[data-theme="light"] .demo-panel 
             <button class="carousel-arrow" id="carousel-next" aria-label="Next character">›</button>
           </div>
           <div class="carousel-dots" id="carousel-dots"></div>
-          <p style="text-align:center;margin:10px 0 0;font-size:13px"><a href="/CHARM/games/characters.html" style="color:#75c5de;text-decoration:none;font-weight:600">+ Upload your own 3D character</a></p>
         </div>
         <button class="btn-outline" id="render-btn" style="margin-top:16px;" disabled>Render</button>
         <div id="assign-wrap" style="display:none; margin-top:14px;">

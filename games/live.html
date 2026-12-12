@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHARM Live</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,94,900&family=DM+Serif+Display&family=Inter:wght@400;500;600&family=Urbanist:wght@500;600;700&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -57,6 +57,49 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
 #camwrap.tracked{box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 0 2px rgba(94,224,160,.55),0 0 34px rgba(94,224,160,.25)!important}
 #camstat{left:12px!important;top:12px!important;font:600 10.5px Inter,sans-serif!important;letter-spacing:.06em;background:rgba(10,14,20,.6)!important;backdrop-filter:blur(8px);padding:5px 10px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.1)}
 .toast{top:82px!important;background:rgba(18,22,30,.8)!important;backdrop-filter:blur(14px);border:1px solid var(--glass-b)!important;font:600 13px Inter,sans-serif!important}
+
+/* ===== Space-poster layer (visual only) ===== */
+body{background:#02040D;font-family:Urbanist,Inter,system-ui,sans-serif}
+.bar,.card,.hintpill,.ibtn,.seg button,.toast,.chip,.kv,.card h4,.live-badge{font-family:Urbanist,Inter,sans-serif!important}
+body.lv{cursor:auto}
+@media (pointer:fine){body.lv-cur,body.lv-cur *{cursor:none!important}}
+#cdot,#cring{position:fixed;left:0;top:0;z-index:99;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s}
+#cdot{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:#fff;box-shadow:0 0 10px #75C5DE}
+#cring{width:44px;height:44px;margin:-22px 0 0 -22px;border:1.5px solid rgba(255,255,255,.85);transition:opacity .3s,width .25s,height .25s,margin .25s,background .25s,border-color .25s}
+#cring.hot{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(117,197,222,.14);border-color:#75C5DE}
+body.lv-cur #cdot,body.lv-cur #cring{opacity:1}
+#twk{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#twk i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfe9ff;box-shadow:0 0 6px #9fd4ff;animation:twk var(--d,4s) ease-in-out var(--l,0s) infinite alternate}
+@keyframes twk{from{opacity:.05;transform:scale(.6)}to{opacity:.9;transform:scale(1.2)}}
+.stage{position:fixed;left:0;right:0;top:max(96px,13vh);z-index:3;text-align:center;pointer-events:none;transition:opacity .5s,transform .5s;display:none}
+.stage .eb{font:700 clamp(11px,1.25vw,18px) Urbanist,Inter,sans-serif;letter-spacing:.46em;text-indent:.46em;color:#CDD2E6;text-transform:uppercase}
+.stage h2{margin:.12em 0 0;font:italic 900 calc(var(--fs,1)*min(7.2vw,12vh,104px))/.95 Archivo,"Arial Black",Impact,sans-serif;font-stretch:94%;letter-spacing:-.02em;color:#fff;text-transform:uppercase;white-space:nowrap;
+ text-shadow:0 0 14px rgba(255,255,255,.6),0 0 34px rgba(170,215,255,.55),0 0 70px rgba(60,140,255,.6)}
+.stage .sb{margin-top:.7em;font:600 clamp(13px,1.6vw,23px) Urbanist,Inter,sans-serif;color:#CDD2E6}
+body.fr-face .stage{opacity:0;transform:translateY(-10px)}
+.cap{position:fixed;left:20px;bottom:16px;z-index:3;font:700 12.2px Urbanist,Inter,sans-serif;color:#fff;pointer-events:none}
+.cap.r{left:auto;right:20px}
+@media (max-width:1100px){.cap.r{display:none}}
+.bar a.home .dotx{width:24px;height:24px;background:conic-gradient(#22d3ee,#3b82f6,#8b5cf6,#ec4899,#22d3ee);box-shadow:none}
+.bar .brand{font:600 22px/1 Urbanist,Inter,sans-serif;letter-spacing:0}
+.seg button.on{background:linear-gradient(135deg,#eaf8fd,#75C5DE 70%);color:#06202b}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.015)),rgba(8,14,28,.6);border-color:rgba(160,205,240,.18)}
+.card{border-top:1px solid rgba(117,197,222,.45)}
+.card h4,.chip,.kv{font-family:Urbanist,Inter,sans-serif}
+.expr .em{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:rgba(117,197,222,.1);border:1px solid rgba(117,197,222,.35)}
+.expr .em svg{width:30px;height:30px}
+.expr .lab{font:italic 900 19px/1.1 Archivo,Inter,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+html body.lv .cpcard h1{font:italic 900 clamp(40px,5.4vw,76px)/.95 Archivo,"Arial Black",Impact,sans-serif;font-stretch:94%;letter-spacing:-.02em;text-transform:uppercase;color:#fff;-webkit-text-fill-color:#fff;background:none;
+ text-shadow:0 0 12px rgba(255,255,255,.55),0 0 30px rgba(170,215,255,.5),0 0 60px rgba(60,140,255,.55)}
+html body.lv .cpkick{font-family:Urbanist,Inter,sans-serif;letter-spacing:.46em;color:#CDD2E6}
+html body.lv .cpcard p{font-family:Urbanist,Inter,sans-serif;font-weight:600;color:#CDD2E6;font-size:16px}
+html body.lv .cpcard .charname{font:italic 900 22px Archivo,Inter,sans-serif;text-transform:uppercase}
+@media (max-width:820px){.stage{top:128px}.stage h2{font-size:calc(var(--fs,1)*min(14vw,60px))}.cap{display:none}}
+@media (prefers-reduced-motion:reduce){#twk i{animation:none;opacity:.5}}
+#hero{position:fixed;inset:0;z-index:50;background:#02040D;will-change:transform,opacity}
+#hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+body.hero-on #cdot,body.hero-on #cring{opacity:0!important}
+#spacer{height:200vh;pointer-events:none}
 @media (max-width:700px){
 .bar{left:8px;right:8px;transform:none;max-width:none;top:8px;padding:8px 10px;gap:8px;justify-content:center}
 .bar .brand{font-size:19px}.sep{display:none}
@@ -71,9 +114,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
 <!--POLISH-HEAD--><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0B0B'/%3E%3Cpath d='M32 8c2 14 10 22 24 24-14 2-22 10-24 24-2-14-10-22-24-24 14-2 22-10 24-24z' fill='%2375C5DE'/%3E%3C/svg%3E"/>
 <style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}::selection{background:rgba(117,197,222,.35)}:focus-visible{outline:2px solid #75C5DE;outline-offset:3px}</style>
 </head>
-<body>
+<body class="lv">
 <header class="bar glass" id="bar" style="display:none">
-  <a class="home" href="/studio" title="Back to Studio"><span class="dotx"></span><span class="brand">CHARM</span></a>
+  <a class="home" href="/" title="Back to home"><svg class="star" style="width:24px;height:24px;filter:drop-shadow(0 0 6px rgba(117,197,222,.7))" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c2.4 16 11.6 25.600 28 28-16.400 2.400-25.600 12-28 28-2.400-16-11.600-25.600-28-28 16.400-2.400 25.600-12 28-28z" fill="#75C5DE"/></svg><span class="brand">CHARM</span></a>
   <span class="live-badge" id="liveBadge"><i></i>LIVE</span>
   <span class="sep"></span>
   <div class="seg" id="frameSeg" title="Camera framing">
@@ -89,7 +132,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
 </header>
 <aside class="card glass" id="card" style="display:none">
   <h4>Live tracking</h4>
-  <div class="expr"><div class="em" id="expr">😐</div><div><div class="lab" id="exprLab">neutral</div><div class="sub" id="exprSub">hold a neutral face…</div></div></div>
+  <div class="expr"><div class="em" id="expr"></div><div><div class="lab" id="exprLab">neutral</div><div class="sub" id="exprSub">hold a neutral face…</div></div></div>
   <div class="chips">
     <div class="chip" id="chBody"><i></i>Body</div><div class="chip" id="chHands"><i></i>Hands</div>
     <div class="chip" id="chFace"><i></i>Face</div><div class="chip" id="chRig"><i></i>Face rig</div></div>
@@ -101,7 +144,13 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
 </aside>
 <div class="hintpill glass off" id="hint"><span><b>Stand back</b> so your head and hands are in the camera.</span><span style="opacity:.5">·</span><span>Move, turn, jump, wave, smile.</span></div>
 <span id="trackstat" style="display:none"></span>
+<div id="twk"></div>
+<div class="stage" id="stage"><div class="eb">Now mirroring</div><h2 id="stName">CHARM</h2><div class="sb">Move, turn, jump, wave, smile</div></div>
+<div class="cap" id="cap">Live Motion Capture</div><div class="cap r" id="capr">charm live</div>
+<div id="cdot"></div><div id="cring"></div>
 
+<div id="spacer"></div>
+<section id="hero" aria-label="Intro"><iframe id="heroFrame" src="/games/skyranger.html" title="CHARM Live intro" allow="autoplay"></iframe></section>
 <script type="module">
 import { THREE, injectStyles, toast, CharacterPicker, Input, Avatar, clamp, FINGER_NAMES } from '/games/charm_games.js';
 injectStyles();
@@ -113,23 +162,77 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
 function bg() {
-  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#0b0f16'); gr.addColorStop(1, '#2a3446');
-  g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const W = Math.max(320, Math.min(innerWidth, 1920)), H = Math.max(320, Math.min(innerHeight, 1080));
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#02040D'); gr.addColorStop(.5, '#06123a'); gr.addColorStop(1, '#10296b');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;     // seeded, so stars never jump on resize
+  for (let i = 0; i < Math.round(W * H / 5200); i++) { const y = rnd() * H * .8, a = .15 + rnd() * .6; g.fillStyle = 'rgba(210,232,255,' + a + ')'; const r = rnd() < .08 ? 1.6 : .8; g.fillRect(rnd() * W, y, r, r); }
+  const cx = W / 2, hy = H * (W / H < .9 ? .8 : .84), R = Math.max(W * 1.5, H * 2);
+  let rg = g.createRadialGradient(cx, hy, 0, cx, hy, W * .75); rg.addColorStop(0, 'rgba(255,176,80,.62)'); rg.addColorStop(.3, 'rgba(255,120,50,.28)'); rg.addColorStop(.6, 'rgba(70,90,220,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.arc(cx, hy + R, R, 0, 7); g.fillStyle = '#030612'; g.shadowColor = '#ffa24a'; g.shadowBlur = 54; g.fill(); g.restore();
+  const lg = g.createLinearGradient(0, hy, 0, H); lg.addColorStop(0, 'rgba(255,150,60,.38)'); lg.addColorStop(.25, 'rgba(120,60,40,.16)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.save(); g.beginPath(); g.arc(cx, hy + R, R, 0, 7); g.clip(); g.fillStyle = lg; g.fillRect(0, hy, W, H - hy); g.restore();
+  g.beginPath(); g.arc(cx, hy + R, R, 0, 7); const eg = g.createLinearGradient(0, 0, W, 0); eg.addColorStop(0, 'rgba(255,170,70,0)'); eg.addColorStop(.5, 'rgba(255,244,225,.98)'); eg.addColorStop(1, 'rgba(255,170,70,0)');
+  g.strokeStyle = eg; g.lineWidth = 2.5; g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-scene.background = bg();
-scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.1));
+scene.add(new THREE.HemisphereLight(0xdcecff, 0x1a2a4a, 1.1));
 const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 4, 5); scene.add(key);
-const rim = new THREE.DirectionalLight(0x75C5DE, 1.4); rim.position.set(-3, 3, -3); scene.add(rim);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshLambertMaterial({ color: 0x3b4252 }));
+const rim = new THREE.DirectionalLight(0xffa860, 1.6); rim.position.set(-3, 3, -3); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ color: 0x050a1c, transparent: true, opacity: .85 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; scene.add(floor);
-function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+const ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.08, 96), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: .9, side: THREE.DoubleSide }));
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; scene.add(ring);
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,170,80,.7)'); r.addColorStop(.5, 'rgba(255,110,50,.2)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const glow = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+glow.rotation.x = -Math.PI / 2; glow.position.y = 0.015; scene.add(glow);
+let bgT = 0;
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); clearTimeout(bgT); bgT = setTimeout(() => { const o = scene.background; scene.background = bg(); if (o && o.dispose) o.dispose(); }, 200); }
 addEventListener('resize', resize); resize();
 
 const $ = (id) => document.getElementById(id);
 const input = new Input();
 const G = { state: 'pick', avatar: null, mirror: true, yaw: 0, frame: 'upper', B0: null, B0buf: [], pos: new THREE.Vector3() };
 const FRAMES = ['upper', 'face', 'full'];
+
+/* ---- visual layer helpers: face icons (no emoji), ring cursor, pointer follow, entrance ---- */
+const FACE = {
+  neutral: '<path d="M8.5 16.5h7"/>', smiling: '<path d="M8 14.5c1.2 2.2 6.8 2.2 8 0"/>', laughing: '<path d="M7.5 13.5h9c0 3-2 4.8-4.5 4.8s-4.5-1.8-4.5-4.8z"/>',
+  surprised: '<ellipse cx="12" cy="16" rx="2" ry="2.6"/>', 'mouth open': '<ellipse cx="12" cy="16" rx="2.6" ry="1.8"/>', wink: '<path d="M8 15c1.2 2.2 6.8 2.2 8 0"/>',
+  frown: '<path d="M8 17.5c1.2-2.2 6.8-2.2 8 0"/>', 'no face': '<path d="M8.5 16.5h7" opacity=".35"/>' };
+let faceKey = '';
+function setFaceIcon(k) {
+  if (!FACE[k]) k = 'neutral'; if (k === faceKey) return; faceKey = k;
+  const eyes = k === 'wink' ? '<circle cx="8.8" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M13.6 10h3"/>' : k === 'no face' ? '' : '<circle cx="8.8" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="10" r="1" fill="currentColor" stroke="none"/>';
+  $('expr').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#75C5DE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:#cfe9ff"><circle cx="12" cy="12" r="9.5"/>' + eyes + FACE[k] + '</svg>';
+}
+setFaceIcon('neutral');
+(function twinkle() { const w = $('twk'); let h = ''; for (let i = 0; i < 46; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 70).toFixed(1) + '%;--d:' + (3 + Math.random() * 4).toFixed(1) + 's;--l:-' + (Math.random() * 6).toFixed(1) + 's"></i>'; w.innerHTML = h; })();
+const PTR = { x: innerWidth * .68, y: innerHeight * .5, rx: innerWidth * .68, ry: innerHeight * .5, mx: .68, last: 0, yaw: 0 };
+if (matchMedia('(pointer:fine)').matches) document.body.classList.add('lv-cur');
+addEventListener('pointermove', (e) => { PTR.x = e.clientX; PTR.y = e.clientY; PTR.mx = e.clientX / innerWidth; PTR.last = performance.now(); });
+document.addEventListener('pointerover', (e) => { $('cring').classList.toggle('hot', !!e.target.closest('a,button,input,select,.seg,.arrow,.chip')); });
+function drawCursor() { PTR.rx += (PTR.x - PTR.rx) * .55; PTR.ry += (PTR.y - PTR.ry) * .55; $('cdot').style.transform = 'translate(' + PTR.x + 'px,' + PTR.y + 'px)'; $('cring').style.transform = 'translate(' + PTR.rx + 'px,' + PTR.ry + 'px)'; }
+const reduceM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function enter(els) {
+  if (reduceM) return;
+  els.forEach((el, i) => { if (!el) return; el.animate([{ opacity: 0, transform: (getComputedStyle(el).transform === 'none' ? '' : getComputedStyle(el).transform + ' ') + 'translateY(-18px)', filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 800, delay: i * 140, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); });
+}
+function pickFollow(dt, now) {                     // on the picker screen the character looks towards the cursor (drifts on its own when idle)
+  const av = picker.avatar; if (!picker.active || !av) return;
+  let mx = PTR.mx; if (now - PTR.last > 3500) mx = .68 + Math.sin(now / 1700) * .32;
+  const l = clamp((mx - .68) * 1.5, -0.75, 0.75);
+  PTR.yaw += (l * .8 - PTR.yaw) * (1 - Math.exp(-dt * 6)); av.root.rotation.y = Math.PI + PTR.yaw;
+  const ax = av.axes, rh = av.restDir && av.restDir.head, rn = av.restDir && av.restDir.neck;
+  const comp = (r) => (r && ax ? [r.dot(ax.L), r.dot(ax.U), r.dot(ax.F)] : [0, 1, 0]);
+  const nz = (v) => { const n = Math.hypot(...v) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
+  const a = comp(rh), b = comp(rn), side = -l * 1.1;
+  av.animate(dt, 'idle', { dirsOverride: { head: nz([a[0] + side, a[1], a[2] + .1]), neck: nz([b[0] + side * .4, b[1], b[2]]) }, smooth: 12 });
+}
+
 
 function camPick() { if (camera.aspect < 0.9) { camera.position.set(0, 1.4, 6.0); camera.lookAt(0, 1.0, 0); } else { camera.position.set(-0.15, 1.5, 4.6); camera.lookAt(-1.25, 1.0, 0); } }   // character sits right of centre, clear of the title text
 const camT = { p: new THREE.Vector3(0, 1.3, 2.4), l: new THREE.Vector3(0, 1.3, 0) };
@@ -153,11 +256,13 @@ const picker = new CharacterPicker({
     G.avatar = av; G.info = info; G.state = 'live'; scene.add(av.root); window.__loadTrim();
     $('bar').style.display = ''; $('card').style.display = ''; $('kvChar').textContent = (info && info.name) || '–'; $('hint').classList.remove('off'); setTimeout(() => $('hint').classList.add('off'), 14000);
     applyView();
+    document.documentElement.style.overflowY = 'hidden'; scrollTo(0, document.documentElement.scrollHeight);
+    { const nm = ((info && info.name) || 'Live').toUpperCase(); $('stName').textContent = nm; $('stage').style.setProperty('--fs', Math.min(1, 9 / Math.max(9, nm.length)).toFixed(2)); $('stage').style.display = 'block'; $('capr').style.display = 'none'; enter([$('bar'), $('card'), $('stage')]); }
     const ok = await input.enableWebcam();
     if (!ok) toast('Camera unavailable - allow camera access and press Change character, then Play');
   },
 });
-picker.init().then(() => picker.show());
+picker.init().then(() => { picker.show(); enter([picker.ui.querySelector('.cpcard')]); });
 
 /* mirror = the character faces you like a mirror (your right hand = its hand on the same side of the screen).
    follow = the character faces away, like in the games (your left = its left). */
@@ -169,10 +274,11 @@ function applyView() {
 }
 document.querySelectorAll('#viewSeg button').forEach((b) => { b.onclick = () => { G.mirror = b.dataset.m === '1'; applyView(); }; });
 $('calBtn').onclick = () => { input.recalibrate(); T.base = null; T.cal = []; T.headQ0 = null; G.B0 = null; G.B0buf = []; toast('Re-centring: stand in the middle, face neutral'); };
-function setFrame(f) { G.frame = f; document.querySelectorAll('#frameSeg button').forEach((b) => b.classList.toggle('on', b.dataset.f === f)); }
+function setFrame(f) { G.frame = f; document.body.classList.toggle('fr-face', f === 'face'); document.querySelectorAll('#frameSeg button').forEach((b) => b.classList.toggle('on', b.dataset.f === f)); }
 document.querySelectorAll('#frameSeg button').forEach((b) => { b.onclick = () => setFrame(b.dataset.f); });
 $('changeBtn').onclick = () => {
-  input.disableWebcam(); G.state = 'pick'; $('bar').style.display = 'none'; $('card').style.display = 'none';
+  document.documentElement.style.overflowY = 'auto';
+  input.disableWebcam(); G.state = 'pick'; $('bar').style.display = 'none'; $('card').style.display = 'none'; $('stage').style.display = 'none'; $('capr').style.display = '';
   if (G.avatar) G.avatar.root.rotation.set(0, 0, 0);
   picker.show();
 };
@@ -260,13 +366,13 @@ function headFromLandmarks(lm) {
 function expression(b) {
   const g = (n) => b[n] || 0, smile = (g('mouthSmileLeft') + g('mouthSmileRight')) / 2, jaw = g('jawOpen');
   const blinkL = g('eyeBlinkLeft'), blinkR = g('eyeBlinkRight');
-  if (smile > 0.4 && jaw > 0.15) return '😆 laughing';
-  if (smile > 0.3) return '😊 smiling';
-  if (jaw > 0.45 && g('browInnerUp') > 0.3) return '😮 surprised';
-  if (jaw > 0.4) return '😮 mouth open';
-  if (Math.abs(blinkL - blinkR) > 0.5) return '😉 wink';
-  if (g('browDownLeft') + g('browDownRight') > 1.1) return '😠 frown';
-  return '😐 neutral';
+  if (smile > 0.4 && jaw > 0.15) return 'laughing';
+  if (smile > 0.3) return 'smiling';
+  if (jaw > 0.45 && g('browInnerUp') > 0.3) return 'surprised';
+  if (jaw > 0.4) return 'mouth open';
+  if (Math.abs(blinkL - blinkR) > 0.5) return 'wink';
+  if (g('browDownLeft') + g('browDownRight') > 1.1) return 'frown';
+  return 'neutral';
 }
 
 /* ---- extra trackers: hands + face (loaded after the body model, never block the live view) ---- */
@@ -288,7 +394,7 @@ async function loadExtras() {
     T.face = await mp.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: window.CHARM_FACE_MODEL || base + 'face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'CPU' },
       runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
   } catch (e) { console.error('face model', e); T.msg = 'face model failed to load (' + (e.message || e) + ')'; }
-  T.msg = (T.hand ? 'fingers ✓' : 'fingers ✗') + '  ' + (T.face ? 'face ✓' : 'face ✗');
+  T.msg = (T.hand ? 'fingers ready' : 'fingers unavailable') + '  ' + (T.face ? 'face ready' : 'face unavailable');
 }
 function runExtras(now) {
   const v = input.video; if (!v || v.readyState < 2 || v.currentTime === T._lastT) return;
@@ -317,7 +423,7 @@ function runExtras(now) {
       // neutral-face calibration: remove each person's resting expression so only real changes drive the character
       if (!T.base) {
         T.cal.push(raw); T.msg = 'hold a neutral face… ' + Math.round(T.cal.length * 100 / 18) + '%';
-        if (T.cal.length >= 18) { T.base = {}; for (const k of Object.keys(raw)) T.base[k] = T.cal.reduce((a, c) => a + (c[k] || 0), 0) / T.cal.length; T.msg = 'fingers ✓  face ✓'; T.headQ0 = T.headQ ? T.headQ.clone() : null; toast('Face calibrated - now make expressions!'); }
+        if (T.cal.length >= 18) { T.base = {}; for (const k of Object.keys(raw)) T.base[k] = T.cal.reduce((a, c) => a + (c[k] || 0), 0) / T.cal.length; T.msg = 'fingers ready  face ready'; T.headQ0 = T.headQ ? T.headQ.clone() : null; toast('Face calibrated - now make expressions!'); }
         T.blend = null; return;
       }
       const b = {}; for (const k of Object.keys(raw)) b[k] = clamp((raw[k] - T.base[k] * 0.9) / (1 - T.base[k] * 0.9 + 0.12), 0, 1);
@@ -395,8 +501,10 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (H.p < .02) return;                       // the intro fully covers the scene: skip 3D rendering
   input.updateCam(dt);
-  if (G.state === 'pick') { picker.update(dt); camPick(); renderer.render(scene, camera); input.endFrame(); return; }
+  drawCursor();
+  if (G.state === 'pick') { pickFollow(dt, now); camPick(); renderer.render(scene, camera); input.endFrame(); return; }
   if (!window.__freeCam) camLive(dt);
   const av = G.avatar;
   if (av) {
@@ -413,8 +521,8 @@ function frame(now) {
       av.exprGain = G.exprGain; av.exprMax = 2.2;
       av.applyFace(T.blend, G.mirror, 0.55);
       face = expression(T.blend);
-      const em = face.split(' ')[0]; if ($('expr').textContent !== em) $('expr').textContent = em;
-      $('exprLab').textContent = face.slice(face.indexOf(' ') + 1);
+      const lbl = face; setFaceIcon(lbl);
+      $('exprLab').textContent = lbl;
     }
     av.animate(dt, 'idle', { dirsOverride: dirs, smooth: 14 });
     const hs = now - T.handSeen.l < 400 || now - T.handSeen.r < 400, bodyOn = cam.on && cam.visible, calibrating = T.hand && T.face && !T.base;
@@ -427,11 +535,33 @@ function frame(now) {
     $('calBar').classList.toggle('on', !!calibrating || (!G.B0 && cam.on));
     $('calFill').style.width = (calibrating ? Math.min(100, T.cal.length * 100 / 18) : (G.B0 ? 100 : Math.min(100, G.B0buf.length * 100 / 12))) + '%';
     $('exprSub').textContent = !T.hand && !T.face ? (T.msg || 'starting…') : calibrating ? 'hold a neutral face…' : (now - T.faceSeen < 500 ? 'your expression, live' : 'face not visible');
-    if (!(now - T.faceSeen < 500)) { $('expr').textContent = '😐'; $('exprLab').textContent = 'no face'; }
+    if (!(now - T.faceSeen < 500)) { setFaceIcon('no face'); $('exprLab').textContent = 'no face'; }
     $('kvTurn').textContent = Math.round(BM.yaw * 57.3) + '°';
   }
   renderer.render(scene, camera); input.endFrame();
 }
+
+/* ===== Intro page (skyranger.html in a frame) scrolls away to reveal the live characters ===== */
+const H = { p: 0, intro: false };
+const hero = $('hero');
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+const root = document.documentElement;
+root.style.overflowY = 'auto'; root.style.height = 'auto'; document.body.style.overflow = 'visible'; document.body.style.height = 'auto';
+scrollTo(0, 0);
+function heroScroll() {
+  const p = clamp(scrollY / (innerHeight * .8), 0, 1); H.p = p;
+  hero.style.opacity = String(1 - p); hero.style.transform = 'translateY(' + (-p * 14).toFixed(2) + 'vh) scale(' + (1 + p * .04).toFixed(3) + ')';
+  hero.style.pointerEvents = p < .15 ? 'auto' : 'none'; hero.style.display = p >= .995 ? 'none' : '';
+  document.body.classList.toggle('hero-on', p < .6);
+  if (p > .35 && !H.intro) { H.intro = true; const c = picker.ui.querySelector('.cpcard'); if (c) enter([c]); }
+}
+addEventListener('scroll', heroScroll, { passive: true }); addEventListener('resize', heroScroll); heroScroll();
+addEventListener('message', (e) => {
+  const m = e.data; if (!m || m.charm === undefined || e.source !== $('heroFrame').contentWindow) return;
+  if (m.charm === 'scroll') scrollBy(0, m.dy); else if (m.charm === 'down') scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+});
+// keys meant for the character picker must not fire while the intro is on screen
+addEventListener('keydown', (e) => { if (H.p < .9 && (e.code === 'Enter' || e.code === 'ArrowLeft' || e.code === 'ArrowRight')) e.stopImmediatePropagation(); }, true);
 requestAnimationFrame(frame);
 window.__live = { G, input, bodyDirs, handDirs, headFromLandmarks, headQuat, T, camera, scene };
 </script>
