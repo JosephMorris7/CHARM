@@ -23,7 +23,42 @@ const LOCS = [
   ['lab', /\b(lab|laborator\w*|facility|base|tech|robot\w*|ship|cyber)\b/i], ['arena', /\b(arena|battlefield|final battle|ultimate battle|temple|ruins|fortress|castle)\b/i],
   ['city', /\b(city|street\w*|town|village|road|rooftop\w*|skyline|school)\b/i],
 ];
-const CAMS = ['auto', 'wide', 'medium', 'close', 'track', 'orbit', 'low', 'high'];
+const CAMS = ['auto', 'wide', 'medium', 'close', 'extreme', 'track', 'orbit', 'low', 'high', 'top', 'over', 'push', 'pull', 'crane', 'dutch', 'hand'];
+const CAM_LABEL = { auto: 'auto camera', wide: 'wide shot', medium: 'medium shot', close: 'close-up', extreme: 'extreme close-up', track: 'tracking', orbit: 'orbit', low: 'low angle', high: 'high angle', top: 'top-down', over: 'over the shoulder', push: 'push in', pull: 'pull back', crane: 'crane up', dutch: 'tilted (dutch)', hand: 'handheld' };
+const TIME_LABEL = { day: 'day', sunset: 'sunset', night: 'night', dawn: 'dawn', fog: 'fog' };
+const TRANS_LABEL = { blend: 'blend', cut: 'hard cut', fade: 'fade to black' };
+/* camera words, most specific first */
+const CAM_WORDS = [
+  ['extreme', /\b(extreme close[- ]?up|macro shot|tight on (?:the )?(?:face|eyes?))\b/i],
+  ['close', /\b(close[- ]?up|closeup|tight shot|face to face)\b/i],
+  ['over', /\b(over[- ]the[- ]shoulder|ots shot)\b/i],
+  ['top', /\b(top[- ]?down|bird'?s[- ]?eye|directly above|straight down)\b/i],
+  ['high', /\b(high[- ]angle|aerial( shot)?|from above|from the sky|overhead( shot)?)\b/i],
+  ['low', /\b(low[- ]angle|from below|hero shot|worm'?s[- ]?eye)\b/i],
+  ['crane', /\b(crane( shot| up)?|rising shot|camera rises?|jib shot)\b/i],
+  ['orbit', /\b(orbit\w*|circl\w* (?:around|them|him|her)|full 360|camera circles?)\b/i],
+  ['push', /\b(push[- ]?in|dolly[- ]?in|zoom(?:s|ing)? in|slow(?:ly)? (?:push|zoom)\w* in)\b/i],
+  ['pull', /\b(pull[- ]?(?:back|out)|dolly[- ]?out|zoom(?:s|ing)? out|reveal shot|to reveal)\b/i],
+  ['dutch', /\b(dutch( angle| tilt)?|tilted (?:camera|angle|shot)|canted)\b/i],
+  ['hand', /\b(hand[- ]?held|shaky cam\w*|documentary style)\b/i],
+  ['track', /\b(tracking shot|track(?:s|ing) (?:him|her|them)|follow(?:ing)? shot|camera follows?)\b/i],
+  ['wide', /\b(wide( shot| angle)?|establishing( shot)?|long shot|full shot|panoram\w+)\b/i],
+  ['medium', /\b(medium shot|mid shot|waist[- ]up)\b/i],
+];
+const TIME_WORDS = [
+  ['night', /\b(night(?:time)?|midnight|moonlit|moonlight|after dark)\b/i], ['sunset', /\b(sunset|dusk|golden hour|twilight|evening)\b/i],
+  ['dawn', /\b(dawn|sunrise|daybreak|early morning)\b/i], ['fog', /\b(fog\w*|mist\w*|hazy)\b/i], ['day', /\b(daytime|midday|noon|sunny|bright day)\b/i],
+];
+const SPEED_RE = /\b(slow[- ]?mo(?:tion)?|in slow motion|slowly in slow)\b/i, CUT_RE = /\b(cut to|smash cut|jump cut)\b/i, FADE_RE = /\b(fade (?:in|out|to black)|fades? to black)\b/i;
+function readDirectives(str) {
+  const d = {}; for (const [k, re] of CAM_WORDS) if (re.test(str)) { d.cam = k; break; }
+  for (const [k, re] of TIME_WORDS) if (re.test(str)) { d.time = k; break; }
+  if (SPEED_RE.test(str)) d.speed = 0.5;
+  if (CUT_RE.test(str)) d.trans = 'cut'; else if (FADE_RE.test(str)) d.trans = 'fade';
+  const m = str.match(/\[(\d+(?:\.\d+)?)\s*s(?:ec\w*)?\]/i) || str.match(/\bfor (\d+(?:\.\d+)?) seconds?\b/i); if (m) d.dur = clamp(+m[1], 2, 10);
+  return d;
+}
+const IMPLICIT_CAM = (s) => /close[- ]?up|face to face|stares?/i.test(s) ? 'close' : /\b(wide|establishing|skyline|world|everywhere|all the)\b/i.test(s) ? 'wide' : /\b(above|aerial|from the sky|overhead)\b/i.test(s) ? 'high' : /\b(looms?|towering|rises?|stands tall)\b/i.test(s) ? 'low' : /\b(circle|orbit|surround)\w*/i.test(s) ? 'orbit' : 'auto';
 const STOP_ALIAS = new Set('blue white horned kung iron spider street cyber desert plasma blade warrior guardian mutant trooper master clown demon man boy bot fu the'.split(' '));
 
 function charPatterns(list) {
@@ -39,44 +74,64 @@ function charPatterns(list) {
 export function parseStory(text, chars) {
   const pats = charPatterns(chars);
   const lines = text.replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
-  let title = 'My Story'; const sentences = [];
-  for (const l of lines) {
-    const m = l.match(/^title\s*[:\-]\s*(.+)$/i); if (m) { title = m[1].trim(); continue; }
-    for (const s of l.split(/(?<=[.!?])\s+(?=[A-Z"“])/)) if (s.trim().length > 2) sentences.push(s.trim());
+  let title = 'My Story'; const shots = [], notes = []; let prev = null, loc = 'meadow', time = 'day', pending = null, camCount = 0;
+  const LOCW = (str) => { for (const [k, re] of LOCS) if (re.test(str)) return k; return null; };
+  const apply = (sh, d) => { if (d.cam) { sh.cam = d.cam; } if (d.speed) sh.speed = d.speed; if (d.trans) sh.trans = d.trans; if (d.dur) { sh.dur = d.dur; sh.durSet = true; } };
+  for (const line of lines) {
+    const tm = line.match(/^title\s*[:\-]\s*(.+)$/i); if (tm) { title = tm[1].trim(); continue; }
+    const hd = line.match(/^(scene|act|chapter|part|location|setting|time|lighting|light|mood)\b[^:\-\n]{0,12}[:\-]\s*(.*)$/i);
+    if (hd) { const l2 = LOCW(hd[2]); if (l2) loc = l2; for (const [k, re] of TIME_WORDS) if (re.test(hd[2])) { time = k; break; } continue; }
+    const sents = line.split(/(?<=[.!?])\s+(?=[A-Z"“\[])/).map((x) => x.trim()).filter((x) => x.length > 2);
+    sents.forEach((s0, j) => {
+      const tags = [...s0.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]).join(' ');
+      const s = s0.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(); if (!s) { if (tags && prev) apply(prev, readDirectives(tags)); return; }
+      const cm = s.match(/^(camera|cam|shot|angle)\s*[:\-]\s*(.+)$/i);
+      if (cm) { const d = readDirectives(cm[2] + ' ' + tags); if (d.cam) camCount++; else notes.push(`I did not recognise the camera words in "${s}".`); if (prev) apply(prev, d); else pending = Object.assign(pending || {}, d); return; }
+      const found = [];
+      for (const p of pats) { const m = s.match(p.re); if (m) found.push({ id: p.c.id, i: m.index }); }
+      found.sort((a, b) => a.i - b.i);
+      let sx = s; for (const p of pats) sx = sx.replace(new RegExp(p.re.source, 'gi'), ' X ');   // character names (Desert Trooper, Cyber Warrior...) must not set places or motions
+      const dir = readDirectives(s + ' ' + tags);
+      const hits = [];
+      for (const [v, re] of VERBS) { re.lastIndex = 0; let m; while ((m = re.exec(sx))) hits.push({ v, i: m.index }); }
+      if (!found.length && !hits.length && dir.cam && s.split(/\s+/).length <= 11) {   // a line that is only a camera note: "Close-up." / "Wide shot of the city."
+        camCount++; const l3 = LOCW(sx); if (l3) loc = l3; if (dir.time) time = dir.time;
+        if (j > 0 && prev) apply(prev, dir); else pending = Object.assign(pending || {}, dir); return;
+      }
+      let actors = found.map((f) => f.id).slice(0, 4);
+      const named = actors.length > 0;
+      if (!actors.length) actors = prev ? prev.actors.slice() : [chars[0].id];
+      const l2 = LOCW(sx); if (l2) loc = l2;
+      if (dir.time) time = dir.time;
+      hits.sort((a, b) => a.i - b.i);
+      const beats = []; for (const h of hits) if (!beats.length || beats[beats.length - 1] !== h.v) beats.push(h.v);
+      const noVerb = !beats.length;
+      if (!beats.length) beats.push('idle');
+      let nb = beats.slice(0, 3);
+      if (nb.length > 1 && nb.every((b) => b === 'walk' || b === 'idle')) nb = ['walk'];
+      if (nb.includes('punch') && actors.length === 1) {   // a fight needs an opponent: borrow from the previous shot or the cast
+        const other = (prev ? prev.actors : []).concat(chars.map((c) => c.id)).find((id) => id !== actors[0]);
+        if (other) { actors = [actors[0], other]; }
+      }
+      if ((dir.cam || (pending && pending.cam)) && (dir.cam || pending.cam) === 'over' && actors.length < 2 && prev) { const o = prev.actors.find((id) => id !== actors[0]); if (o) actors = [actors[0], o]; }   // over-the-shoulder needs someone to look at
+      const q = s.match(/["“]([^"”]+)["”]/);
+      let cam = dir.cam || (pending && pending.cam) || IMPLICIT_CAM(s); if (dir.cam) camCount++; else if (pending && pending.cam) camCount++;
+      const shot = { text: s, actors, named, beats: nb, loc, time, cam, speed: 1, trans: 'blend', dialogue: q ? q[1] : '', knock: /\b(knock\w*|defeat\w*|beat|beats|down|flatten\w*|fall\w*|sacrific\w*)\b/i.test(sx),
+        enter: /\b(arriv\w*|appear\w*|emerg\w*|portal\w*|enter\w*|teleport\w*)\b/i.test(sx), power: /\b(blast\w*|zap\w*|beam\w*|energy|power\w*|shoot\w*|web\w*|repulsor\w*|unleash\w*|fire[sd]?|kamehameha|ray|ki)\b/i.test(sx), hover: /\b(fly|flies|flying|flew|soar\w*|swing\w*|swung|float\w*|hover\w*)\b/i.test(sx), dur: 0 };
+      shot.dur = clamp(2.6 + (nb.length - 1) * 1.3 + (nb.includes('punch') ? 1.2 : 0) + Math.min(2, s.length / 90), 2.6, 7);
+      if (shot.actors.length > 1 && nb.includes('punch')) { shot.dur = (shot.knock || shot.power) ? 8.6 : 6.6; shot.named = true; }
+      if (pending) { apply(shot, Object.assign({}, pending, { cam: undefined })); pending = null; }
+      apply(shot, Object.assign({}, dir, { cam: undefined }));
+      if (noVerb) shot.noVerb = true;
+      if (/\b(camera|angle|shot)\b/i.test(s) && !dir.cam && !pending) notes.push(`Shot ${shots.length + 1} mentions the camera but I did not recognise the move.`);
+      shots.push(shot); prev = shot;
+    });
   }
-  const shots = []; let prev = null, loc = 'meadow';
-  for (const s of sentences) {
-    const found = [];
-    for (const p of pats) { const m = s.match(p.re); if (m) found.push({ id: p.c.id, i: m.index }); }
-    found.sort((a, b) => a.i - b.i);
-    let sx = s; for (const p of pats) sx = sx.replace(new RegExp(p.re.source, 'gi'), ' X ');   // character names (Desert Trooper, Cyber Warrior...) must not set places or motions
-    let actors = found.map((f) => f.id).slice(0, 4);
-    const named = actors.length > 0;
-    if (!actors.length) actors = prev ? prev.actors.slice() : [chars[0].id];
-    for (const [k, re] of LOCS) if (re.test(sx)) { loc = k; break; }
-    const hits = [];
-    for (const [v, re] of VERBS) { re.lastIndex = 0; let m; while ((m = re.exec(sx))) hits.push({ v, i: m.index }); }
-    hits.sort((a, b) => a.i - b.i);
-    const beats = []; for (const h of hits) if (!beats.length || beats[beats.length - 1] !== h.v) beats.push(h.v);
-    if (!beats.length) beats.push('idle');
-    let nb = beats.slice(0, 3);
-    if (nb.length > 1 && nb.every((b) => b === 'walk' || b === 'idle')) nb = ['walk'];
-    if (nb.includes('punch') && actors.length === 1) {   // a fight needs an opponent: borrow from the previous shot or the cast
-      const other = (prev ? prev.actors : []).concat(chars.map((c) => c.id)).find((id) => id !== actors[0]);
-      if (other) { actors = [actors[0], other]; }
-    }
-    const q = s.match(/["“]([^"”]+)["”]/);
-    let cam = 'auto';
-    if (/close[- ]?up|face to face|stares?/i.test(s)) cam = 'close'; else if (/\b(wide|establishing|skyline|world|everywhere|all the)\b/i.test(s)) cam = 'wide';
-    else if (/\b(above|aerial|from the sky|overhead)\b/i.test(s)) cam = 'high'; else if (/\b(looms?|towering|rises?|stands tall)\b/i.test(s)) cam = 'low';
-    else if (/\b(circle|orbit|surround)\w*/i.test(s)) cam = 'orbit';
-    const shot = { text: s, actors, named, beats: nb, loc, cam, dialogue: q ? q[1] : '', knock: /\b(knock\w*|defeat\w*|beat|beats|down|flatten\w*|fall\w*|sacrific\w*)\b/i.test(sx),
-      enter: /\b(arriv\w*|appear\w*|emerg\w*|portal\w*|enter\w*|teleport\w*)\b/i.test(sx), power: /\b(blast\w*|zap\w*|beam\w*|energy|power\w*|shoot\w*|web\w*|repulsor\w*|unleash\w*|fire[sd]?|kamehameha|ray|ki)\b/i.test(sx), hover: /\b(fly|flies|flying|flew|soar\w*|swing\w*|swung|float\w*|hover\w*)\b/i.test(sx), dur: 0 };
-    shot.dur = clamp(2.6 + (nb.length - 1) * 1.3 + (nb.includes('punch') ? 1.2 : 0) + Math.min(2, s.length / 90), 2.6, 7);
-    if (shot.actors.length > 1 && nb.includes('punch')) { shot.dur = (shot.knock || shot.power) ? 8.6 : 6.6; shot.named = true; }
-    shots.push(shot); prev = shot;
-  }
-  return { title, shots };
+  if (pending && prev && pending.cam) apply(prev, pending);
+  shots.forEach((sh, i) => { if (sh.cam === 'over' && sh.actors.length < 2 && i > 0) { const o = shots[i - 1].actors.find((id) => id !== sh.actors[0]); if (o) sh.actors = [sh.actors[0], o]; } });   // over-the-shoulder needs someone to look at
+  const idle = shots.map((s, i) => (s.noVerb && !s.enter ? i + 1 : 0)).filter(Boolean);
+  if (idle.length) notes.push(`Shot${idle.length > 1 ? 's' : ''} ${idle.slice(0, 5).join(', ')} had no action word, so the character just stands there. Try words like runs, jumps, fights, dances, flies.`);
+  return { title, shots, notes, camCount };
 }
 
 /* =============================================================================== renderer, scene, post */
@@ -191,6 +246,23 @@ const ENV = {
   arena: { top: 0x6a4a9a, hor: 0xffa860, fog: 0xe0a070, fogN: 40, fogF: 170, sun: 0xffd090, sunK: 1.2, hemi: [1.15, 0xffe6cc, 0x7a5a48], sunI: 2.2, sunC: 0xffb878 },
 };
 const envCache = {};
+const MOODS = {
+  sunset: { top: 0x5a3d8a, hor: 0xff9a5a, fog: 0xe8a878, sunC: 0xff9a50, hemiC: 0xffd2b0, hemiG: 0x6a4a58, hemiK: 0.95, sunK: 0.9, glow: 1.4, sp: [10, 5.5, 7] },
+  night: { top: 0x040818, hor: 0x1d2c5a, fog: 0x0b1330, sunC: 0x9fb8ff, hemiC: 0x8fa8ff, hemiG: 0x1a2240, hemiK: 0.55, sunK: 0.35, glow: 0, sp: [-6, 11, 6] },
+  dawn: { top: 0x6b86c8, hor: 0xffc6d4, fog: 0xf0cfdc, sunC: 0xffd2b0, hemiC: 0xffe6f0, hemiG: 0x7a7a88, hemiK: 0.95, sunK: 0.75, glow: 0.9, sp: [-9, 5, 7] },
+  fog: { top: 0x9aa8b4, hor: 0xcfd6dc, fog: 0xcfd6dc, fogN: 4, fogF: 46, sunC: 0xf0f4f8, hemiC: 0xffffff, hemiG: 0x8a9090, hemiK: 0.95, sunK: 0.55, glow: 0.3, sp: [6, 12, 8] },
+};
+function applyLight(k, time) {
+  const e = ENV[k] || ENV.meadow, m = MOODS[time];
+  sky.top.setHex(e.top); sky.hor.setHex(e.hor); sky.sunCol.setHex(e.sun); sky.sunK.value = e.sunK;
+  scene.fog = new THREE.Fog(e.fog, e.fogN, e.fogF);
+  hemi.intensity = e.hemi[0]; hemi.color.setHex(e.hemi[1]); hemi.groundColor.setHex(e.hemi[2]); sun.intensity = e.sunI; sun.color.setHex(e.sunC); sun.position.set(6, 12, 8);
+  if (!m) return;
+  const dark = e.sunK === 0;   // space and lab are already dark interiors: only dim the light
+  if (!dark) { sky.top.setHex(m.top); sky.hor.setHex(m.hor); sky.sunCol.setHex(m.sunC); sky.sunK.value = e.sunK * m.glow; scene.fog = new THREE.Fog(m.fog, m.fogN || e.fogN * 0.8, m.fogF || e.fogF * 0.9); }
+  hemi.intensity = e.hemi[0] * m.hemiK; if (!dark) { hemi.color.setHex(m.hemiC); hemi.groundColor.setHex(m.hemiG); }
+  sun.intensity = e.sunI * m.sunK; sun.color.setHex(m.sunC); sun.position.set(...m.sp);
+}
 function buildEnv(k) {
   const g = new THREE.Group(), rnd = R(97 + k.length * 31 + k.charCodeAt(0)); const ticks = []; g.userData.ticks = ticks;
   const add = (...o) => o.forEach((x) => g.add(x));
@@ -456,7 +528,7 @@ async function buildStage(shot) {
   const duel = actors.length >= 2 && shot.beats.includes('punch');
   const portals = []; if (shot.enter) for (const a of actors) { const p = makePortal(0x75c5de); p.position.set(0, 0, 0); fxGroup.add(p); portals.push(p); }
   stage = { shot, actors, portals, duel, fx: makeFx(), _lk: {}, shake: 0, shakeT: 0 };
-  setEnv(shot.loc);
+  setEnv(shot.loc); applyLight(shot.loc, shot.time);
 }
 function makePortal(color) { const g = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color })); ring.position.y = 1.4; const disc = new THREE.Mesh(new THREE.CircleGeometry(1.45, 32), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, side: THREE.DoubleSide })); disc.position.y = 1.4; g.add(ring, disc); g.userData.ring = ring; return g; }
 const SLOTS_KICK = [['A', 'kick', 'block'], ['A', 'jab', 'hit'], ['B', 'hook', 'block'], ['A', 'kick', 'hit'], ['A', 'cross', 'hit'], ['B', 'kick', 'hit'], ['A', 'kick', 'block'], ['A', 'uppercut', 'hit']];
@@ -573,7 +645,7 @@ function poseGeneric(t, dt) {
     const root = a.av.root; root.position.set(x, y, z); if (face !== null) root.rotation.set(0, face, 0, 'YXZ'); else root.rotation.set(0, root.rotation.y, 0, 'YXZ'); root.visible = !shot.enter || sc > 0.02; root.scale.setScalar(Math.max(sc, 0.001));
     if (mode === 'fall') { root.rotation.x = ease(tt) * 1.45; root.position.y = 0.12 * ease(tt); }
     a.sh.position.set(x, 0.02, z); a.sh.visible = false;
-    a.av.animate(dt || 0.016, mode, { t: tt, rate: mode === 'run' ? 11 : 7, amp: 1 });
+    a.av.animate(dt || 0.016, mode, { t: tt, rate: mode === 'run' ? 11 : 7, amp: 1, smooth: mode === 'walk' || mode === 'run' ? 15 : 9 });
     cx += x; cz += z; maxv = Math.max(maxv, Math.abs(x));
   }
   cx /= actors.length; cz /= actors.length; stage.center = { x: cx, z: cz, spread: maxv * 2 };
@@ -592,11 +664,12 @@ function poseStage(t, dt) {
   fxOff(); stage.flying = false; stage.swinging = null;
   if (stage.duel) poseDuel(t, dt); else poseGeneric(t, dt);
   if (stage.shake > 0.001) stage.shake *= Math.exp(-dt * 9); else stage.shake = 0;
-  cameraFor(t, stage.shot.dur);
+  cameraFor(t, stage.shot.dur, dt);
 }
 const camGoal = { p: new THREE.Vector3(), l: new THREE.Vector3() };
 let freeCam = false, controls = null;
-function cameraFor(t, D) {
+const _gp = new THREE.Vector3(), _gl = new THREE.Vector3();
+function cameraFor(t, D, dt = 0.016) {
   const { shot, center: c, actors } = stage, k = ease(clamp(t / D, 0, 1)); let p, l;
   const sh = stage.shake;
   if (stage.duel && shot.cam === 'auto') {
@@ -604,9 +677,9 @@ function cameraFor(t, D) {
     if (t < m.ta) { p = [mid + 0.8, 1.55, 7.4]; l = [mid + 0.3, 1.25, 0]; }
     else if (t < m.tp) { const f = t - m.ta, s = Math.floor(f / 1.55) % 3, d = (f % 1.55) / 1.55; p = s === 0 ? [mid + 1.4 - d * 0.5, 1.45, 4.5] : s === 1 ? [mid - 1.9 + d * 0.6, 1.25, 4.1] : [mid + 0.6, 0.55 + d * 0.3, 3.6]; l = [mid, s === 2 ? 1.55 : 1.25, 0]; }
     else { const w = Math.max(5.2, span * 1.1 + 3.4); p = [mid + 0.6, 1.5, w + 1.5]; l = [mid, 1.1, 0]; }
-  } else if (stage.flying) {
+  } else if (stage.flying && shot.cam === 'auto') {
     const lead = actors[0].av.root.position; p = [lead.x - 1.6, lead.y + 0.4, lead.z + 6.0 - Math.sin(t) * 0.4]; l = [lead.x + 0.8, lead.y + 0.35, lead.z];
-  } else if (stage.swinging) {
+  } else if (stage.swinging && shot.cam === 'auto') {
     const lead = actors[0].av.root.position; p = [lead.x - 2.5, lead.y + 0.3, lead.z + 7.2]; l = [lead.x, lead.y + 0.6, lead.z];
   } else {
     let type = shot.cam; const first = shot.idx === 0;
@@ -619,35 +692,61 @@ function cameraFor(t, D) {
       case 'orbit': { const a = t * 0.5 + 0.4, r = 5 + w * 0.5; p = [c.x + Math.sin(a) * r, 1.9, c.z + Math.cos(a) * r]; l = [c.x, 1.2, c.z]; break; }
       case 'low': p = [c.x + 0.8, 0.45, c.z + 4.6 + w * 0.3]; l = [c.x, 1.5, c.z]; break;
       case 'high': p = [c.x, 8 - k, c.z + 7 + w * 0.5]; l = [c.x, 0.8, c.z]; break;
+      case 'extreme': p = [c.x + 0.25, 1.62, c.z + lerp(2.1, 1.55, k)]; l = [c.x, 1.62, c.z]; break;
+      case 'top': p = [c.x + 0.02, 12.5 + w * 0.4, c.z + 0.6]; l = [c.x, 0, c.z]; break;
+      case 'push': p = [c.x + lerp(1.6, 0.6, k), lerp(1.9, 1.5, k), c.z + lerp(8 + w * 0.5, 3.0, k)]; l = [c.x, 1.3, c.z]; break;
+      case 'pull': p = [c.x + lerp(0.5, 1.8, k), lerp(1.5, 2.6, k), c.z + lerp(2.8, 9 + w * 0.6, k)]; l = [c.x, 1.3, c.z]; break;
+      case 'crane': p = [c.x + lerp(3.5, 2, k), lerp(0.7, 7.5, k), c.z + lerp(6.5, 9.5 + w * 0.4, k)]; l = [c.x, lerp(1.4, 0.9, k), c.z]; break;
+      case 'dutch': p = [c.x + 1.8, 1.5, c.z + 4.6 + w * 0.4]; l = [c.x, 1.3, c.z]; break;
+      case 'hand': p = [c.x + 1.6 + Math.sin(t * 1.7) * 0.18, 1.55 + Math.sin(t * 2.3) * 0.07, c.z + 4.4 + w * 0.4 + Math.sin(t * 1.1) * 0.15]; l = [c.x + Math.sin(t * 2.1) * 0.12, 1.3 + Math.sin(t * 2.9) * 0.05, c.z]; break;
+      case 'over': {
+        if (actors.length < 2) { p = [c.x + 1.4, 1.5, c.z + 4.4 + w * 0.3]; l = [c.x, 1.3, c.z]; break; }
+        const a0 = actors[0].av.root.position, a1 = actors[1].av.root.position; _a.set(a1.x - a0.x, 0, a1.z - a0.z); if (_a.lengthSq() < 0.01) _a.set(1, 0, 0); _a.normalize();
+        p = [a0.x - _a.x * 1.9 - _a.z * 0.55, 1.75, a0.z - _a.z * 1.9 + _a.x * 0.55]; l = [a1.x, 1.35, a1.z]; break; }
       default: p = [c.x + lerp(2.2, 1.2, k), 1.6, c.z + 5.2 + w * 0.5 - k * 0.6]; l = [c.x, ly + 0.15, c.z];
     }
   }
   if (freeCam && controls) {   // viewer is driving the camera: keep its angle, only follow the action
     const nt = new THREE.Vector3(l[0], l[1], l[2]); _a.subVectors(nt, controls.target); cam.position.add(_a); controls.target.copy(nt); controls.update(); return;
   }
-  cam.position.set(p[0] + (Math.random() - 0.5) * sh, p[1] + (Math.random() - 0.5) * sh, p[2] + (Math.random() - 0.5) * sh); cam.lookAt(l[0], l[1], l[2]);
-  if (controls) controls.target.set(l[0], l[1], l[2]);
+  /* ease the camera toward its goal (smooth moves); a big jump is treated as a deliberate cut and snaps */
+  _gp.set(p[0], p[1], p[2]); _gl.set(l[0], l[1], l[2]);
+  if (!stage.cs || stage.cs.p.distanceTo(_gp) > 3.4) stage.cs = { p: _gp.clone(), l: _gl.clone() };
+  else { const k2 = 1 - Math.exp(-Math.max(dt, 0.001) * 11); stage.cs.p.lerp(_gp, k2); stage.cs.l.lerp(_gl, k2); }
+  const ty = shot.cam, bre = Math.sin(t * 1.3) * 0.012, roll = ty === 'dutch' ? 0.21 : ty === 'hand' ? Math.sin(t * 1.9) * 0.018 : 0;
+  cam.up.set(Math.sin(roll), Math.cos(roll), 0);
+  cam.position.set(stage.cs.p.x + (Math.random() - 0.5) * sh, stage.cs.p.y + bre + (Math.random() - 0.5) * sh, stage.cs.p.z + (Math.random() - 0.5) * sh); cam.lookAt(stage.cs.l);
+  if (controls) controls.target.copy(stage.cs.l);
 }
 
 /* =============================================================================== sequence + compositor */
-const seqItems = () => story ? [{ type: 'title', dur: 3 }, ...story.shots.map((s, i) => ({ type: 'shot', shot: s, dur: s.dur, i })), { type: 'end', dur: 2.6 }] : [];
+const seqItems = () => story ? [{ type: 'title', dur: 3 }, ...story.shots.map((s, i) => ({ type: 'shot', shot: s, dur: s.dur / (s.speed || 1), i })), { type: 'end', dur: 2.6 }] : [];
 let seq = [], cur = -1, tin = 0, playing = false, recording = null, curLoc = 'meadow';
+let bars = false; const prevC = document.createElement('canvas'); prevC.width = W; prevC.height = H; const pfx = prevC.getContext('2d'); let prevOK = false;
+const BAR = 68;   // 2.39:1 letterbox
+const VIG = (() => { const g = vctx.createRadialGradient(W / 2, H / 2, H * 0.38, W / 2, H / 2, H * 0.98); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)'); return g; })();
+function setBars(v) { bars = v; const b = $('bBars'); if (b) b.classList.toggle('on', v); }
 /** The picture contains ONLY: the title card, subtitles, and the word CHARM on the end card. */
 function drawFrame(item, t) {
   vctx.save();
   if (item.type === 'shot') {
+    const s = item.shot, tr = s.trans || 'blend', nxt = seq[seq.indexOf(item) + 1];
     vctx.drawImage(gl.domElement, 0, 0, W, H);
-    const s = item.shot, cap = s.dialogue ? `“${s.dialogue}”` : s.text;
+    if (tr === 'blend' && prevOK && t < 0.7) { const k = 1 - ease(clamp(t / 0.7, 0, 1)); vctx.globalAlpha = k; vctx.drawImage(prevC, 0, 0, W, H); vctx.globalAlpha = 1; }   // cross-dissolve from the previous shot
+    vctx.fillStyle = VIG; vctx.fillRect(0, 0, W, H);
+    if (bars) { vctx.fillStyle = '#000'; vctx.fillRect(0, 0, W, BAR); vctx.fillRect(0, H - BAR, W, BAR); }
+    const cap = s.dialogue ? `“${s.dialogue}”` : s.text;
     vctx.font = '600 21px Inter, "Segoe UI", sans-serif'; vctx.textAlign = 'center'; vctx.textBaseline = 'alphabetic';
-    const lines = wrapLines(vctx, cap, W - 160), lh = 27, bh = lines.length * lh + 14, by = H - 28 - bh;
+    const lines = wrapLines(vctx, cap, W - 160), lh = 27, bh = lines.length * lh + 14, by = H - 28 - (bars ? BAR - 10 : 0) - bh;
     vctx.fillStyle = 'rgba(0,0,0,.55)'; const bw = Math.min(W - 80, Math.max(...lines.map((l) => vctx.measureText(l).width)) + 36); roundRect(vctx, (W - bw) / 2, by, bw, bh, 10); vctx.fill();
     vctx.fillStyle = '#fff'; lines.forEach((l, i) => vctx.fillText(l, W / 2, by + 26 + i * lh));
-    const f = clamp(t / 0.35, 0, 1) * clamp((item.dur - t) / 0.35, 0, 1); if (f < 1) { vctx.fillStyle = `rgba(0,0,0,${1 - f})`; vctx.fillRect(0, 0, W, H); }
+    const dipIn = tr === 'fade' || (tr === 'blend' && !prevOK), dipOut = !nxt || nxt.type !== 'shot' || (nxt.shot.trans === 'fade');
+    const f = (dipIn ? clamp(t / 0.4, 0, 1) : 1) * (dipOut ? clamp((item.dur - t) / 0.4, 0, 1) : 1); if (f < 1) { vctx.fillStyle = `rgba(0,0,0,${1 - f})`; vctx.fillRect(0, 0, W, H); }
   } else {
     vctx.fillStyle = '#06080d'; vctx.fillRect(0, 0, W, H);
     const a = clamp(t / 0.7, 0, 1) * clamp((item.dur - t) / 0.6, 0, 1); vctx.globalAlpha = a; vctx.textAlign = 'center'; vctx.fillStyle = '#fff';
-    if (item.type === 'title') { let size = 64; vctx.font = `400 ${size}px "DM Serif Display", serif`; while (vctx.measureText(story.title).width > W - 120 && size > 28) { size -= 4; vctx.font = `400 ${size}px "DM Serif Display", serif`; } vctx.fillText(story.title, W / 2, H / 2 + size / 3); }
-    else { vctx.font = '400 92px "DM Serif Display", serif'; vctx.fillText('CHARM', W / 2, H / 2 + 30); }
+    if (item.type === 'title') { let size = 64; vctx.font = `400 ${size}px "Instrument Serif", "DM Serif Display", serif`; while (vctx.measureText(story.title).width > W - 120 && size > 28) { size -= 4; vctx.font = `400 ${size}px "Instrument Serif", "DM Serif Display", serif`; } vctx.fillText(story.title, W / 2, H / 2 + size / 3); }
+    else { vctx.font = '400 92px "Instrument Serif", "DM Serif Display", serif'; vctx.fillText('CHARM', W / 2, H / 2 + 30); }
   }
   vctx.restore();
 }
@@ -660,6 +759,8 @@ function wrapLines(ctx, text, maxW) {
 function wrap(ctx, text, x, y, maxW, lh) { wrapLines(ctx, text, maxW).forEach((l, i) => ctx.fillText(l, x, y + i * lh)); }
 let busy = false;
 async function enter(i) {
+  const wasShot = cur >= 0 && seq[cur] && seq[cur].type === 'shot';
+  if (playing && wasShot && i > cur) { pfx.clearRect(0, 0, W, H); pfx.drawImage(gl.domElement, 0, 0, W, H); prevOK = true; } else prevOK = false;   // keep the last picture for the cross-dissolve
   cur = i; tin = 0; const it = seq[i]; busy = true;
   if (it.type === 'shot') { it.shot.idx = it.i; await buildStage(it.shot); if (it.shot.enter) whoosh(); curLoc = it.shot.loc; if (freeCam && controls) { /* keep the viewer's angle */ } poseStage(0, 0.016); }
   busy = false;
@@ -671,7 +772,7 @@ function frame(now) {
   if (controls && !playing && freeCam) controls.update();
   if (!playing || busy || cur < 0) { if (!playing && story && cur >= 0 && seq[cur] && seq[cur].type === 'shot' && !busy) { renderScene(); drawFrame(seq[cur], 1.5); } return; }
   const it = seq[cur]; tin += dt;
-  if (it.type === 'shot') { envTick(dt); poseStage(tin, dt); renderScene(); music(dt, curLoc, it.shot.beats.includes('punch') || it.shot.beats.includes('run')); }
+  if (it.type === 'shot') { const sp = it.shot.speed || 1; envTick(dt); poseStage(tin * sp, dt * sp); renderScene(); music(dt, curLoc, it.shot.beats.includes('punch') || it.shot.beats.includes('run')); }
   else music(dt, 'default', false);
   drawFrame(it, tin);
   let tot = 0; for (let k = 0; k < cur; k++) tot += seq[k].dur; const all = seq.reduce((s, x) => s + x.dur, 0);
@@ -681,7 +782,7 @@ function frame(now) {
 }
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 requestAnimationFrame(frame);
-function play(from = 0) { if (!story) return; audioInit(); seq = seqItems(); playing = true; $('bPlay').textContent = '❚❚ Stop'; $('hint').style.display = 'none'; enter(from); }
+function play(from = 0) { if (!story) return; prevOK = false; audioInit(); seq = seqItems(); playing = true; $('bPlay').textContent = '❚❚ Stop'; $('hint').style.display = 'none'; enter(from); }
 function stopPlay(done) {
   playing = false; $('bPlay').textContent = '▶ Preview'; if (done === true && $('prog')) $('prog').style.width = '100%';
   if (recording) { const r = recording; recording = null; r.stop(); }
@@ -715,15 +816,19 @@ $('bDl').onclick = () => {
 function setMsg(t, err) { const m = $('msg'); m.textContent = t; m.className = 'note' + (err ? ' err' : ''); }
 function renderList() {
   const nm = (id) => (charList.find((c) => c.id === id) || {}).name || id;
+  const opts = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${v}</option>`).join('');
   $('list').innerHTML = story.shots.map((s, i) => `<div class="card" data-i="${i}"><div class="t"><b>${i + 1}.</b> ${s.text.replace(/</g, '&lt;')}</div>
     <div class="meta"><span class="tag">${s.actors.map(nm).join(' + ')}</span>
-    <select data-k="beat">${Object.keys(MODE_LABEL).map((m) => `<option ${s.beats[0] === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
-    <select data-k="loc">${['meadow', ...Object.keys(ENV).filter((k) => k !== 'meadow')].map((m) => `<option ${s.loc === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
-    <select data-k="cam">${CAMS.map((m) => `<option ${s.cam === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <select data-k="beat" title="Action">${Object.keys(MODE_LABEL).map((m) => `<option ${s.beats[0] === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <select data-k="loc" title="Place">${['meadow', ...Object.keys(ENV).filter((k) => k !== 'meadow')].map((m) => `<option ${s.loc === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <select data-k="cam" title="Camera">${opts(CAM_LABEL, s.cam)}</select>
+    <select data-k="time" title="Light">${opts(TIME_LABEL, s.time || 'day')}</select>
+    <select data-k="trans" title="Transition into this shot">${opts(TRANS_LABEL, s.trans || 'blend')}</select>
+    <select data-k="speed" title="Speed"><option value="1" ${(s.speed || 1) === 1 ? 'selected' : ''}>normal speed</option><option value="0.5" ${s.speed === 0.5 ? 'selected' : ''}>slow motion</option></select>
     <input data-k="dur" type="number" min="2" max="10" step="0.5" value="${s.dur.toFixed(1)}" style="width:56px" title="seconds"></div></div>`).join('');
   $('list').querySelectorAll('.card').forEach((card) => {
     const s = story.shots[+card.dataset.i];
-    card.querySelectorAll('[data-k]').forEach((el) => { el.onchange = () => { const k = el.dataset.k; if (k === 'beat') s.beats = [el.value]; else if (k === 'dur') s.dur = clamp(+el.value || 3, 2, 10); else s[k] = el.value; if (k === 'beat' && el.value === 'punch') { s.named = s.actors.length > 1; if (s.actors.length > 1) s.dur = Math.max(s.dur, 6.5); } seq = seqItems(); }; });
+    card.querySelectorAll('[data-k]').forEach((el) => { el.onchange = () => { const k = el.dataset.k; if (k === 'beat') s.beats = [el.value]; else if (k === 'dur') s.dur = clamp(+el.value || 3, 2, 10); else if (k === 'speed') s.speed = +el.value; else s[k] = el.value; if (k === 'beat' && el.value === 'punch') { s.named = s.actors.length > 1; if (s.actors.length > 1) s.dur = Math.max(s.dur, 6.5); } seq = seqItems(); }; });
   });
 }
 async function generate() {
@@ -734,7 +839,8 @@ async function generate() {
   stopPlay(); story = res; seq = seqItems(); cur = -1; renderList();
   $('bPlay').disabled = false; $('bDl').disabled = false;
   const unnamed = res.shots.filter((s) => !s.named).length;
-  setMsg(`${res.shots.length} shots, about ${Math.round(seq.reduce((a, x) => a + x.dur, 0))} s.` + (unnamed ? ` ${unnamed} shot(s) did not name a character, so the previous characters carry on.` : ''));
+  if (/\bcinematic\b/i.test(text)) setBars(true);
+  setMsg(`${res.shots.length} shots, about ${Math.round(seq.reduce((a, x) => a + x.dur, 0))} s.` + (res.camCount ? ` ${res.camCount} camera direction${res.camCount > 1 ? 's' : ''} understood.` : ' No camera words found, so the camera is chosen automatically.') + (unnamed ? ` ${unnamed} shot(s) did not name a character, so the previous characters carry on.` : '') + (res.notes.length ? ' ' + res.notes.slice(0, 3).join(' ') : ''));
   $('hint').style.display = 'none'; await enter(1); renderScene(); drawFrame(seq[1], 1.5);
 }
 $('bGen').onclick = generate;
@@ -753,5 +859,7 @@ $('bSample').onclick = () => {
   box.innerHTML = charList.map((c) => `<button data-id="${c.id}" class="${sel.has(c.id) ? 'on' : ''}">${c.name}</button>`).join('');
   box.querySelectorAll('button').forEach((b) => { b.onclick = () => { const id = b.dataset.id; if (sel.has(id)) sel.delete(id); else sel.add(id); b.classList.toggle('on', sel.has(id)); }; });
   vctx.fillStyle = '#06080d'; vctx.fillRect(0, 0, W, H);
+  try { document.fonts && document.fonts.load('64px "Instrument Serif"'); } catch (e) { /* ignore */ }
 })();
+if ($('bBars')) $('bBars').onclick = () => setBars(!bars);
 window.__sb = { parseStory, get story() { return story; }, get stage() { return stage; }, get state() { return { cur, playing }; }, generate, play, setMode: setLook, enter, poseStage, renderScene, drawFrame, get seq() { return seq; }, THREE, cam, powerOf };

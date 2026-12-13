@@ -204,7 +204,7 @@ cards.forEach(function(c,i){
   var n=document.createElement('div');n.className='num';n.textContent=String(i+1).padStart(2,'0');var a=c.querySelector('.art');if(a)a.appendChild(n);
   c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
 });
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});cards.forEach(function(c){io.observe(c)})}else cards.forEach(function(c){c.classList.add('in')});
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px -6% 0px'});cards.forEach(function(c){io.observe(c)});setTimeout(function(){cards.forEach(function(c){var r=c.getBoundingClientRect();if(r.top<innerHeight*1.2)c.classList.add('in')})},1200);addEventListener('scroll',function(){cards.forEach(function(c){if(!c.classList.contains('in')&&c.getBoundingClientRect().top<innerHeight)c.classList.add('in')})},{passive:true})}else cards.forEach(function(c){c.classList.add('in')});
 var play=cards.filter(function(c){return !c.classList.contains('soon')}).length;document.getElementById('s1').textContent=play;
 fetch('/CHARM/api/characters.json').then(function(r){return r.json()}).then(function(l){if(l&&l.length)document.getElementById('s2').textContent=l.length}).catch(function(){});
 })();

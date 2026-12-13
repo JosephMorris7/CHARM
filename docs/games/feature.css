@@ -62,3 +62,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media(max-width:640px){.title h1{font-size:19px}.title h1::before{font-size:9px;margin-bottom:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:640px){.toast{top:calc(104px + env(safe-area-inset-top))}}
+
+/* responsive safety: nav never wider than the screen */
+.nav{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:none}
+@media(max-width:420px){.nav{gap:0}.nav a{padding:7px 7px;font-size:11px}.brand{padding:7px 10px}}
