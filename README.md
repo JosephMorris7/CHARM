@@ -57,15 +57,20 @@ It reads the human body, both hands and the face from every frame, turns that in
 
 | | |
 |---|---|
-| **Studio** | Upload a video, pick a character, and render a retargeted animation. Supports clips with more than one person. |
-| **Live** | Stand in front of your webcam and watch your character copy you in real time: body, fingers and facial expressions. Record your take. |
+| **Studio** | Upload a video, pick a character and render a retargeted animation. Tracks 1 to 4 people in one clip, each with their own character. Body, hands and face (478 face points) are followed, and the feet are kept on the floor. |
+| **Live** | Stand in front of your webcam and watch your character copy you in real time: body, fingers and facial expressions. Views for upper body, face or full body, a rear view, an expression-boost slider, recalibration, and **Record** to save a take. |
 | **Group Live** | Two to four people in front of one webcam, each controlling their own character. |
-| **Games** | Motion-controlled games where your body is the controller: Runner, Temple Escape, Mine Rush, City and Mom's Morning Mission. |
+| **Games** | Motion-controlled games where your body is the controller: Runner, Temple Escape, Mine Rush, City and Mom's Morning Mission. Side Fighter and Shooter are listed as coming soon. |
+| **Storyboard** | Write a story in plain text and get a short film with your CHARM characters, in 3D or 2D cartoon style. Name the camera angles you want (close-up, over the shoulder, crane, orbit, handheld and more), set the time of day (night, sunset, dawn, fog), and add cuts, fades and slow motion. Subtitles and dialogue, a story library, a free camera, and **Download video**. |
+| **Motion Lab** | Pick an action or type it ("walk then backflip", "dance for 10 seconds") and your characters perform it. About 50 hand-built actions, one character or many at once, a motion sheet to line actions up and play them as a sequence, and recording. |
+| **My Characters** | Bring your own 3D character (GLB, GLTF, VRM, FBX, DAE, OBJ or a ZIP with textures). Once uploaded it appears in every CHARM feature. |
 | **AR** | Place a character in your room through the camera and walk it around. |
 | **Fitness Coach** | Live exercise coaching with rep counting and form feedback. |
 | **Selfie Avatar** | Put your own face expressions on a character. |
-| **Storyboard** | Turn a story into a scene-by-scene storyboard with CHARM characters. |
-| **Character library** | 18 rigged characters, including monsters, that work in Studio, Live and the games. |
+| **Live Mirror intro** | A full-screen introduction page for Live (`games/skyranger.html`) that leads into the webcam mirror. |
+| **Character library** | 18 rigged characters, including monsters, that work in Studio, Live, Motion Lab, Storyboard and the games. |
+| **Landing page** | An animated project page with an eye-open intro, light and dark mode, and links to every feature. |
+| **Works on any screen** | The pages are built to fit laptops, tablets and phones. Studio rendering and some webcam features still need a computer. |
 
 ## How it works
 
@@ -106,9 +111,21 @@ CHARM/
 ├── app.py                    Flask server: pages, character API, render pipeline
 ├── charm-website-v2.html     Landing page
 ├── studio.html               Studio: upload, choose a character, render and export
-├── storyboard.html           Storyboard: story to scenes with CHARM characters
+├── storyboard.html           Storyboard: write a story, choose camera angles, get a 3D film
 ├── games/
 │   ├── games.html            Games hub
+│   ├── motionlab.html        Motion Lab: type or pick actions, build a motion sheet
+│   ├── characters.html       My Characters: upload your own 3D characters
+│   ├── skyranger.html        Live Mirror intro page
+│   ├── storyboard.js         Storyboard engine: story parser, camera, lighting, transitions
+│   ├── eyeloader.js          Eye-open intro on the landing page
+│   ├── charm_motionlib.js    Motion Lab library: about 50 actions and a text parser
+│   ├── charm_motion.js       Shared motion helpers
+│   ├── charm_face.js         Face rig: expressions on characters
+│   ├── charm_custom.js       Loader for user-uploaded characters
+│   ├── feature.css           Shared styles for the feature pages
+│   ├── mom_*.js              Mom's Morning Mission: game, world and core
+│   ├── vehicles/             Vehicle models used by the driving game
 │   ├── live.html             Live webcam mirror
 │   ├── group.html            Group Live: 2-4 people, one character each
 │   ├── ar.html               AR: place a character in your room
@@ -256,7 +273,10 @@ python app.py                               # start the server, then open http:/
 | `/games/ar.html` | AR |
 | `/games/coach.html` | Fitness Coach |
 | `/games/selfie.html` | Selfie Avatar |
+| `/games/characters.html` | My Characters (upload your own) |
+| `/games/skyranger.html` | Live Mirror intro |
 | `/storyboard` | Storyboard |
+| `/games/motionlab.html` | Motion Lab |
 
 The first time you open Studio, CHARM asks Blender to make a small preview of each character. That takes a little while once, then it is cached.
 
@@ -281,6 +301,48 @@ The first time you open Studio, CHARM asks Blender to make a small preview of ea
 2. Stand 2 to 3 metres back so your whole body is visible, with good light.
 3. Stand still for a moment to calibrate (press **C** to calibrate again).
 4. Move. Use the expression boost slider if facial expressions look too subtle.
+5. Switch between **Upper**, **Face** and **Full** views, turn on the rear view (**Behind**), and use **Record** to save a take.
+
+### Storyboard
+
+1. Open **Storyboard**, pick a story from the library or write your own, and tick the characters you want in the cast.
+2. Press **Generate**. CHARM splits the story into shots and shows each one as a card.
+3. On each card you can change the action, place, camera, light, transition, speed and length.
+4. Press **Preview** to watch it. Switch between **3D** and **2D cartoon**, toggle **Cinema bars**, or use **Free camera** to look around while it plays.
+5. Press **Download video** to save it.
+
+#### How to write a story
+
+
+Write one sentence per shot. CHARM reads keywords, so use character names and action words such as runs, jumps, fights, dances, flies.
+
+```text
+Title: Night Over the City
+Scene 1: the city at night.
+Wide establishing shot of the city skyline. Iron Man flies across the skyline.
+Camera: low angle.
+Iron Man lands on the rooftop and stares at Spider man. Close-up.
+Cut to: Spider man stands up in slow motion. Low angle.
+Scene 2: sunset in the desert.
+Goku arrives in the desert at sunset. Crane shot.
+```
+
+- **Camera words:** wide, medium, close-up, extreme close-up, over the shoulder, top-down, high or low angle, crane, orbit, push in, pull back, dutch angle, handheld, tracking.
+- **Light:** night, sunset, dawn, fog, day. A `Scene` line sets the place and light for the shots after it.
+- **Transitions:** `cut to`, `fade to black`, `slow motion`, or a length such as `[5s]`.
+- The parser is rule based, not an AI model, and characters can only perform motions in CHARM's library.
+
+### Motion Lab
+
+1. Pick a character (or several), or upload your own.
+2. Press an action chip, or type one into the box, such as `walk then backflip` or `dance for 10 seconds`, then press **Send**.
+3. Add actions to the **Motion sheet** to line them up, then **Play sequence**. Use **Record** to save the result.
+
+The library has about 50 hand-built actions that work on any rigged character. It is a keyword parser, not a generative AI model, so it understands the actions in its library and their synonyms.
+
+### My Characters
+
+Open **My Characters**, drop in a GLB, GLTF, VRM, FBX, DAE, OBJ or a ZIP with its textures. Humanoids with a standard skeleton (Mixamo, VRM, Ready Player Me) can be driven by your body. Other models are shown as static display characters. Uploaded characters are kept only for the current browser session, and are not sent to any website. When the CHARM server is running, a temporary copy is saved there so Studio can render with it.
 
 ## The games
 
@@ -312,6 +374,7 @@ The [online demo](https://josephmorris7.github.io/CHARM/) runs on GitHub Pages, 
 | Landing page | Yes | Yes |
 | Live mirror | Yes | Yes |
 | Games, AR, Coach, Selfie, Group Live | Yes | Yes |
+| Storyboard, Motion Lab, My Characters | Yes | Yes |
 | Studio: upload and render a video | **No** (needs Python and Blender) | Yes |
 
 To refresh the online demo after changes: `python build_pages.py`, then commit and push the `docs/` folder.
@@ -322,6 +385,8 @@ To refresh the online demo after changes: `python build_pages.py`, then commit a
 - Facial expressions are approximate and depend on how each character's face is built. Characters without separate eyes or mouth geometry cannot show every expression.
 - Group Live tracks the body only and runs on the CPU, so it is slower with three or four people.
 - Studio rendering needs a local machine with Blender and can take several minutes per clip.
+- Storyboard and Motion Lab read keywords from your text. They are not generative AI models, so characters can only perform actions in CHARM's library.
+- Uploaded characters last only for the current browser session.
 - Some characters are third-party or based on well-known properties and are included for academic demonstration only (see below).
 
 ## Roadmap
@@ -331,6 +396,7 @@ To refresh the online demo after changes: `python build_pages.py`, then commit a
 - [ ] Before and after demo clips on the landing page
 - [ ] Vertical 9:16 export and subtitles (SRT/VTT) for Studio output
 - [ ] Storyboard: voice-over, lip-sync, props and more locations
+- [ ] Storyboard: use motions captured in Studio as shots
 - [ ] Measured accuracy results in this README
 
 ## Credits and licences
